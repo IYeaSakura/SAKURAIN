@@ -14,7 +14,14 @@ export function RouteLoader() {
   const { t } = useTranslation();
   const { effectiveQuality } = usePerformance();
   const [animationPhase, setAnimationPhase] = useState(0);
-  const isLowQuality = effectiveQuality === 'low';
+  // SSR 与客户端首帧必须一致：设备性能档位只能在挂载后判断，
+  // 否则服务端按 high 渲染、手机客户端按 low 渲染，结构对不上会触发
+  // React #418，整棵树被丢弃重渲染（看起来就是页面闪一下／白一下）。
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+  const isLowQuality = mounted && effectiveQuality === 'low';
 
   // 错峰启动动画
   useEffect(() => {

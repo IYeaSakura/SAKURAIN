@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, memo, useRef, Children, cloneElement } from 'react';
+import { useState, useEffect, useMemo, memo, useRef, Suspense, Children, cloneElement } from 'react';
 import dynamic from 'next/dynamic';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -133,6 +133,13 @@ const contentOnlyComponents = {
   img: ({ src, alt }: { src?: string | Blob; alt?: string }) => <ClickableImage src={typeof src === 'string' ? src : undefined} alt={alt} />,
 };
 
+// Chunk-level suspense fallback. 只占正文里的一小块，绝不整页接管。
+const ChunkFallback = () => (
+  <div className="py-4" style={{ color: 'var(--text-muted)' }}>
+    <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--accent-primary)' }} />
+  </div>
+);
+
 // Content Chunk - lazy rendered (uses contentOnlyComponents to avoid duplicate headings)
 const ContentChunk = memo(({ content, index }: { content: string; index: number }) => {
   const [shouldRender, setShouldRender] = useState(index < 3);
@@ -151,11 +158,15 @@ const ContentChunk = memo(({ content, index }: { content: string; index: number 
   return (
     <div ref={chunkRef} className="min-h-[20px]">
       {shouldRender ? (
-        <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[[rehypeKatex, { strict: false }]]} components={finalContentOnlyComponents}>{content}</ReactMarkdown>
+        // 代码块 / PlantUML 是 next/dynamic 懒加载的，加载期间会 suspend。
+        // 这里必须自带 Suspense：否则挂起会冒泡到路由级 loading.tsx，
+        // React 会把整页（div.min-h-screen）display:none 掉、只留全屏 Loading，
+        // 滚动时加载新 chunk 就会「页面突然白掉 + 滚回顶部」。
+        <Suspense fallback={<ChunkFallback />}>
+          <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[[rehypeKatex, { strict: false }]]} components={finalContentOnlyComponents}>{content}</ReactMarkdown>
+        </Suspense>
       ) : (
-        <div className="py-4" style={{ color: 'var(--text-muted)' }}>
-          <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--accent-primary)' }} />
-        </div>
+        <ChunkFallback />
       )}
     </div>
   );
@@ -251,7 +262,9 @@ export const MarkdownRenderer = ({ content }: MarkdownRendererProps) => {
   if (content.length < 10000 || sections.length < 5) {
     return (
       <div className="markdown-body" style={{ overflowWrap: 'break-word', wordWrap: 'break-word' }}>
-        <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[[rehypeKatex, { strict: false }]]} components={finalMarkdownComponents}>{content}</ReactMarkdown>
+        <Suspense fallback={<ChunkFallback />}>
+          <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[[rehypeKatex, { strict: false }]]} components={finalMarkdownComponents}>{content}</ReactMarkdown>
+        </Suspense>
       </div>
     );
   }
