@@ -12,7 +12,7 @@ import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, Tag, Share2, ArrowLeft, Scale } from 'lucide-react';
-import { useTheme, useTranslation } from '@/hooks';
+import { useTranslation } from '@/hooks';
 import { ImagePreviewProvider, useImagePreview } from '@/contexts/ImagePreviewContext';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { ArticleSidebar } from './components/ArticleSidebar';
@@ -38,7 +38,6 @@ export default function BlogPostPage({ post, allPosts }: BlogPostPageProps) {
 
 function BlogPostContent({ post, allPosts }: BlogPostPageProps) {
   const navigate = useRouter().push;
-  useTheme();
   useImagePreview();
   const { t, tReplace } = useTranslation();
 

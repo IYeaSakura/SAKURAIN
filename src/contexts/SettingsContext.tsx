@@ -23,7 +23,6 @@ import {
 } from 'react';
 import {
   type ColorThemeId,
-  findColorTheme,
   DEFAULT_COLOR_THEME,
 } from '@/config/color-themes';
 
@@ -97,21 +96,11 @@ function parseSettings(raw: string | null): UserSettings {
   }
 }
 
-function getCurrentThemeMode(): 'light' | 'dark' {
-  if (typeof document === 'undefined') return 'dark';
-  return document.documentElement.getAttribute('data-theme') === 'light'
-    ? 'light'
-    : 'dark';
-}
-
 function applyColorTokens(themeId: ColorThemeId) {
   if (typeof document === 'undefined') return;
-  const theme = findColorTheme(themeId);
-  const mode = getCurrentThemeMode();
-  const tokens = mode === 'dark' ? theme.dark : theme.light;
-  Object.entries(tokens).forEach(([key, value]) => {
-    document.documentElement.style.setProperty(key, value);
-  });
+  // 只切属性：配色变量由 src/styles/color-themes.generated.css 按
+  // [data-color-theme][data-theme] 静态匹配。以前这里把十六个变量逐个写进
+  // <html> 的 inline style，切主题时整篇长文要重算两次样式，卡好几秒。
   document.documentElement.setAttribute('data-color-theme', themeId);
 }
 
@@ -139,18 +128,8 @@ export function SettingsProvider({
     setHydrated(true);
   }, []);
 
-  // Re-apply tokens when the light/dark mode changes (useTheme toggles data-theme).
-  useEffect(() => {
-    if (!hydrated) return;
-    const observer = new MutationObserver(() => {
-      applyColorTokens(settings.colorTheme);
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
-    });
-    return () => observer.disconnect();
-  }, [hydrated, settings.colorTheme]);
+  // 深浅切换不再需要重新写一遍色板：CSS 里 [data-theme] 一变，变量跟着匹配，
+  // 之前那个 MutationObserver 会在每次切主题时重写十六个变量，是卡顿的主因。
 
   const persist = useCallback((next: UserSettings) => {
     setSettingsState(next);

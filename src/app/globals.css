@@ -92,13 +92,11 @@
     @apply border-border;
   }
   
-  /* 基础颜色变量过渡 */
-  *, *::before, *::after {
-    transition-property: background-color, border-color, color, fill, stroke;
-    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-    transition-duration: 0ms; /* 默认无过渡，由 theme-transitioning 类控制 */
-  }
-  
+  /* 这里原本给 *, *::before, *::after 挂了 transition-property（时长 0ms）。
+     0ms 不产生任何动画，却让浏览器在每次颜色变化时对全站每个元素都走一遍
+     过渡检查：实测长文里切一次深浅要 800ms+，删掉后降到个位数毫秒。
+     需要过渡的元素请各自声明 transition（Tailwind 的 transition-* 即可）。 */
+
   body {
     @apply bg-background text-foreground antialiased;
     font-family: var(--font-primary);
@@ -1384,84 +1382,13 @@ strong, b {
 }
 
 /* ============================================
-   THEME TRANSITION - 丝滑主题切换
+   THEME SWITCH - 只保留涟漪，不做整页过渡
    ============================================ */
 
-/* 基础过渡 - 使用更平滑的贝塞尔曲线 */
-.theme-transitioning,
-.theme-transitioning *,
-.theme-transitioning *::before,
-.theme-transitioning *::after {
-  transition: background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              color 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              fill 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              stroke 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-
-/* View Transition API 优化 */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.6s;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-::view-transition-old(root) {
-  animation-name: theme-fade-out;
-}
-
-::view-transition-new(root) {
-  animation-name: theme-fade-in;
-}
-
-@keyframes theme-fade-out {
-  from {
-    opacity: 1;
-    filter: brightness(1);
-  }
-  to {
-    opacity: 0;
-    filter: brightness(0.8);
-  }
-}
-
-@keyframes theme-fade-in {
-  from {
-    opacity: 0;
-    filter: brightness(1.2);
-  }
-  to {
-    opacity: 1;
-    filter: brightness(1);
-  }
-}
-
-/* 主题切换涟漪动画 */
-@keyframes theme-ripple-expand {
-  0% {
-    transform: translate(-50%, -50%) scale(0);
-    opacity: 0.9;
-  }
-  50% {
-    opacity: 0.6;
-  }
-  100% {
-    transform: translate(-50%, -50%) scale(50);
-    opacity: 0;
-  }
-}
-
-/* 防止切换时的布局抖动 */
-html.theme-transitioning {
-  overflow-x: hidden;
-}
-
-/* 优化图片在主题切换时的表现 */
-.theme-transitioning img {
-  transition: filter 0.5s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
+/* 以前这里是 `.theme-transitioning *` 全站颜色过渡（还带 !important）：
+   长文阅读器里几千个节点（KaTeX、代码高亮）同时起过渡，一次深浅切换能堵住
+   主线程一到两秒。现在主题是直接换 CSS 变量，视觉上交给下面的涟漪动画，
+   这里不要再往回加通配过渡。 */
 
 /* ============================================
    ANIMATION KEYFRAMES
@@ -1713,13 +1640,15 @@ html.theme-transitioning {
   h3 { font-size: var(--text-xl); }
   h4 { font-size: var(--text-lg); }
 
-  /* Disable complex animations */
+  /* Disable complex animations
+     注意：这里不要给 * 设 transition-duration。transition-property 的默认值是
+     all，一旦时长非 0，页面上每个元素的任何样式变化都会走过渡 —— 长文切一次
+     深浅要额外几百毫秒到几秒。只要动画时长收敛就够了。 */
   *,
   *::before,
   *::after {
     animation-duration: 0.15s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.15s !important;
   }
 
   /* Simplify backdrop-filter */

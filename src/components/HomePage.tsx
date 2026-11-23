@@ -24,7 +24,6 @@ import { DailyQuoteWidget } from '@/components/home/DailyQuoteWidget';
 import { FriendsStatusWidget } from '@/components/home/FriendsStatusWidget';
 import { LanguageStatsWidget } from '@/components/home/LanguageStatsWidget';
 import {
-  useTheme,
   useStylePreset,
   useAnimationEnabled,
   useNavigation,
@@ -135,7 +134,6 @@ export default function HomePage({ posts, notes }: HomePageProps) {
   const [dataLoaded, setDataLoaded] = useState(false);
   const { t } = useTranslation();
   const animationEnabled = useAnimationEnabled();
-  useTheme();
 
   useEffect(() => {
     fetch('/data/site-data.json')
