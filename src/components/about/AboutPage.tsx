@@ -657,24 +657,29 @@ function HighlightCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4, delay: index * 0.08 }}
-      className="group p-5 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
+      className="group p-4 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 sm:p-5"
       style={{ background: 'var(--bg-secondary)', border: PIXEL_BORDER, boxShadow: PIXEL_SHADOW }}
     >
-      <div
-        className="w-11 h-11 flex items-center justify-center mb-4 transition-transform group-hover:scale-105"
-        style={{ background: 'var(--bg-primary)', border: PIXEL_BORDER }}
-      >
-        <Icon className="w-5 h-5" style={{ color: 'var(--accent-primary)' }} />
+      {/* 手机上横排（图标在左、文字在右）省竖向空间，宽屏回到原来的竖排卡片 */}
+      <div className="flex items-start gap-3 md:block">
+        <div
+          className="flex h-9 w-9 shrink-0 items-center justify-center transition-transform group-hover:scale-105 md:mb-4 md:h-11 md:w-11"
+          style={{ background: 'var(--bg-primary)', border: PIXEL_BORDER }}
+        >
+          <Icon className="h-4 w-4 md:h-5 md:w-5" style={{ color: 'var(--accent-primary)' }} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h3
+            className="mb-1 font-bold text-sm uppercase tracking-wider md:mb-2"
+            style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}
+          >
+            {title}
+          </h3>
+          <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            {description}
+          </p>
+        </div>
       </div>
-      <h3
-        className="font-bold text-sm uppercase tracking-wider mb-2"
-        style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}
-      >
-        {title}
-      </h3>
-      <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-        {description}
-      </p>
     </motion.div>
   );
 }
