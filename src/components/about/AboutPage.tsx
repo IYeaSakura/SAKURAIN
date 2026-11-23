@@ -25,6 +25,7 @@ import {
   Star,
 } from 'lucide-react';
 import { useAnimationEnabled, useNavigation, useTranslation } from '@/hooks';
+import { QQ_TEMP_CHAT_URL, SITE_META } from '@/config/site-meta';
 import { Footer } from '@/components/sections/Footer';
 import { GithubIcon as Github } from '@/components/ui/GithubIcon';
 import type { SiteData } from '@/types';
@@ -115,8 +116,8 @@ const getAchievementSlides = (t: ReturnType<typeof useTranslation>['t']): Achiev
 ];
 
 const contactLinks = [
-  { href: 'https://github.com/IYeaSakura', icon: Github, label: 'GitHub' },
-  { href: 'mailto:Yae_SakuRain@outlook.com', icon: Mail, label: 'Email' },
+  { href: SITE_META.github, icon: Github, label: 'GitHub' },
+  { href: `mailto:${SITE_META.email}`, icon: Mail, label: 'Email' },
 ];
 
 
@@ -472,7 +473,7 @@ export default function AboutPage() {
                   </a>
                 ))}
                 <a
-                  href="https://wpa.qq.com/msgrd?v=3&uin=2059511844&site=qq&menu=yes"
+                  href={QQ_TEMP_CHAT_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider border transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"

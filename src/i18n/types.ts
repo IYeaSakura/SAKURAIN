@@ -95,9 +95,6 @@ export interface Dictionary {
     devLog: string;
     algoViz: string;
     builtWith: string;
-    slogan: string;
-    icp: string;
-    beian: string;
   };
   settings: {
     title: string;

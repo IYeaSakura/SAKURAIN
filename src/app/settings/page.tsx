@@ -466,7 +466,6 @@ export default function SettingsPage() {
       <Footer
         data={{
           copyright: `© ${new Date().getFullYear()} SAKURAIN`,
-          slogan: t.footer.builtWith,
           links: [],
         }}
       />

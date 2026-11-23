@@ -85,9 +85,6 @@ export const zh: Dictionary = {
     devLog: '开发日志',
     algoViz: '算法可视化',
     builtWith: '用代码构建未来',
-    slogan: '更专业，更可靠，更高效',
-    icp: '皖ICP备2025073165号-1',
-    beian: '皖公网安备34130202000598号',
   },
   settings: {
     title: '设置',

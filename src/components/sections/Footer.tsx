@@ -4,6 +4,7 @@ import { memo, useEffect, useState } from 'react';
 import { Heart, FileText, MessageCircle, Zap } from 'lucide-react';
 import { FloatingBubbles, TwinklingStars } from '@/components/effects';
 import { useNavigation, useTranslation } from '@/hooks';
+import { SITE_META } from '@/config/site-meta';
 import { API_BASE, APP_VERSION } from '@/config/version';
 import type { SiteData } from '@/types';
 
@@ -160,7 +161,7 @@ export const Footer = memo(function Footer({ data: _data }: FooterProps) {
               }}
             >
               <a
-                href="https://beian.miit.gov.cn/"
+                href={SITE_META.icpUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-0 items-center whitespace-nowrap leading-none hover:underline"
@@ -172,11 +173,11 @@ export const Footer = memo(function Footer({ data: _data }: FooterProps) {
                   e.currentTarget.style.color = 'var(--text-muted)';
                 }}
               >
-                皖ICP备2025073165号-1
+                {SITE_META.icp}
               </a>
               <span className="hidden sm:inline">|</span>
               <a
-                href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=34130202000598"
+                href={SITE_META.policeUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-0 items-center gap-1 whitespace-nowrap leading-none hover:underline"
@@ -195,7 +196,7 @@ export const Footer = memo(function Footer({ data: _data }: FooterProps) {
                   decoding="async"
                   className="w-3 h-3"
                 />
-                皖公网安备34130202000598号
+                {SITE_META.police}
               </a>
             </div>
           </div>

@@ -332,55 +332,11 @@ export interface SiteData {
   navigation: {
     logo: string;
     links: NavLink[];
-    cta: {
+    cta?: {
       label: string;
       href: string;
     };
   };
-  home?: {
-    techEvolution: TechEvolutionData;
-  };
-  hero: {
-    badge: string;
-    title: string;
-    subtitle: string;
-    description: string;
-    cta: {
-      text: string;
-      link: string;
-      primary: boolean;
-    }[];
-    stats: {
-      value: string;
-      label: string;
-    }[];
-  };
-  services: {
-    id: string;
-    title: string;
-    subtitle: string;
-    description: string;
-    icon: string;
-    color: string;
-    size: 'large' | 'medium' | 'small';
-    price: string;
-    delivery: string;
-    features: string[];
-    tech: string[];
-    popular?: boolean;
-    details?: {
-      sections: {
-        title: string;
-        items: {
-          name: string;
-          desc: string;
-          price: string;
-        }[];
-        total: string;
-        performance?: string;
-      }[];
-    };
-  }[];
   techStack: {
     title: string;
     subtitle: string;
@@ -397,73 +353,17 @@ export interface SiteData {
     name: string;
     level: number;
   }[];
-  pricing: {
-    title: string;
-    subtitle: string;
-    disclaimer: string;
-    categories: {
-      id: string;
-      name: string;
-      description: string;
-      plans: {
-        name: string;
-        price: string;
-        features: string[];
-        params?: Record<string, string>;
-        popular?: boolean;
-      }[];
-    }[];
-  };
-  process: {
-    title: string;
-    subtitle: string;
-    steps: {
-      id: number;
-      title: string;
-      description: string;
-      icon: string;
-      details: string[];
-      duration: string;
-    }[];
-  };
-  comparison: {
-    title: string;
-    subtitle: string;
-    items: {
-      dimension: string;
-      traditional: string;
-      sakurain: string;
-      highlight: string;
-    }[];
-  };
   contact: {
     title: string;
     subtitle: string;
     email: string;
     responseTime: string;
     social: SocialLink[];
-    note: string;
   };
   footer: {
     copyright: string;
-    slogan: string;
     links: NavLink[];
   };
-}
-
-// Uses data (content/data/uses.json), rendered inside the About page.
-export interface UsesItem {
-  name: string;
-  desc: string;
-  icon: string;
-}
-
-export interface UsesData {
-  updatedAt: string;
-  hardware: UsesItem[];
-  software: UsesItem[];
-  development: UsesItem[];
-  services: UsesItem[];
 }
 
 // Moments gallery data (content/data/moments.json)

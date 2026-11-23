@@ -8650,10 +8650,9 @@ export default function AlgoVizPage() {
         <CommentSection postId="algo-visualization" />
       </div>
 
-      <Footer data={{ 
-        copyright: `© ${new Date().getFullYear()} SAKURAIN. All rights reserved.`, 
-        slogan: '探索技术的无限可能', 
-        links: [] 
+      <Footer data={{
+        copyright: `© ${new Date().getFullYear()} SAKURAIN. All rights reserved.`,
+        links: []
       }} />
     </div>
   );

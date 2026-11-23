@@ -86,9 +86,6 @@ export const en: Dictionary = {
     devLog: 'Dev Log',
     algoViz: 'Algo Viz',
     builtWith: 'Built with code',
-    slogan: 'More professional, more reliable, more efficient',
-    icp: 'Anhui ICP No. 2025073165-1',
-    beian: 'Anhui Public Network No. 34130202000598',
   },
   settings: {
     title: 'Settings',

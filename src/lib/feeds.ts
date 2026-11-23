@@ -11,6 +11,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
+import { SITE_META } from '@/config/site-meta';
 
 /* ------------------------------------------------------------------ */
 /* 常量                                                                */
@@ -27,7 +28,7 @@ export const FEED_CONFIG = {
   jsonFeedUrl: `${SITE_URL}/feed.json`,
   author: {
     name: "SAKURAIN",
-    email: "Yae_SakuRain@outlook.com",
+    email: SITE_META.email,
   },
   language: "zh-CN",
   copyright: "© 2026 SAKURAIN 技术工作室",
