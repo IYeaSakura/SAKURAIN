@@ -337,24 +337,23 @@ export interface Dictionary {
   about: {
     title: string;
     backToHome: string;
-    role: string;
     handle: string;
-    bio1: string;
-    bio2: string;
+    facts: string[];
+    awardsTitle: string;
+    awards: Array<{
+      title: string;
+      subtitle: string;
+      description: string;
+      year: string;
+    }>;
     stackTitle: string;
-    stackNote: string;
     frontendTitle: string;
     frontendItems: string[];
     backendTitle: string;
     backendItems: string[];
     infraTitle: string;
     infraItems: string[];
-    stackFlow: string;
-    siteTitle: string;
-    siteNote1: string;
-    siteNote2: string;
     contactTitle: string;
-    contactDesc: string;
     qq: string;
   };
   feed: {
