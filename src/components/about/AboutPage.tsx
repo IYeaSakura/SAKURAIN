@@ -14,10 +14,6 @@ import {
   Mail,
   GraduationCap,
   Award,
-  FileText,
-  BookOpen,
-  StickyNote,
-  Link2,
   ChevronLeft,
   ChevronRight,
   Trophy,
@@ -118,26 +114,6 @@ const getAchievementSlides = (t: ReturnType<typeof useTranslation>['t']): Achiev
   },
 ];
 
-/** 数据卡只放能对得上的数字：内容条数，取自站点自己的数据文件 */
-interface SiteCounts {
-  posts: number | null;
-  docs: number | null;
-  notes: number | null;
-  friends: number | null;
-}
-
-function countDocChapters(categories: Array<{ items?: Array<{ type?: string; chapters?: unknown[] }> }>): number {
-  let total = 0;
-  for (const category of categories) {
-    for (const item of category.items ?? []) {
-      total += item.type === 'series' ? (item.chapters?.length ?? 0) : 1;
-    }
-  }
-  return total;
-}
-
-const formatCount = (value: number | null): string => (value === null ? '—' : String(value));
-
 const contactLinks = [
   { href: 'https://github.com/IYeaSakura', icon: Github, label: 'GitHub' },
   { href: 'mailto:Yae_SakuRain@outlook.com', icon: Mail, label: 'Email' },
@@ -155,39 +131,6 @@ export default function AboutPage() {
   // Scroll to top immediately when the page mounts.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, []);
-
-  const [counts, setCounts] = useState<SiteCounts>({ posts: null, docs: null, notes: null, friends: null });
-
-  // 数一数站点自己的内容：文章 / 文档章节 / 笔记 / 友链
-  useEffect(() => {
-    let alive = true;
-    const load = async () => {
-      const next: SiteCounts = { posts: null, docs: null, notes: null, friends: null };
-      try {
-        const res = await fetch('/data/blog.json', { cache: 'no-store' });
-        if (res.ok) next.posts = ((await res.json()).posts ?? []).length;
-      } catch { /* 拉不到就显示 — */ }
-      try {
-        const res = await fetch('/data/docs.json', { cache: 'no-store' });
-        if (res.ok) next.docs = countDocChapters((await res.json()).categories ?? []);
-      } catch { /* 同上 */ }
-      try {
-        const res = await fetch('/data/notes.json', { cache: 'no-store' });
-        if (res.ok) next.notes = ((await res.json()).notes ?? []).length;
-      } catch { /* 同上 */ }
-      try {
-        // 友链以线上清单为准，本地 friends.json 只是构建期副本
-        const res = await fetch('https://api.sakurain.net/api/friends/list', { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
-          next.friends = data?.summary?.total ?? (data?.friends ?? []).length;
-        }
-      } catch { /* 后端不在线时留空 */ }
-      if (alive) setCounts(next);
-    };
-    load();
-    return () => { alive = false; };
   }, []);
 
   // Load footer data from the shared site-data.json source.
@@ -225,15 +168,6 @@ export default function AboutPage() {
     return grouped;
   }, []);
 
-  const projectStats = useMemo(
-    () => [
-      { label: t.about.statsPosts, value: formatCount(counts.posts), icon: FileText },
-      { label: t.about.statsDocs, value: formatCount(counts.docs), icon: BookOpen },
-      { label: t.about.statsNotes, value: formatCount(counts.notes), icon: StickyNote },
-      { label: t.about.statsFriends, value: formatCount(counts.friends), icon: Link2 },
-    ],
-    [t, counts]
-  );
   const achievementSlides = useMemo(() => getAchievementSlides(t), [t]);
 
   return (
@@ -333,47 +267,6 @@ export default function AboutPage() {
                 ))}
               </div>
             </div>
-          </div>
-        </motion.section>
-
-        {/* Stats strip: impact numbers first. */}
-        <motion.section
-          initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
-          className="mb-16"
-        >
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {projectStats.map((stat, index) => {
-              const Icon = stat.icon;
-              return (
-                <motion.div
-                  key={stat.label}
-                  initial={animationEnabled ? { opacity: 0, y: 16 } : undefined}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.3, delay: index * 0.05 }}
-                  className="p-5 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
-                  style={{
-                    background: 'var(--bg-secondary)',
-                    border: PIXEL_BORDER,
-                    boxShadow: PIXEL_SHADOW,
-                  }}
-                >
-                  <Icon className="w-7 h-7 mb-4" style={{ color: 'var(--accent-primary)' }} />
-                  <div
-                    className="text-3xl sm:text-4xl font-bold mb-1"
-                    style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-pixel)' }}
-                  >
-                    {stat.value}
-                  </div>
-                  <div className="text-xs" style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-                    {stat.label}
-                  </div>
-                </motion.div>
-              );
-            })}
           </div>
         </motion.section>
 

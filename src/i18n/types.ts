@@ -339,10 +339,6 @@ export interface Dictionary {
     subtitle: string;
     role: string;
     education: string;
-    statsPosts: string;
-    statsDocs: string;
-    statsNotes: string;
-    statsFriends: string;
     techStack: string;
     honors: string;
     contactTitle: string;
