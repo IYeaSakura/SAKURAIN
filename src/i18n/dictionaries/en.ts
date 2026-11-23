@@ -328,59 +328,119 @@ export const en: Dictionary = {
   },
   about: {
     title: 'About',
-    backToHome: 'Back to home',
-    handle: '@IYeaSakura · sakurain.net',
-    facts: ['Software Engineering', 'Bachelor\'s degree', 'CPC member'],
-    awardsTitle: 'Awards in undergrad',
-    awards: [
-      {
+    subtitle: 'Full-stack developer · Game algorithm · AI research',
+    role: 'Full-stack Dev · Game Algorithm · AI Research',
+    education: 'Software Engineering · Class of 2026 · CPC Member',
+    skillGameTheory: 'Algorithm & Game Theory',
+    skillFullStack: 'Full-Stack Engineering',
+    skillAI: 'AI & Research',
+    skillGameTheoryDesc:
+      'National champion in game algorithm competitions, expert in search pruning and high-performance game engines.',
+    skillFullStackDesc:
+      'From React / Next.js to FastAPI / Go, building practical engineering systems.',
+    skillAIDesc:
+      'Focusing on AI engineering and research practice, continuously exploring frontier technologies.',
+    statsProjects: 'Project Modules',
+    statsLines: 'Lines of Code',
+    statsStack: 'Tech Stack',
+    statsDeps: 'Open Source Deps',
+    techStack: 'Tech Stack',
+    honors: 'Honors',
+    contactTitle: "Let's build something",
+    contactDesc:
+      'Interested in game algorithms, full-stack development or AI projects? Feel free to reach out.',
+    qq: 'QQ',
+    backToHome: 'Back to Home',
+    badges: {
+      gameTheoryChampion: 'Game Theory Champion',
+      fullStack: 'Full-Stack Engineer',
+      aiEngineering: 'AI Engineering',
+      undergraduate: 'Class of 2026',
+    },
+    carousel: {
+      goToSlide: 'Go to slide {index}',
+      prev: 'Previous',
+      next: 'Next',
+    },
+    githubHeatmapTitle: 'GitHub Contribution Heatmap',
+    githubYear: '{year} · @{username}',
+    viewGithubProfile: 'View Profile',
+    githubLoadFailed: 'Unable to load contribution chart',
+    visitGithubProfile: 'Visit GitHub profile',
+    githubContributionNote: 'Contributions in the last year',
+    githubHeatmapLow: 'Less',
+    githubHeatmapHigh: 'More',
+    achievements: {
+      gameTheory2024: {
         title: '2024 China University Computer Game Tournament',
         subtitle: 'National Champion',
-        description: 'Algorithm design and a high-performance game engine.',
-        year: '2024',
+        description:
+          'Won the national championship through algorithm design and a high-performance game engine.',
       },
-      {
+      gameTheory2025: {
         title: '2025 Computer Game Tournament',
         subtitle: 'National Runner-up',
-        description: 'Reached the national final two years in a row.',
-        year: '2025',
+        description:
+          'Maintained top-tier competitiveness in national game algorithm competitions for two consecutive years.',
       },
-      {
+      challengeCup2024: {
         title: '2024 Challenge Cup',
         subtitle: 'Bronze Award, Liaoning',
-        description: 'Innovation project — engineering delivery and teamwork.',
-        year: '2024',
+        description:
+          'Demonstrated engineering delivery and teamwork in an innovation and entrepreneurship project.',
       },
-    ],
-    stackTitle: 'Stack of this site',
-    frontendTitle: 'Frontend',
-    frontendItems: [
-      'Next.js 15 · App Router with output: export, fully static',
-      'React 19 · Server Components first, client islands for interaction',
-      'TypeScript 5.9 · typed throughout, build fails on type errors',
-      'Tailwind CSS 3.4 · utilities plus CSS-variable theming (light/dark, 6 palettes)',
-      'Framer Motion · motion and page transitions',
-      'CesiumJS · 3D globe page, loaded on demand',
-      'Content pipeline · gray-matter + react-markdown + KaTeX, prerendered at build time',
-    ],
-    backendTitle: 'Backend',
-    backendItems: [
-      'FastAPI · API service and admin console',
-      'SQLite · friends, applications and check history',
-      'APScheduler · friends-availability check every 3 hours',
-      'Tencent SES / SMTP · application notification mail',
-      'Admin console · plain HTML + JS',
-    ],
-    infraTitle: 'Deploy & ops',
-    infraItems: [
-      'Tencent EdgeOne Pages · static hosting plus edge functions, deploys on push to main',
-      'Docker Compose · the API in a container',
-      'Nginx · reverse proxy for api.sakurain.net',
-      'Grafana + cAdvisor · container metrics and dashboards',
-      'GitLab / Gitee · source hosting and backups',
-    ],
-    contactTitle: 'Contact',
-    qq: 'QQ',
+    },
+    uses: {
+      title: 'Uses',
+      hardware: 'Hardware',
+      software: 'Software',
+      development: 'Development',
+      services: 'Services',
+      updatedAt: 'Updated',
+    },
+    colophon: {
+      title: 'Colophon',
+      categories: {
+        framework: 'Framework & Language',
+        style: 'Style & Typography',
+        hosting: 'Hosting & Deployment',
+        tools: 'Content Tools',
+      },
+      designNotes: {
+        neoBrutalism: {
+          title: 'Neo-Brutalism + Pixel Style',
+          content:
+            'The interface uses thick borders, sharp corners and pixel offset shadows instead of excessive roundness and glow. High-contrast colors build hierarchy through borders and spacing.',
+        },
+        contentFirst: {
+          title: 'Content First',
+          content:
+            'The home and about pages return to a blog-like feel, highlighting posts, dev logs and moments. Marketing copy is removed so the site feels more like a digital garden.',
+        },
+        terminalMode: {
+          title: 'Terminal Mode',
+          content:
+            'Switch to terminal mode from the Dynamic Island and browse content with commands like ls / cd / cat / open, preserving a geeky operating feel.',
+        },
+      },
+      stack: {
+        nextjs: 'React full-stack framework with static export',
+        typescript: 'Type safety and engineering discipline',
+        react: 'UI components and state management',
+        tailwind: 'Atomic CSS and responsive layout',
+        framer: 'Interaction animation and page transitions',
+        jetbrains: 'Monospace font for code and labels',
+        pixelFonts: 'Pixel fonts for headings and emphasis',
+        edgeone: 'Edge functions, CDN and static hosting',
+        cloudflare: 'DNS, Workers and R2 storage',
+        githubActions: 'Automated build and release',
+        grayMatter: 'Markdown front-matter parsing',
+        remark: 'Markdown rendering and code highlighting',
+        lucide: 'Lightweight vector icons',
+      },
+      footerNote:
+        'Source code is hosted on GitHub. The build pipeline is: sync-content → check-friends → next build → submit-sitemap. All content source files live in the content/ directory and are synced to public/ at build time.',
+    },
   },
   notFound: {
     title: '404',
