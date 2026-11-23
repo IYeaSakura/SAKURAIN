@@ -6,9 +6,9 @@
  * 只放事实，不写铺陈式的自我介绍。
  */
 
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Mail, ChevronLeft, Trophy, Award, Star } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Mail, ChevronLeft, ChevronRight, Trophy, Award, Star } from 'lucide-react';
 import { PIXEL_BORDER, PIXEL_SHADOW } from '@/utils/styles';
 import { useAnimationEnabled, useNavigation, useTranslation } from '@/hooks';
 import { Footer } from '@/components/sections/Footer';
@@ -24,6 +24,22 @@ export default function AboutPage() {
   const { navigateTo } = useNavigation();
   const { t } = useTranslation();
   const [footerData, setFooterData] = useState<SiteData['footer'] | null>(null);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [carouselInView, setCarouselInView] = useState(false);
+  const carouselRef = useRef<HTMLElement | null>(null);
+
+  // 只在轮播真的在屏幕里时才自动翻页，滚走了就停，别在看不见的地方空转
+  useEffect(() => {
+    const el = carouselRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setCarouselInView(entry.isIntersecting),
+      { threshold: 0.25 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -35,6 +51,21 @@ export default function AboutPage() {
       .then((data: SiteData) => setFooterData(data.footer))
       .catch((err) => console.error('Failed to load footer data:', err));
   }, []);
+
+  const slides = t.about.awards;
+
+  useEffect(() => {
+    if (!isAutoPlaying || !carouselInView) return;
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % slides.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [isAutoPlaying, carouselInView, slides.length]);
+
+  const goSlide = useCallback(
+    (next: number) => setCurrentSlide((next + slides.length) % slides.length),
+    [slides.length]
+  );
 
   const fadeIn = (delay = 0) =>
     animationEnabled
@@ -108,57 +139,118 @@ export default function AboutPage() {
           </div>
         </motion.section>
 
-        {/* 本科期间奖项 */}
-        <motion.section {...fadeIn(0.05)} className="mb-14">
+        {/* 本科期间奖项（轮播） */}
+        <motion.section
+          ref={carouselRef}
+          {...fadeIn(0.05)}
+          className="mb-14"
+          onMouseEnter={() => setIsAutoPlaying(false)}
+          onMouseLeave={() => setIsAutoPlaying(true)}
+        >
           <SectionTitle title={t.about.awardsTitle} />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {t.about.awards.map((award, index) => {
-              const Icon = AWARD_ICONS[index] ?? Award;
-              return (
-                <motion.div
-                  key={award.title}
-                  {...fadeIn(index * 0.05)}
-                  className="flex flex-col overflow-hidden"
-                  style={{ background: 'var(--bg-secondary)', border: PIXEL_BORDER, boxShadow: PIXEL_SHADOW }}
-                >
-                  <div
-                    className="relative flex h-36 items-center justify-center overflow-hidden border-b-2 p-2"
-                    style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
+          <div
+            className="relative overflow-hidden"
+            style={{ background: 'var(--bg-secondary)', border: PIXEL_BORDER, boxShadow: PIXEL_SHADOW }}
+          >
+            <div className="grid grid-cols-1 lg:grid-cols-2">
+              {/* 证书图 */}
+              <div
+                className="relative aspect-[4/3] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2"
+                style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentSlide}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.3 }}
+                    className="absolute inset-0 p-3"
                   >
                     <img
-                      src={AWARD_IMAGES[index]}
-                      alt={award.title}
+                      src={AWARD_IMAGES[currentSlide]}
+                      alt={slides[currentSlide].title}
                       loading="lazy"
                       decoding="async"
                       className="h-full w-full object-contain"
                     />
-                  </div>
-                  <div className="flex flex-1 flex-col p-4">
-                    <div className="mb-2 flex items-center gap-2">
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+
+              {/* 文字 */}
+              <div className="flex flex-col justify-center p-6 sm:p-8">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentSlide}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.3 }}
+                  >
+                    <div className="mb-4 flex flex-wrap items-center gap-2">
                       <span
-                        className="inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[10px] uppercase"
-                        style={{ borderColor: AWARD_ACCENTS[index], color: AWARD_ACCENTS[index] }}
+                        className="inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-[10px] uppercase"
+                        style={{
+                          borderColor: AWARD_ACCENTS[currentSlide],
+                          color: AWARD_ACCENTS[currentSlide],
+                        }}
                       >
-                        <Icon className="h-3 w-3" />
-                        {award.year}
+                        <Award className="h-3 w-3" />
+                        {slides[currentSlide].year}
                       </span>
                       <span
-                        className="font-mono text-[10px] uppercase tracking-wider"
-                        style={{ color: 'var(--accent-primary)' }}
+                        className="inline-flex items-center gap-1.5 border px-2 py-1 font-mono text-[10px] uppercase"
+                        style={{ borderColor: 'var(--border-subtle)', color: 'var(--accent-primary)' }}
                       >
-                        {award.subtitle}
+                        <Trophy className="h-3 w-3" />
+                        {slides[currentSlide].subtitle}
                       </span>
                     </div>
-                    <h3 className="mb-1 text-sm font-bold leading-6" style={{ color: 'var(--text-primary)' }}>
-                      {award.title}
+                    <h3
+                      className="mb-2 text-lg font-bold leading-7 sm:text-xl"
+                      style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-pixel)' }}
+                    >
+                      {slides[currentSlide].title}
                     </h3>
-                    <p className="text-xs leading-6" style={{ color: 'var(--text-muted)' }}>
-                      {award.description}
+                    <p className="text-sm leading-7" style={{ color: 'var(--text-muted)' }}>
+                      {slides[currentSlide].description}
                     </p>
+                  </motion.div>
+                </AnimatePresence>
+
+                <div className="mt-8 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    {slides.map((slide, index) => (
+                      <button
+                        key={slide.title}
+                        onClick={() => goSlide(index)}
+                        aria-label={`第 ${index + 1} 项`}
+                        style={{
+                          width: currentSlide === index ? 28 : 8,
+                          height: 8,
+                          // 移动端全局给 button 设了 44px 最小尺寸，这里要盖掉，否则圆点变方块
+                          minWidth: 0,
+                          minHeight: 0,
+                          padding: 0,
+                          border: 'none',
+                          background: currentSlide === index ? 'var(--accent-primary)' : 'var(--border-subtle)',
+                          transition: 'width 0.25s ease',
+                        }}
+                      />
+                    ))}
                   </div>
-                </motion.div>
-              );
-            })}
+                  <div className="flex items-center gap-2">
+                    <CarouselArrow onClick={() => goSlide(currentSlide - 1)} label="上一项">
+                      <ChevronLeft className="h-4 w-4" />
+                    </CarouselArrow>
+                    <CarouselArrow onClick={() => goSlide(currentSlide + 1)} label="下一项">
+                      <ChevronRight className="h-4 w-4" />
+                    </CarouselArrow>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </motion.section>
 
@@ -289,5 +381,34 @@ function QqIcon({ className, style }: { className?: string; style?: React.CSSPro
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+function CarouselArrow({
+  onClick,
+  label,
+  children,
+}: {
+  onClick: () => void;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label={label}
+      className="flex h-9 w-9 items-center justify-center border transition-transform hover:-translate-y-0.5"
+      style={{
+        borderColor: 'var(--border-subtle)',
+        background: 'var(--bg-primary)',
+        color: 'var(--text-secondary)',
+        // 移动端全局按钮有 44px 最小尺寸，这里按设计收小
+        minWidth: 0,
+        minHeight: 0,
+        padding: 0,
+      }}
+    >
+      {children}
+    </button>
   );
 }
