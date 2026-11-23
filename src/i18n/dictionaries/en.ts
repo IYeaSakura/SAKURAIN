@@ -331,15 +331,6 @@ export const en: Dictionary = {
     subtitle: 'Full-stack developer · Game algorithm · AI research',
     role: 'Full-stack Dev · Game Algorithm · AI Research',
     education: "Software Engineering · Bachelor's degree · CPC Member",
-    skillGameTheory: 'Algorithm & Game Theory',
-    skillFullStack: 'Full-Stack Engineering',
-    skillAI: 'AI & Research',
-    skillGameTheoryDesc:
-      'National champion in game algorithm competitions, expert in search pruning and high-performance game engines.',
-    skillFullStackDesc:
-      'From React / Next.js to FastAPI / Go, building practical engineering systems.',
-    skillAIDesc:
-      'Focusing on AI engineering and research practice, continuously exploring frontier technologies.',
     statsPosts: 'Blog posts',
     statsDocs: 'Doc chapters',
     statsNotes: 'Notes',

@@ -339,12 +339,6 @@ export interface Dictionary {
     subtitle: string;
     role: string;
     education: string;
-    skillGameTheory: string;
-    skillFullStack: string;
-    skillAI: string;
-    skillGameTheoryDesc: string;
-    skillFullStackDesc: string;
-    skillAIDesc: string;
     statsPosts: string;
     statsDocs: string;
     statsNotes: string;
