@@ -336,108 +336,26 @@ export interface Dictionary {
   };
   about: {
     title: string;
-    subtitle: string;
+    backToHome: string;
     role: string;
-    education: string;
-    skillGameTheory: string;
-    skillFullStack: string;
-    skillAI: string;
-    skillGameTheoryDesc: string;
-    skillFullStackDesc: string;
-    skillAIDesc: string;
-    statsProjects: string;
-    statsLines: string;
-    statsStack: string;
-    statsDeps: string;
-    techStack: string;
-    honors: string;
+    handle: string;
+    bio1: string;
+    bio2: string;
+    stackTitle: string;
+    stackNote: string;
+    frontendTitle: string;
+    frontendItems: string[];
+    backendTitle: string;
+    backendItems: string[];
+    infraTitle: string;
+    infraItems: string[];
+    stackFlow: string;
+    siteTitle: string;
+    siteNote1: string;
+    siteNote2: string;
     contactTitle: string;
     contactDesc: string;
     qq: string;
-    backToHome: string;
-    badges: {
-      gameTheoryChampion: string;
-      fullStack: string;
-      aiEngineering: string;
-      undergraduate: string;
-    };
-    carousel: {
-      goToSlide: string;
-      prev: string;
-      next: string;
-    };
-    githubHeatmapTitle: string;
-    githubYear: string;
-    viewGithubProfile: string;
-    githubLoadFailed: string;
-    visitGithubProfile: string;
-    githubContributionNote: string;
-    githubHeatmapLow: string;
-    githubHeatmapHigh: string;
-    achievements: {
-      gameTheory2024: {
-        title: string;
-        subtitle: string;
-        description: string;
-      };
-      gameTheory2025: {
-        title: string;
-        subtitle: string;
-        description: string;
-      };
-      challengeCup2024: {
-        title: string;
-        subtitle: string;
-        description: string;
-      };
-    };
-    uses: {
-      title: string;
-      hardware: string;
-      software: string;
-      development: string;
-      services: string;
-      updatedAt: string;
-    };
-    colophon: {
-      title: string;
-      categories: {
-        framework: string;
-        style: string;
-        hosting: string;
-        tools: string;
-      };
-      designNotes: {
-        neoBrutalism: {
-          title: string;
-          content: string;
-        };
-        contentFirst: {
-          title: string;
-          content: string;
-        };
-        terminalMode: {
-          title: string;
-          content: string;
-        };
-      };
-      stack: {
-        nextjs: string;
-        typescript: string;
-        react: string;
-        tailwind: string;
-        framer: string;
-        jetbrains: string;
-        pixelFonts: string;
-        edgeone: string;
-        cloudflare: string;
-        githubActions: string;
-        grayMatter: string;
-        remark: string;
-        lucide: string;
-      };
-      footerNote: string;
-    };
   };
   feed: {
     title: string;
