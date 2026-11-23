@@ -345,10 +345,10 @@ export interface Dictionary {
     skillGameTheoryDesc: string;
     skillFullStackDesc: string;
     skillAIDesc: string;
-    statsProjects: string;
-    statsLines: string;
-    statsStack: string;
-    statsDeps: string;
+    statsPosts: string;
+    statsDocs: string;
+    statsNotes: string;
+    statsFriends: string;
     techStack: string;
     honors: string;
     contactTitle: string;

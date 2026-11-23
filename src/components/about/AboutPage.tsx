@@ -14,13 +14,14 @@ import {
   Mail,
   GraduationCap,
   Award,
-  Code2,
-  Cpu,
+  FileText,
+  BookOpen,
+  StickyNote,
+  Link2,
   ChevronLeft,
   ChevronRight,
   Trophy,
   Calendar,
-  Layers,
   Globe,
   Zap,
   Rocket,
@@ -117,12 +118,25 @@ const getAchievementSlides = (t: ReturnType<typeof useTranslation>['t']): Achiev
   },
 ];
 
-const getProjectStats = (t: ReturnType<typeof useTranslation>['t']) => [
-  { label: t.about.statsProjects, value: '120+', icon: Layers },
-  { label: t.about.statsLines, value: '70K+', icon: Code2 },
-  { label: t.about.statsStack, value: '15+', icon: Cpu },
-  { label: t.about.statsDeps, value: '90+', icon: Github },
-];
+/** 数据卡只放能对得上的数字：内容条数，取自站点自己的数据文件 */
+interface SiteCounts {
+  posts: number | null;
+  docs: number | null;
+  notes: number | null;
+  friends: number | null;
+}
+
+function countDocChapters(categories: Array<{ items?: Array<{ type?: string; chapters?: unknown[] }> }>): number {
+  let total = 0;
+  for (const category of categories) {
+    for (const item of category.items ?? []) {
+      total += item.type === 'series' ? (item.chapters?.length ?? 0) : 1;
+    }
+  }
+  return total;
+}
+
+const formatCount = (value: number | null): string => (value === null ? '—' : String(value));
 
 const contactLinks = [
   { href: 'https://github.com/IYeaSakura', icon: Github, label: 'GitHub' },
@@ -141,6 +155,39 @@ export default function AboutPage() {
   // Scroll to top immediately when the page mounts.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  const [counts, setCounts] = useState<SiteCounts>({ posts: null, docs: null, notes: null, friends: null });
+
+  // 数一数站点自己的内容：文章 / 文档章节 / 笔记 / 友链
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      const next: SiteCounts = { posts: null, docs: null, notes: null, friends: null };
+      try {
+        const res = await fetch('/data/blog.json', { cache: 'no-store' });
+        if (res.ok) next.posts = ((await res.json()).posts ?? []).length;
+      } catch { /* 拉不到就显示 — */ }
+      try {
+        const res = await fetch('/data/docs.json', { cache: 'no-store' });
+        if (res.ok) next.docs = countDocChapters((await res.json()).categories ?? []);
+      } catch { /* 同上 */ }
+      try {
+        const res = await fetch('/data/notes.json', { cache: 'no-store' });
+        if (res.ok) next.notes = ((await res.json()).notes ?? []).length;
+      } catch { /* 同上 */ }
+      try {
+        // 友链以线上清单为准，本地 friends.json 只是构建期副本
+        const res = await fetch('https://api.sakurain.net/api/friends/list', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          next.friends = data?.summary?.total ?? (data?.friends ?? []).length;
+        }
+      } catch { /* 后端不在线时留空 */ }
+      if (alive) setCounts(next);
+    };
+    load();
+    return () => { alive = false; };
   }, []);
 
   // Load footer data from the shared site-data.json source.
@@ -178,7 +225,15 @@ export default function AboutPage() {
     return grouped;
   }, []);
 
-  const projectStats = useMemo(() => getProjectStats(t), [t]);
+  const projectStats = useMemo(
+    () => [
+      { label: t.about.statsPosts, value: formatCount(counts.posts), icon: FileText },
+      { label: t.about.statsDocs, value: formatCount(counts.docs), icon: BookOpen },
+      { label: t.about.statsNotes, value: formatCount(counts.notes), icon: StickyNote },
+      { label: t.about.statsFriends, value: formatCount(counts.friends), icon: Link2 },
+    ],
+    [t, counts]
+  );
   const achievementSlides = useMemo(() => getAchievementSlides(t), [t]);
 
   return (
