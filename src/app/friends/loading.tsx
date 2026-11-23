@@ -1,4 +1,4 @@
-import { RouteLoader } from "@/components/RouteLoader";
+import { PageLoader } from "@/components/ui/page-loader";
 
 /**
  * Route-level loading feedback — the page is a client-only heavy bundle,
@@ -6,5 +6,5 @@ import { RouteLoader } from "@/components/RouteLoader";
  * while the chunk downloads and executes.
  */
 export default function Loading() {
-  return <RouteLoader />;
+  return <PageLoader variant="grid" />;
 }

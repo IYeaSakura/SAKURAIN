@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { PageLoader } from '@/components/ui/page-loader';
 
 /**
  * 404 页面 Loader —— Phase 1：整页客户端组件（framer-motion 动画），
@@ -8,13 +9,7 @@ import dynamic from 'next/dynamic';
  */
 const NotFoundPage = dynamic(() => import('./NotFoundPage'), {
   ssr: false,
-  loading: () => (
-    <div className="min-h-screen flex items-center justify-center">
-      <p className="font-mono" style={{ color: 'var(--text-muted)' }}>
-        {'>'} 404
-      </p>
-    </div>
-  ),
+  loading: () => <PageLoader />,
 });
 
 export default function NotFoundLoader() {

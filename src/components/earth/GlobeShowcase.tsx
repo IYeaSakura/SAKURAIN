@@ -9,7 +9,7 @@
 import { memo, useState, useCallback, useRef, useEffect, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
 import { Globe, Maximize2, X, Play } from 'lucide-react';
-import { LoadingPlaceholder } from '@/components/ui/loading-placeholder';
+import { InlineLoader } from '@/components/ui/page-loader';
 import { useTheme, useTranslation } from '@/hooks';
 
 // Vendor-prefixed fullscreen APIs not covered by standard TS DOM types.
@@ -60,7 +60,7 @@ const GlobeScene = ({ isDark, isLoaded, onLoad }: GlobeSceneProps) => {
       )}
 
       {isLoaded && (
-        <Suspense fallback={<LoadingPlaceholder />}>
+        <Suspense fallback={<InlineLoader />}>
           <CesiumGlobe isDark={isDark} />
         </Suspense>
       )}

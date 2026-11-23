@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { PageLoader } from '@/components/ui/page-loader';
 import type { Note } from '@/lib/content/notes';
 import type { BlogPost } from '@/components/blog/types';
 
@@ -11,17 +12,7 @@ import type { BlogPost } from '@/components/blog/types';
  */
 const HomePage = dynamic(() => import('./HomePage'), {
   ssr: false,
-  loading: () => (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center font-mono">
-        <div
-          className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-4"
-          style={{ borderColor: 'var(--accent-primary)', borderTopColor: 'transparent' }}
-        />
-        <p style={{ color: 'var(--text-muted)' }}>{'>'} loading...</p>
-      </div>
-    </div>
-  ),
+  loading: () => <PageLoader />,
 });
 
 interface HomePageLoaderProps {

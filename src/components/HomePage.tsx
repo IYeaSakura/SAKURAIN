@@ -32,6 +32,7 @@ import {
 import type { SiteData } from '@/types';
 import type { Note } from '@/lib/content/notes';
 import type { BlogPost } from '@/components/blog/types';
+import { PageLoader } from '@/components/ui/page-loader';
 
 interface HomePageProps {
   posts: BlogPost[];
@@ -149,20 +150,7 @@ export default function HomePage({ posts, notes }: HomePageProps) {
   }, []);
 
   if (!dataLoaded) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center font-mono">
-          <div
-            className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-4"
-            style={{
-              borderColor: 'var(--accent-primary)',
-              borderTopColor: 'transparent',
-            }}
-          />
-          <p style={{ color: 'var(--text-muted)' }}>{'>'} {t.common.loading}</p>
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (

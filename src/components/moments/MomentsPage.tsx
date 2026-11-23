@@ -14,6 +14,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Camera, MapPin, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAnimationEnabled, useNavigation, useTranslation } from '@/hooks';
 import type { MomentData, MomentEntry, MomentImage } from '@/types';
+import { PageLoader } from '@/components/ui/page-loader';
 
 const AVATAR_SRC = '/image/about/head.jpg';
 const NICKNAME = 'Yuyang';
@@ -66,17 +67,7 @@ export function MomentsPage() {
   }, [lightboxIndex, allPhotos.length]);
 
   if (!data) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center font-mono">
-          <div
-            className="w-10 h-10 border-2 border-t-transparent animate-spin mx-auto mb-4"
-            style={{ borderColor: 'var(--accent-primary)', borderTopColor: 'transparent' }}
-          />
-          <p style={{ color: 'var(--text-muted)' }}>{'>'} loading...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader />;
   }
 
   return (

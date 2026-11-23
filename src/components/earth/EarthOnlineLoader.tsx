@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { PageLoader } from '@/components/ui/page-loader';
 
 /**
  * Phase 1：地球Online 为重度客户端页面（Cesium/Three.js/浏览器 API 深度耦合），
@@ -8,17 +9,7 @@ import dynamic from 'next/dynamic';
  */
 const EarthOnlinePage = dynamic(() => import('./EarthOnlinePage'), {
   ssr: false,
-  loading: () => (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="text-center font-mono">
-        <div
-          className="w-10 h-10 border-2 border-t-transparent rounded-full animate-spin mx-auto mb-4"
-          style={{ borderColor: 'var(--accent-primary)', borderTopColor: 'transparent' }}
-        />
-        <p style={{ color: 'var(--text-muted)' }}>{'>'} loading earth online...</p>
-      </div>
-    </div>
-  ),
+  loading: () => <PageLoader />,
 });
 
 export default function EarthOnlineLoader() {

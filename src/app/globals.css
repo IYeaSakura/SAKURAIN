@@ -2389,3 +2389,56 @@ html[data-docs-reader='1'] .site-island {
     display: none !important;
   }
 }
+
+/* ============================================
+   LOADER — 全站统一加载界面（components/ui/page-loader.tsx）
+   ============================================ */
+
+@keyframes loader-sweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+
+@keyframes loader-shine {
+  0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  30% { opacity: 0.5; }
+  100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+}
+
+@keyframes loader-breathe {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.75; }
+}
+
+@keyframes loader-dot {
+  0%, 100% { transform: translateY(0); opacity: 0.45; }
+  50% { transform: translateY(-4px); opacity: 1; }
+}
+
+.loader-sweep {
+  animation: loader-sweep 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.loader-shine {
+  animation: loader-shine 1.8s ease-in-out infinite;
+  opacity: 0.35;
+}
+
+.loader-line {
+  animation: loader-breathe 1.4s ease-in-out infinite;
+}
+
+.loader-dot {
+  animation: loader-dot 1s ease-in-out infinite;
+}
+
+/* 系统开了「减少动态效果」就全部停掉，只留静态骨架 */
+@media (prefers-reduced-motion: reduce) {
+  .loader-sweep,
+  .loader-shine,
+  .loader-line,
+  .loader-dot {
+    animation: none !important;
+  }
+  .loader-shine { opacity: 0.2; }
+}
