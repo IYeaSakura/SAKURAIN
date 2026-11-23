@@ -26,7 +26,7 @@ import {
   Grid3x3 as Grid3X3, ChartColumn as BarChart3
 } from 'lucide-react';
 import { Footer } from '@/components/sections/Footer';
-import { CommentSection } from '@/components/blog/components/CommentSection';
+import { CommentSection } from '@/components/comments/CommentSection';
 
 // 导入模块
 import { ALL_ALGORITHMS, getAlgorithmsByCategory, getCodeTemplates } from './algorithms';

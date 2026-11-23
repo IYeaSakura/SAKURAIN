@@ -15,7 +15,7 @@ import { GlobeShowcase } from './GlobeShowcase';
 import { Footer } from '@/components/sections/Footer';
 import { RouteLoader } from '@/components/RouteLoader';
 import { useConfig, useTranslation } from '@/hooks';
-import { CommentSection } from '@/components/blog/components/CommentSection';
+import { CommentSection } from '@/components/comments/CommentSection';
 import type { SiteData } from '@/types';
 
 export default function EarthOnlinePage() {

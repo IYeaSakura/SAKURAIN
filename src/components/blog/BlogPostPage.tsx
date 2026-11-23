@@ -17,7 +17,7 @@ import { ImagePreviewProvider, useImagePreview } from '@/contexts/ImagePreviewCo
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { ArticleSidebar } from './components/ArticleSidebar';
 import { FloatingToolbar } from './components/FloatingToolbar';
-import { CommentSection } from './components/CommentSection';
+import { CommentSection } from '@/components/comments/CommentSection';
 import { formatDateDetail, getReadingTime, getWordCount } from './utils';
 import type { BlogPost } from './types';
 

@@ -295,6 +295,7 @@ export interface Dictionary {
       };
     };
     commentForm: {
+      titleSimple: string;
       replyTo: string;
       markdownSyntax: string;
       captcha: string;
@@ -317,6 +318,18 @@ export interface Dictionary {
       verified: string;
       slideToVerify: string;
       loadingComments: string;
+      preview: string;
+      write: string;
+      delete: string;
+      deleteConfirm: string;
+      deleteFailed: string;
+      deleted: string;
+      pendingNotice: string;
+      loadMore: string;
+      retry: string;
+      loadFailed: string;
+      cancelled: string;
+      tooFast: string;
       emptyHint: string;
       yesterday: string;
       title: string;
