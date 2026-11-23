@@ -1,19 +1,37 @@
 "use client"
 
-import { memo } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { Heart, FileText, MessageCircle, Zap } from 'lucide-react';
 import { FloatingBubbles, TwinklingStars } from '@/components/effects';
 import { useNavigation, useTranslation } from '@/hooks';
+import { API_BASE, APP_VERSION } from '@/config/version';
 import type { SiteData } from '@/types';
 
 interface FooterProps {
   data: SiteData['footer'];
 }
 
-export const Footer = memo(function Footer({ data }: FooterProps) {
+export const Footer = memo(function Footer({ data: _data }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const { navigateTo } = useNavigation();
   const { t } = useTranslation();
+
+  // 后端版本号从 /api/health 拿：拉不到就只显示前端版本，不占位、不报错。
+  const [apiVersion, setApiVersion] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    fetch(`${API_BASE}/api/health`, { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (alive && data && typeof data.version === 'string') setApiVersion(data.version);
+      })
+      .catch(() => {
+        /* 后端不在线时静默降级 */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   return (
     <footer
@@ -66,14 +84,15 @@ export const Footer = memo(function Footer({ data }: FooterProps) {
             >
               SAKURAIN
             </span>
+            {/* 版本号：前端 + 后端（后端走 /api/health） */}
             <span
-              className="font-primary text-xs"
-              style={{
-                color: 'var(--text-muted)',
-                letterSpacing: '0.02em',
-              }}
+              className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider"
+              style={{ color: 'var(--text-muted)' }}
+              title={`前端 ${APP_VERSION}${apiVersion ? ` · 后端 ${apiVersion}` : ''}`}
             >
-              {t.footer.slogan || data.slogan || t.footer.builtWith}
+              <span>v{APP_VERSION}</span>
+              <span style={{ opacity: 0.5 }}>·</span>
+              <span>{apiVersion ? `api v${apiVersion}` : 'api v—'}</span>
             </span>
           </div>
 
@@ -135,9 +154,8 @@ export const Footer = memo(function Footer({ data }: FooterProps) {
 
             {/* Filing info */}
             <div
-              className="flex items-center gap-3 font-primary"
+              className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-primary text-[10px] leading-none tracking-tight sm:text-xs"
               style={{
-                fontSize: 'var(--text-xs)',
                 color: 'var(--text-muted)',
               }}
             >
@@ -145,7 +163,7 @@ export const Footer = memo(function Footer({ data }: FooterProps) {
                 href="https://beian.miit.gov.cn/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:underline"
+                className="inline-flex min-h-0 items-center whitespace-nowrap leading-none hover:underline"
                 style={{ transition: 'color 0.2s ease' }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = 'var(--accent-primary)';
@@ -156,12 +174,12 @@ export const Footer = memo(function Footer({ data }: FooterProps) {
               >
                 皖ICP备2025073165号-1
               </a>
-              <span>|</span>
+              <span className="hidden sm:inline">|</span>
               <a
                 href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=34130202000598"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:underline flex items-center gap-1"
+                className="inline-flex min-h-0 items-center gap-1 whitespace-nowrap leading-none hover:underline"
                 style={{ transition: 'color 0.2s ease' }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = 'var(--accent-primary)';
