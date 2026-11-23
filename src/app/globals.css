@@ -2373,3 +2373,19 @@ body::before {
     touch-action: none;
   }
 }
+
+/* 文档阅读器自带返回/搜索/主题/目录顶栏，主站动态岛悬在上面会盖住按钮，直接让位 */
+html[data-docs-reader='1'] .site-island {
+  display: none !important;
+}
+
+/* ============================================
+   PRINT — 打印菜谱时去掉站内控件
+   ============================================ */
+@media print {
+  /* 主站顶部控制岛 */
+  .island-shell,
+  [class*='island-shell'] {
+    display: none !important;
+  }
+}

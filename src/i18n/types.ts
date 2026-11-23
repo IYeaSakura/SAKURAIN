@@ -856,5 +856,7 @@ export interface Dictionary {
     next: string;
     random: string;
     randomHint: string;
+    backToTop: string;
+    print: string;
   };
 }

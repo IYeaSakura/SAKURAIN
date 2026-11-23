@@ -260,7 +260,7 @@ export function DynamicIsland() {
   return (
     <div
       ref={containerRef}
-      className="fixed left-1/2 -translate-x-1/2 z-[100]"
+      className="site-island fixed left-1/2 -translate-x-1/2 z-[100]"
       style={{ top: 'calc(0.75rem + env(safe-area-inset-top, 0px))' }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}

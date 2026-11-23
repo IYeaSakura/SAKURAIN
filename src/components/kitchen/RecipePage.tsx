@@ -7,9 +7,10 @@
  * MarkdownRenderer 渲染，表格、代码块、图片能力与博客、文档保持一致。
  */
 
+import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { motion } from 'framer-motion';
-import { ArrowLeft, Calendar, Flame, ArrowRight, UtensilsCrossed } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { ArrowLeft, ArrowUp, Calendar, Flame, ArrowRight, Printer, UtensilsCrossed } from 'lucide-react';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { ImagePreviewProvider } from '@/contexts/ImagePreviewContext';
 import { useAnimationEnabled, useTranslation } from '@/hooks';
@@ -34,14 +35,58 @@ function RecipeContent({ recipe, prev, next }: RecipePageProps) {
   const animationEnabled = useAnimationEnabled();
   const { t } = useTranslation();
 
+  // 阅读进度 + 浮动按钮：菜谱普遍比博客短，但灶台边一手油的时候，
+  // 「回到顶部 / 打印」顺手能点到比滚回去有用。
+  const [progress, setProgress] = useState(0);
+  const [showActions, setShowActions] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = scrollable > 0 ? window.scrollY / scrollable : 0;
+      setProgress(Math.min(1, Math.max(0, ratio)));
+      setShowActions(window.scrollY > 400);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const go = (slug: string) => {
     router.push(`/kitchen/${slug}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const backToTop = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handlePrint = useCallback(() => {
+    window.print();
+  }, []);
+
   return (
     <div className="min-h-screen">
-      <main className="relative z-10 mx-auto w-full max-w-3xl px-4 pb-24 pt-24 sm:px-6 lg:px-8">
+      {/* 顶部阅读进度条 */}
+      <div
+        className="fixed left-0 right-0 top-0 z-40 h-[3px] print:hidden"
+        style={{ background: 'transparent', pointerEvents: 'none' }}
+        aria-hidden
+      >
+        <div
+          style={{
+            width: `${progress * 100}%`,
+            height: '100%',
+            background: 'var(--accent-primary)',
+            transition: 'width 120ms linear',
+          }}
+        />
+      </div>
+
+      <main
+        className="relative z-10 mx-auto w-full max-w-3xl px-4 pb-24 sm:px-6 lg:px-8"
+        style={{ paddingTop: 'calc(6rem + env(safe-area-inset-top, 0px))' }}
+      >
         <button
           type="button"
           onClick={() => router.push('/kitchen')}
@@ -151,6 +196,51 @@ function RecipeContent({ recipe, prev, next }: RecipePageProps) {
             )}
           </nav>
         )}
+
+        {/* 浮动操作：回到顶部 / 打印菜谱 */}
+        <AnimatePresence>
+          {showActions && (
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 12 }}
+              transition={{ duration: 0.2 }}
+              className="fixed right-4 z-40 flex flex-col gap-2 print:hidden sm:right-6"
+              style={{ bottom: 'calc(1.5rem + env(safe-area-inset-bottom, 0px))' }}
+            >
+              <button
+                type="button"
+                onClick={handlePrint}
+                aria-label={t.kitchen.print}
+                title={t.kitchen.print}
+                className="flex h-11 w-11 items-center justify-center border-2"
+                style={{
+                  background: 'var(--bg-secondary)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-primary)',
+                  boxShadow: '3px 3px 0 var(--border-subtle)',
+                }}
+              >
+                <Printer className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={backToTop}
+                aria-label={t.kitchen.backToTop}
+                title={t.kitchen.backToTop}
+                className="flex h-11 w-11 items-center justify-center border-2"
+                style={{
+                  background: 'var(--accent-primary)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--bg-primary)',
+                  boxShadow: '3px 3px 0 var(--border-subtle)',
+                }}
+              >
+                <ArrowUp className="h-4 w-4" />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
     </div>
   );

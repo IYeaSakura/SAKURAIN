@@ -856,5 +856,7 @@ export const zh: Dictionary = {
     next: '下一道',
     random: '随机一道',
     randomHint: '从全部菜谱里随机挑一道来读',
+    backToTop: '回到顶部',
+    print: '打印',
   },
 };

@@ -120,6 +120,15 @@ const markdownComponents = {
 };
 
 export function ChapterReader({ chapter, series, category, content, onBack, onSelectChapter }: ChapterReaderProps) {
+
+  // 告诉主站：文档阅读器在用自己的顶栏，别让动态岛盖上来（CSS 见 globals.css）
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.docsReader = '1';
+    return () => {
+      delete root.dataset.docsReader;
+    };
+  }, []);
   const [showToc, setShowToc] = useState(true);
   const [activeHeading, setActiveHeading] = useState<string>(chapter.id);
   const mainRef = useRef<HTMLElement>(null);
@@ -293,6 +302,7 @@ export function ChapterReader({ chapter, series, category, content, onBack, onSe
           animate={{ y: 0 }}
           transition={{ duration: 0.5 }}
           className="fixed top-0 left-0 right-0 z-50 mc-navbar"
+          style={{ paddingTop: 'env(safe-area-inset-top, 0px)' }}
         >
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between h-16 lg:h-20">
@@ -346,7 +356,7 @@ export function ChapterReader({ chapter, series, category, content, onBack, onSe
           ref={mainRef}
           className="flex-1 overflow-y-auto scroll-smooth"
         >
-          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 lg:pt-28 pb-12">
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-[calc(6rem+env(safe-area-inset-top,0px))] lg:pt-[calc(7rem+env(safe-area-inset-top,0px))] pb-12">
             <motion.article initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                 {content}
@@ -382,7 +392,7 @@ export function ChapterReader({ chapter, series, category, content, onBack, onSe
 
       {/* Mobile TOC Drawer */}
       {showToc && (
-        <div className="lg:hidden fixed inset-0 z-50" onClick={() => setShowToc(false)}>
+        <div className="lg:hidden fixed inset-0 z-[120]" onClick={() => setShowToc(false)}>
           <div className="absolute inset-0 bg-black/50" />
           <div
             className="absolute left-0 top-0 bottom-0 w-80 flex flex-col"
@@ -390,7 +400,13 @@ export function ChapterReader({ chapter, series, category, content, onBack, onSe
             onClick={(e) => e.stopPropagation()}
           >
             {/* 移动端侧边栏头部 */}
-            <div className="p-4 border-b flex items-center justify-between flex-shrink-0" style={{ borderColor: 'var(--border-color)' }}>
+            <div
+              className="px-4 pb-4 border-b flex items-center justify-between flex-shrink-0"
+              style={{
+                borderColor: 'var(--border-color)',
+                paddingTop: 'calc(1rem + env(safe-area-inset-top, 0px))',
+              }}
+            >
               <span className="font-medium truncate" style={{ color: 'var(--text-primary)' }}>{series.title}</span>
               <div className="flex items-center gap-2">
                 <ThemeToggleButton />

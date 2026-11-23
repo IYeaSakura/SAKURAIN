@@ -337,9 +337,11 @@ export function FloatingToolbar({ onExit, content, title, className = '' }: Floa
       </div>
 
       <div
-        className="fixed bottom-0 left-0 right-0 z-40 md:hidden px-4 pb-4 pt-2 print:hidden"
+        className="fixed bottom-0 left-0 right-0 z-40 md:hidden px-4 pt-2 print:hidden"
         style={{
           background: 'linear-gradient(to top, var(--bg-primary) 0%, var(--bg-primary) 80%, transparent 100%)',
+          // 站点开了 viewport-fit: cover，iPhone 手势条会压住按钮底边
+          paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))',
         }}
       >
         <div

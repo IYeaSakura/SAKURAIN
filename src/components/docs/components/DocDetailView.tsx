@@ -46,6 +46,15 @@ function buildTocFromHeadings(headings: Array<{ level: number; text: string; id:
 }
 
 export function DocDetailView({ doc, category, content, onBack }: DocDetailViewProps) {
+
+  // 告诉主站：文档阅读器在用自己的顶栏，别让动态岛盖上来（CSS 见 globals.css）
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.docsReader = '1';
+    return () => {
+      delete root.dataset.docsReader;
+    };
+  }, []);
   const { toc, flatHeadings, searchContent, scrollToLine, scrollToHeadingById, headingLineMap } = useDocumentContent(content);
   const [showToc, setShowToc] = useState(true);
   const [activeHeading, setActiveHeading] = useState<string>('');
