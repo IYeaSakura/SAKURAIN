@@ -52,6 +52,7 @@ export function CesiumGlobe({ isDark }: CesiumGlobeProps) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<Cesium.Viewer | null>(null);
+  const cleanupRenderControlsRef = useRef<(() => void) | null>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [beijingTime, setBeijingTime] = useState<string>('--:--');
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -189,6 +190,33 @@ export function CesiumGlobe({ isDark }: CesiumGlobeProps) {
 
       viewerRef.current = viewer;
 
+      // 内存/显存优化：高 DPI 屏幕降采样，地形瓦片容差放宽，渲染循环按需暂停
+      const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+      viewer.resolutionScale = Math.min(1, Math.max(0.6, 1.4 / dpr));
+      viewer.scene.globe.maximumScreenSpaceError = 4;
+
+      const pauseRender = (paused: boolean) => {
+        if (viewer.isDestroyed()) return;
+        viewer.useDefaultRenderLoop = !paused;
+      };
+      const onVisibilityChange = () => pauseRender(document.hidden);
+      document.addEventListener('visibilitychange', onVisibilityChange);
+
+      const observer =
+        typeof IntersectionObserver !== 'undefined' && containerRef.current
+          ? new IntersectionObserver(
+              (entries) => {
+                pauseRender(!entries[0]?.isIntersecting || document.hidden);
+              },
+              { threshold: 0.01 }
+            )
+          : null;
+      observer?.observe(containerRef.current as Element);
+      cleanupRenderControlsRef.current = () => {
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+        observer?.disconnect();
+      };
+
       const creditContainer = viewer.cesiumWidget.creditContainer as HTMLElement;
       if (creditContainer) {
         creditContainer.style.display = 'none';
@@ -301,6 +329,8 @@ export function CesiumGlobe({ isDark }: CesiumGlobeProps) {
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current);
       }
+      cleanupRenderControlsRef.current?.();
+      cleanupRenderControlsRef.current = null;
       if (viewerRef.current) {
         viewerRef.current.destroy();
         viewerRef.current = null;

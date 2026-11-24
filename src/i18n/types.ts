@@ -80,6 +80,7 @@ export interface Dictionary {
     recentDevLog: string;
     travelMap: string;
     locationMap: string;
+    loadMap: string;
     currentLocation: string;
     clientLocation: string;
     distanceLabel: string;

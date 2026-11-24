@@ -71,6 +71,7 @@ export const en: Dictionary = {
     recentDevLog: 'Recent Dev Log',
     travelMap: 'Travel Map',
     locationMap: 'Location',
+    loadMap: 'Load map',
     currentLocation: '盘锦市',
     clientLocation: 'You: {city}',
     distanceLabel: 'Our distance is {distance} km',

@@ -361,7 +361,7 @@ export function ChapterReader({ chapter, series, category, content, onBack, onSe
           className="flex-1 overflow-y-auto scroll-smooth"
         >
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-[calc(6rem+env(safe-area-inset-top,0px))] lg:pt-[calc(7rem+env(safe-area-inset-top,0px))] pb-12">
-            <motion.article initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.article className="reader-article" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                 {content}
               </ReactMarkdown>

@@ -179,6 +179,13 @@ html:not(.lenis) {
   contain-intrinsic-size: 0 500px;
 }
 
+/* 4.1 长文档正文块：离屏跳过渲染/布局，滚动到附近再算
+   （content-visibility 不改 DOM，只省渲染内存；intrinsic-size 防滚动条跳动） */
+.reader-article > * {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 220px;
+}
+
 /* 5. 防止布局抖动 */
 .contain-layout {
   contain: layout;

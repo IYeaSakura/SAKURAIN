@@ -220,7 +220,7 @@ export function DocDetailView({ doc, category, content, onBack }: DocDetailViewP
           className="flex-1 overflow-y-auto scroll-smooth"
         >
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 lg:pt-28 pb-12">
-            <motion.article initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+            <motion.article className="reader-article" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
               {content && content.trim() ? (
                 <Suspense fallback={<div className="p-4 text-center" style={{ color: 'var(--text-muted)' }}>加载内容...</div>}>
                   <MarkdownRenderer content={content} />
