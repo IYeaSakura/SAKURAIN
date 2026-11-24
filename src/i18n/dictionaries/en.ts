@@ -288,6 +288,10 @@ export const en: Dictionary = {
     },
     commentForm: {
       titleSimple: 'Comments',
+      replyMention: 'Reply to @{name}',
+      nicknameRule: '2–20 chars, start with a letter/number/Chinese, only - and _ allowed',
+      emailCommon: 'Common domains',
+      repliesCount: '{count} replies',
       replyTo: 'Reply to {name}',
       markdownSyntax: 'Markdown syntax supported',
       captcha: 'Captcha',

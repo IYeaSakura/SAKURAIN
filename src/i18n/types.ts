@@ -296,6 +296,10 @@ export interface Dictionary {
     };
     commentForm: {
       titleSimple: string;
+      replyMention: string;
+      nicknameRule: string;
+      emailCommon: string;
+      repliesCount: string;
       replyTo: string;
       markdownSyntax: string;
       captcha: string;

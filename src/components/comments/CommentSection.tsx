@@ -3,13 +3,16 @@
 /**
  * 评论区容器：进视口才加载、分页、回复、删除自己的评论。
  *
- * 数据全部来自 sakurain-api（/api/comments），失败时给出重试，不再静默降级。
+ * 展示规则：只做两级。二级评论默认全部展开；再对二级回复时不建第三级，
+ * 而是挂在同一条顶层评论下，用「@某人」标出回复对象。
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { useTranslation } from '@/hooks';
 import {
+  avatarColorFor,
+  avatarInitial,
   createComment,
   deleteComment,
   fetchComments,
@@ -17,7 +20,7 @@ import {
   saveEditToken,
   type CommentItem,
 } from '@/lib/comments';
-import { CommentForm, describeApiError } from './CommentForm';
+import { CommentForm, describeApiError, type ReplyTarget } from './CommentForm';
 import './comments.css';
 
 interface CommentSectionProps {
@@ -35,8 +38,7 @@ export function CommentSection({ postId }: CommentSectionProps) {
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [replyTo, setReplyTo] = useState<{ id: number; nickname: string } | null>(null);
-  const [expanded, setExpanded] = useState<Set<number>>(new Set());
+  const [replyTo, setReplyTo] = useState<ReplyTarget | null>(null);
   const [ownTokens, setOwnTokens] = useState<Record<number, string>>({});
   const containerRef = useRef<HTMLDivElement | null>(null);
   const loadedRef = useRef(false);
@@ -103,7 +105,7 @@ export function CommentSection({ postId }: CommentSectionProps) {
         email: values.email,
         content: values.content,
         isMarkdown: values.isMarkdown,
-        parentId: replyTo?.id ?? null,
+        parentId: replyTo?.rootId ?? null,
         replyTo: replyTo?.nickname ?? null,
         website: values.website,
         elapsedMs: values.elapsedMs,
@@ -142,15 +144,6 @@ export function CommentSection({ postId }: CommentSectionProps) {
     }
   };
 
-  const toggleReplies = (id: number) => {
-    setExpanded((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
-
   const formatTime = (value: string) => {
     const date = new Date(value);
     const diff = Date.now() - date.getTime();
@@ -165,17 +158,75 @@ export function CommentSection({ postId }: CommentSectionProps) {
     return date.toLocaleDateString('zh-CN');
   };
 
-  const renderComment = (comment: CommentItem, isReply = false) => {
+  const startReply = (target: ReplyTarget) => {
+    setFormError(null);
+    setReplyTo(target);
+    containerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  /** 二级评论：不建三级，回复时挂回顶层并用 @ 提示 */
+  const renderReply = (reply: CommentItem, rootId: number) => {
+    const token = ownTokens[reply.id];
+    return (
+      <div key={reply.id} className="comment-item comment-item-reply">
+        <div
+          className="comment-avatar"
+          style={{ background: avatarColorFor(reply.nickname) }}
+          aria-hidden
+        >
+          {avatarInitial(reply.nickname)}
+        </div>
+        <div className="comment-body">
+          <div className="comment-head">
+            <span className="comment-name">{reply.nickname}</span>
+            {reply.replyTo && <span className="comment-mention">@{reply.replyTo}</span>}
+            <time className="comment-time" dateTime={reply.createdAt}>
+              {formatTime(reply.createdAt)}
+            </time>
+          </div>
+          <div className="comment-markdown">
+            {reply.isMarkdown ? (
+              <MarkdownRenderer content={reply.content} />
+            ) : (
+              <p className="comment-text">{reply.content}</p>
+            )}
+          </div>
+          <div className="comment-actions">
+            <button
+              type="button"
+              className="comment-link-btn"
+              onClick={() =>
+                startReply({ rootId, nickname: reply.nickname, mention: true })
+              }
+            >
+              {t.blog.commentForm.replyMention.replace('{name}', reply.nickname)}
+            </button>
+            {token && (
+              <button type="button" className="comment-link-btn" onClick={() => handleDelete(reply.id)}>
+                {t.blog.commentForm.delete}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderComment = (comment: CommentItem) => {
     const token = ownTokens[comment.id];
     const replies = comment.replies || [];
-    const isExpanded = expanded.has(comment.id);
     return (
-      <div key={comment.id} className={`comment-item${isReply ? ' comment-item-reply' : ''}`}>
-        <div className="comment-avatar" style={{ background: comment.avatarColor }} aria-hidden />
+      <div key={comment.id} className="comment-item">
+        <div
+          className="comment-avatar"
+          style={{ background: avatarColorFor(comment.nickname) }}
+          aria-hidden
+        >
+          {avatarInitial(comment.nickname)}
+        </div>
         <div className="comment-body">
           <div className="comment-head">
             <span className="comment-name">{comment.nickname}</span>
-            {comment.replyTo && <span className="comment-reply-to">回复 {comment.replyTo}</span>}
             <time className="comment-time" dateTime={comment.createdAt}>
               {formatTime(comment.createdAt)}
             </time>
@@ -188,35 +239,29 @@ export function CommentSection({ postId }: CommentSectionProps) {
             )}
           </div>
           <div className="comment-actions">
-            {!isReply && (
-              <button
-                type="button"
-                className="comment-link-btn"
-                onClick={() => setReplyTo({ id: comment.id, nickname: comment.nickname })}
-              >
-                {t.blog.commentForm.replyTo.replace('{name}', comment.nickname)}
-              </button>
-            )}
+            <button
+              type="button"
+              className="comment-link-btn"
+              onClick={() => startReply({ rootId: comment.id, nickname: comment.nickname, mention: false })}
+            >
+              {t.blog.commentForm.replyTo.replace('{name}', comment.nickname)}
+            </button>
             {token && (
               <button type="button" className="comment-link-btn" onClick={() => handleDelete(comment.id)}>
                 {t.blog.commentForm.delete}
               </button>
             )}
-            {!isReply && replies.length > 0 && (
-              <button type="button" className="comment-link-btn" onClick={() => toggleReplies(comment.id)}>
-                {(isExpanded ? t.blog.commentForm.collapseReplies : t.blog.commentForm.expandReplies).replace(
-                  '{count}',
-                  String(replies.length)
-                )}
-              </button>
+            {replies.length > 0 && (
+              <span className="comment-count-hint">
+                {t.blog.commentForm.repliesCount.replace('{count}', String(replies.length))}
+              </span>
             )}
           </div>
-          {isExpanded &&
-            replies.map((reply) => (
-              <div key={reply.id} className="comment-replies">
-                {renderComment(reply, true)}
-              </div>
-            ))}
+          {replies.length > 0 && (
+            <div className="comment-replies">
+              {replies.map((reply) => renderReply(reply, comment.id))}
+            </div>
+          )}
         </div>
       </div>
     );
@@ -252,9 +297,7 @@ export function CommentSection({ postId }: CommentSectionProps) {
         <p className="comment-state">{t.blog.commentForm.emptyHint}</p>
       )}
 
-      <div className="comment-list">
-        {items.map((comment) => renderComment(comment))}
-      </div>
+      <div className="comment-list">{items.map((comment) => renderComment(comment))}</div>
 
       {cursor && (
         <button
@@ -276,6 +319,7 @@ export function CommentSection({ postId }: CommentSectionProps) {
           onCancelReply={() => setReplyTo(null)}
           t={{
             replyTo: t.blog.commentForm.replyTo,
+            replyMention: t.blog.commentForm.replyMention,
             markdownSyntax: t.blog.commentForm.markdownSyntax,
             submit: t.blog.commentForm.submit,
             loading: t.blog.commentForm.loading,
@@ -285,6 +329,9 @@ export function CommentSection({ postId }: CommentSectionProps) {
             cancelReply: t.blog.commentForm.cancelReply,
             preview: t.blog.commentForm.preview,
             write: t.blog.commentForm.write,
+            nicknameRule: t.blog.commentForm.nicknameRule,
+            emailInvalid: t.blog.commentForm.emailInvalid,
+            emailCommon: t.blog.commentForm.emailCommon,
           }}
         />
       ) : (

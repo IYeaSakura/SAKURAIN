@@ -57,9 +57,18 @@
 
 .comment-avatar {
   flex: 0 0 auto;
+  display: grid;
+  place-items: center;
   width: 2rem;
   height: 2rem;
   border: 2px solid var(--border-subtle);
+  color: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  user-select: none;
 }
 
 .comment-body {
@@ -85,6 +94,19 @@
 .comment-reply-to {
   font-size: 0.7rem;
   color: var(--text-muted);
+}
+
+.comment-mention {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--accent-primary);
+}
+
+.comment-count-hint {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  margin-left: auto;
 }
 
 .comment-time {
@@ -193,6 +215,11 @@
   gap: 0.5rem;
 }
 
+.comment-form-row > .comment-input {
+  flex: 1;
+  min-width: 0;
+}
+
 @media (min-width: 640px) {
   .comment-form-row {
     flex-direction: row;
@@ -229,6 +256,67 @@
   width: 1px;
   height: 1px;
   opacity: 0;
+}
+
+.comment-email-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.email-suggest {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 13rem;
+  overflow-y: auto;
+  border: 2px solid var(--border-subtle);
+  background: var(--bg-primary);
+  box-shadow: 4px 4px 0 var(--border-subtle);
+}
+
+.email-suggest-label {
+  padding: 0.35rem 0.6rem;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.email-suggest-item {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: none;
+  background: none;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  min-height: 0;
+  min-width: 0;
+}
+
+.email-suggest-at {
+  color: var(--text-muted);
+}
+
+.email-suggest-item:hover,
+.email-suggest-item.is-active {
+  background: var(--accent-primary);
+  color: var(--bg-primary);
+}
+
+.email-suggest-item:hover .email-suggest-at,
+.email-suggest-item.is-active .email-suggest-at {
+  color: inherit;
 }
 
 .comment-preview {
@@ -305,6 +393,7 @@
 }
 
 @media (max-width: 640px) {
+  .comment-email-field { flex: none; width: 100%; }
   .comment-item {
     padding: 0.75rem;
     gap: 0.6rem;

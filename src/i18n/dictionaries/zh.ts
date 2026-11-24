@@ -287,6 +287,10 @@ export const zh: Dictionary = {
     },
     commentForm: {
       titleSimple: '评论',
+      replyMention: '回复 @{name}',
+      nicknameRule: '昵称 2–20 位，中英文或数字开头，可用 - 和 _',
+      emailCommon: '常用邮箱',
+      repliesCount: '{count} 条回复',
       replyTo: '回复 {name}',
       markdownSyntax: '支持 Markdown 语法',
       captcha: '验证码',
