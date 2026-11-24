@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef, lazy, Suspense } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Folder } from 'lucide-react';
+import { ArrowLeft, Folder, List } from 'lucide-react';
 import { useDocumentContent } from '../hooks';
 import { TocNav } from './TocNav';
 import { ThemeToggleButton } from './ThemeToggleButton';
@@ -129,16 +129,18 @@ export function DocDetailView({ doc, category, content, onBack }: DocDetailViewP
             flexShrink: 0
           }}
         >
-          {/* 顶部工具栏 - 固定在侧边栏顶部 */}
-          <div className="p-4 border-b-2 flex items-center justify-between flex-shrink-0" style={{ borderColor: 'var(--border-subtle)' }}>
-            <button
-              onClick={onBack}
-              className="inline-flex items-center gap-2 border-2 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider transition-transform duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5"
-              style={{ background: 'var(--bg-primary)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+          {/* 顶部工具栏：只放标题，返回/主题在右侧固定头部里，避免两块控件叠在一起 */}
+          <div
+            className="h-16 lg:h-20 px-4 border-b-2 flex items-center gap-2 flex-shrink-0"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
+            <List className="h-4 w-4" style={{ color: 'var(--text-muted)' }} />
+            <span
+              className="font-mono text-[11px] uppercase tracking-[0.2em]"
+              style={{ color: 'var(--text-muted)' }}
             >
-              <ArrowLeft className="h-3.5 w-3.5" />返回
-            </button>
-            <ThemeToggleButton />
+              目录
+            </span>
           </div>
           
           {/* 文档信息 - 固定在侧边栏顶部 */}
@@ -166,7 +168,9 @@ export function DocDetailView({ doc, category, content, onBack }: DocDetailViewP
           initial={{ y: -100 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.5 }}
-          className="fixed top-0 left-0 right-0 z-50 mc-navbar"
+          className={`fixed top-0 left-0 right-0 z-50 mc-navbar ${
+            showToc && hasToc ? 'lg:left-72' : ''
+          }`}
         >
           <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between h-16 lg:h-20">
