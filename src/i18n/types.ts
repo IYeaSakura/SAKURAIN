@@ -862,5 +862,9 @@ export interface Dictionary {
     randomHint: string;
     backToTop: string;
     print: string;
+    toc: string;
+    info: string;
+    stepsLabel: string;
+    dateLabel: string;
   };
 }

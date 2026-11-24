@@ -867,5 +867,9 @@ export const en: Dictionary = {
     randomHint: 'Pick a random recipe to read',
     backToTop: 'Back to top',
     print: 'Print',
+    toc: 'On this page',
+    info: 'Recipe info',
+    stepsLabel: 'Steps',
+    dateLabel: 'Date',
   },
 };

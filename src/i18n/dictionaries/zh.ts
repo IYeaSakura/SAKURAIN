@@ -862,5 +862,9 @@ export const zh: Dictionary = {
     randomHint: '从全部菜谱里随机挑一道来读',
     backToTop: '回到顶部',
     print: '打印',
+    toc: '本页目录',
+    info: '菜谱信息',
+    stepsLabel: '步骤',
+    dateLabel: '日期',
   },
 };
