@@ -59,34 +59,9 @@ export function AMapWidget() {
   const clientLocationRef = useRef<{ city: string; coordinates: [number, number] } | null>(null);
   const [data, setData] = useState<CityData | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
-  // 地图很吃内存和网络，滚到附近再初始化
-  const [inView, setInView] = useState(false);
-  // 高德地图会多占 4-5MB 内存和几百 KB 网络，等用户点一下再加载
-  const [mapActive, setMapActive] = useState(false);
-  const wrapRef = useRef<HTMLDivElement | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [clientLocation, setClientLocation] = useState<{ city: string; coordinates: [number, number] } | null>(null);
   const [distanceKm, setDistanceKm] = useState<number | null>(null);
-
-  // 懒初始化：距视口 240px 才建图
-  useEffect(() => {
-    const el = wrapRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setInView(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          setInView(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '240px' }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
 
   // Load city configuration.
   useEffect(() => {
@@ -252,7 +227,7 @@ export function AMapWidget() {
 
   // Preview map.
   useEffect(() => {
-    if (!mapActive || !inView || !previewRef.current || !data || previewMapRef.current) return;
+    if (!previewRef.current || !data || previewMapRef.current) return;
 
     let cancelled = false;
     buildMap(previewRef.current, 5, false)
@@ -270,7 +245,7 @@ export function AMapWidget() {
     return () => {
       cancelled = true;
     };
-  }, [data, buildMap, mapActive, inView]);
+  }, [data, buildMap]);
 
   // Modal map.
   useEffect(() => {
@@ -290,23 +265,9 @@ export function AMapWidget() {
     };
   }, [isOpen, data, buildMap]);
 
-  // 卸载时销毁地图实例，别把 WebGL 上下文和事件监听留在内存里
+  // Detect client location and reverse geocode to city name.
   useEffect(() => {
-    return () => {
-      try {
-        (previewMapRef.current as { destroy?: () => void } | null)?.destroy?.();
-        (modalMapRef.current as { destroy?: () => void } | null)?.destroy?.();
-      } catch {
-        /* 销毁失败也不影响卸载 */
-      }
-      previewMapRef.current = null;
-      modalMapRef.current = null;
-    };
-  }, []);
-
-  // Detect client location and reverse geocode to city name（点了地图才请求定位）
-  useEffect(() => {
-    if (!mapActive || !navigator.geolocation) return;
+    if (!navigator.geolocation) return;
 
     let cancelled = false;
     navigator.geolocation.getCurrentPosition(
@@ -351,7 +312,7 @@ export function AMapWidget() {
     return () => {
       cancelled = true;
     };
-  }, [mapActive]);
+  }, []);
 
   // Sync client location marker to both maps when location is resolved.
   useEffect(() => {
@@ -399,7 +360,6 @@ export function AMapWidget() {
   }, []);
 
   const retry = useCallback(() => {
-    setMapActive(true);
     setStatus('loading');
     fetch('/data/cities.json')
       .then((res) => res.json())
@@ -407,16 +367,11 @@ export function AMapWidget() {
       .catch(() => setStatus('error'));
   }, []);
 
-  // 城市数据还没到时也渲染占位容器，这样 IntersectionObserver 能挂上，
-  // 滚到附近才真正去加载地图（否则 ref 为空会走立即加载的兜底分支）
-  if (!data) {
-    return <div ref={wrapRef} className="min-h-[360px] sm:min-h-[420px]" aria-hidden />;
-  }
+  if (!data) return null;
 
   return (
     <>
       <motion.div
-        ref={wrapRef}
         initial={animationEnabled ? { opacity: 0, y: 16 } : undefined}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.2 }}
@@ -453,24 +408,7 @@ export function AMapWidget() {
               className="absolute inset-0 flex flex-col items-center justify-center"
               style={{ background: 'var(--bg-tertiary)' }}
             >
-              {!mapActive ? (
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setMapActive(true);
-                  }}
-                  className="flex flex-col items-center gap-3 px-4 py-3"
-                  type="button"
-                >
-                  <MapPin className="w-8 h-8" style={{ color: 'var(--accent-secondary)' }} />
-                  <span className="text-xs font-mono uppercase tracking-wider" style={{ color: 'var(--text-primary)' }}>
-                    {t.home.loadMap}
-                  </span>
-                  <span className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
-                    {t.home.currentLocation}
-                  </span>
-                </button>
-              ) : status === 'loading' ? (
+              {status === 'loading' ? (
                 <>
                   <div
                     className="w-8 h-8 border-2 border-t-transparent rounded-full animate-spin mb-3"
