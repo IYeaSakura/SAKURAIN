@@ -14,7 +14,7 @@ import { Search, UtensilsCrossed, Flame, Calendar, X, Shuffle } from 'lucide-rea
 import { Footer } from '@/components/sections/Footer';
 import { useAnimationEnabled, useTranslation } from '@/hooks';
 import type { SiteData } from '@/types';
-import type { Recipe } from '@/lib/content/kitchen';
+import type { Recipe } from '@/lib/api/kitchen';
 
 interface KitchenPageProps {
   recipes: Recipe[];

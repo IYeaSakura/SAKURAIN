@@ -1,0 +1,64 @@
+'use client';
+
+/**
+ * 菜谱列表的运行时容器：列表和标签都从 sakurain-api 拉，
+ * 后台改完菜谱刷新页面就能看到，不需要重新构建。
+ */
+
+import { useEffect, useState } from 'react';
+import KitchenPage from '@/components/kitchen/KitchenPage';
+import { fetchRecipes, type Recipe, type RecipeList } from '@/lib/api/kitchen';
+import { InlineLoader } from '@/components/ui/page-loader';
+import type { SiteData } from '@/types';
+
+interface KitchenScreenProps {
+  footer: SiteData['footer'] | null;
+}
+
+export function KitchenScreen({ footer }: KitchenScreenProps) {
+  const [data, setData] = useState<RecipeList | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchRecipes()
+      .then((result) => {
+        if (!cancelled) setData(result);
+      })
+      .catch((err: Error) => {
+        if (!cancelled) setError(err.message);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (error) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-24 text-center">
+        <p className="font-mono text-sm" style={{ color: 'var(--text-muted)' }}>
+          {error}
+        </p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="mt-4 border-2 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider"
+          style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
+        >
+          重新加载
+        </button>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <InlineLoader label="加载菜谱…" />
+      </div>
+    );
+  }
+
+  const recipes: Recipe[] = data.items;
+  return <KitchenPage recipes={recipes} tags={data.tags} footer={footer} />;
+}

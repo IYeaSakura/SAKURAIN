@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import fs from 'fs';
 import path from 'path';
-import KitchenPage from '@/components/kitchen/KitchenPage';
-import { getAllRecipeTags, getAllRecipes } from '@/lib/content/kitchen';
+import { KitchenScreen } from '@/components/kitchen/KitchenScreen';
 import type { SiteData } from '@/types';
 
 export const metadata: Metadata = {
@@ -21,11 +20,5 @@ function getFooterData(): SiteData['footer'] | null {
 }
 
 export default function Page() {
-  return (
-    <KitchenPage
-      recipes={getAllRecipes()}
-      tags={getAllRecipeTags()}
-      footer={getFooterData()}
-    />
-  );
+  return <KitchenScreen footer={getFooterData()} />;
 }

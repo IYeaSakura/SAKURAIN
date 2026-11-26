@@ -22,6 +22,10 @@
     {
       "source": "/feed",
       "destination": "/feed.xml"
+    },
+    {
+      "source": "/kitchen/:slug",
+      "destination": "/kitchen/recipe"
     }
   ],
   "caches": [
@@ -76,6 +80,10 @@
     {
       "source": "/feed.json",
       "cacheTtl": 300
+    },
+    {
+      "source": "/kitchen/*",
+      "cacheTtl": 60
     }
   ],
   "headers": [

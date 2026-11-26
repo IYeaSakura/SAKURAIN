@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL, formatDate, getBlogPosts, getDocPagePaths } from "@/lib/feeds";
-import { getAllRecipes } from "@/lib/content/kitchen";
+import { fetchRecipeEntries } from "@/lib/api/kitchen";
 
 export const dynamic = "force-static";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-static";
  * 对齐旧版 scripts/generate-sitemap.js 的 URL 结构，保持外链兼容：
  *   静态路由 + /blog/<slug> + /docs/<cat>[/<item>[/<chapter>]]
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const today = formatDate(new Date());
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -27,9 +27,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   // 菜谱：lastmod 取 frontmatter date
-  const recipes: MetadataRoute.Sitemap = getAllRecipes().map((recipe) => ({
-    url: `${SITE_URL}/kitchen/${recipe.slug}`,
-    lastModified: formatDate(recipe.date),
+  const recipeEntries = await fetchRecipeEntries();
+  const recipes: MetadataRoute.Sitemap = recipeEntries.map((entry) => ({
+    url: `${SITE_URL}/kitchen/${entry.slug}`,
+    lastModified: formatDate(entry.date),
     changeFrequency: "monthly",
     priority: 0.5,
   }));

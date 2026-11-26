@@ -18,7 +18,7 @@ import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { generateHeadingId } from '@/components/docs/utils';
 import { ImagePreviewProvider } from '@/contexts/ImagePreviewContext';
 import { useAnimationEnabled, useTranslation } from '@/hooks';
-import type { Recipe } from '@/lib/content/kitchen';
+import type { Recipe } from '@/lib/api/kitchen';
 
 interface RecipePageProps {
   recipe: Recipe;

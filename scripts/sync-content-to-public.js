@@ -495,7 +495,7 @@ function readDocContent(publicPath) {
   }
 }
 
-function buildSearchIndex() {
+async function buildSearchIndex() {
   const documents = [];
 
   // Blog posts
@@ -516,24 +516,31 @@ function buildSearchIndex() {
     }
   }
 
-  // Recipes (content/kitchen/*.md)
-  const kitchenDir = path.join(CONTENT_DIR, 'kitchen');
-  if (fs.existsSync(kitchenDir)) {
-    for (const file of fs.readdirSync(kitchenDir).filter((f) => f.endsWith('.md'))) {
-      const slug = file.replace(/\.md$/, '');
-      const { data, content } = matter(fs.readFileSync(path.join(kitchenDir, file), 'utf-8'));
-      documents.push({
-        id: `recipe:${slug}`,
-        type: 'recipe',
-        title: String(data.title || slug),
-        description: String(data.description || ''),
-        content: truncateText(cleanMarkdown(content || '')),
-        href: `/kitchen/${slug}`,
-        date: data.date ? String(data.date).slice(0, 10) : '',
-        tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-        category: 'kitchen',
-      });
+  // Recipes：内容已经搬到 sakurain-api，构建期从公开接口取一份摘要进搜索索引
+  const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'https://api.sakurain.net';
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(`${API_BASE}/api/kitchen/recipes`, { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      for (const item of data.items || []) {
+        documents.push({
+          id: `recipe:${item.slug}`,
+          type: 'recipe',
+          title: String(item.title || item.slug),
+          description: String(item.description || ''),
+          content: truncateText(cleanMarkdown(String(item.description || ''))),
+          href: `/kitchen/${item.slug}`,
+          date: String(item.date || '').slice(0, 10),
+          tags: Array.isArray(item.tags) ? item.tags.map(String) : [],
+          category: 'kitchen',
+        });
+      }
     }
+  } catch (error) {
+    console.warn('   ! 菜谱索引拉取失败（不影响构建）：', error.message);
   }
 
   // Dev notes
@@ -653,7 +660,7 @@ function buildSearchIndex() {
   console.log(`  ✓ Generated public/data/search-index.json with ${documents.length} documents`);
 }
 
-function syncContent() {
+async function syncContent() {
   if (!fs.existsSync(CONTENT_DIR)) {
     console.error('✘ Content directory not found:', CONTENT_DIR);
     process.exit(1);
@@ -704,7 +711,7 @@ function syncContent() {
   generateNotesJson();
 
   // Build the unified site-wide search index after all content JSONs exist.
-  buildSearchIndex();
+  await buildSearchIndex();
 
   // Validate that the trimmed index does not reference missing markdown files.
   validateDocsIndex();
@@ -712,4 +719,4 @@ function syncContent() {
   console.log('Content sync complete.');
 }
 
-syncContent();
+await syncContent();
