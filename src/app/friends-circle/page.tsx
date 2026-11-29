@@ -5,7 +5,7 @@ import FeedPageLoader from "@/components/feed/FeedPageLoader";
  * Friends Circle —— Server Component shell.
  * The actual content is the full-page client component migrated from the legacy
  * Vite project src/pages/Feed/index.tsx.
- * Note: /api/feed/* endpoints have not been migrated yet; the component shows
+ * Note: /api/feed/* 现在走 sakurain-api（边缘函数只保留兼容代理）；组件展示
  * a fallback error state when the API returns 404.
  */
 export const metadata: Metadata = {

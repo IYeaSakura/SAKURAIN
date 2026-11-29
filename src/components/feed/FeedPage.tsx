@@ -1,5 +1,6 @@
 'use client';
 
+import { API_BASE } from '@/config/version';
 import { memo, useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -1112,8 +1113,8 @@ export default function FeedPage() {
     try {
       // Choose the endpoint based on the forceRefresh flag
       const apiUrl = forceRefresh
-        ? `/api/feed/refresh?url=${encodeURIComponent(feedUrl)}`
-        : `/api/feed/get?url=${encodeURIComponent(feedUrl)}`;
+        ? `${API_BASE}/api/feed/refresh?url=${encodeURIComponent(feedUrl)}`
+        : `${API_BASE}/api/feed/get?url=${encodeURIComponent(feedUrl)}`;
 
       const timeoutPromise = new Promise<never>((_, reject) => {
         timeoutId = setTimeout(() => reject(new Error('Timeout')), FETCH_TIMEOUT);
@@ -1246,7 +1247,7 @@ export default function FeedPage() {
     signal?: AbortSignal
   ): Promise<BatchFeedResult> => {
     try {
-      const response = await fetch(`/api/feed/batch-get?feeds=${encodeURIComponent(JSON.stringify(feeds))}`, {
+      const response = await fetch(`${API_BASE}/api/feed/batch-get?feeds=${encodeURIComponent(JSON.stringify(feeds))}`, {
         method: 'GET',
         headers: {
           'Accept': 'application/json',

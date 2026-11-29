@@ -8,6 +8,7 @@
  * new-brutalism design system.
  */
 
+import { API_BASE } from '@/config/version';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -1664,7 +1665,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
 
     const timeout = setTimeout(() => controller.abort(), 12000);
 
-    fetch(`/api/feed/get?url=${encodeURIComponent(feedUrl)}`, {
+    fetch(`${API_BASE}/api/feed/get?url=${encodeURIComponent(feedUrl)}`, {
       signal: controller.signal,
       headers: {
         Accept:

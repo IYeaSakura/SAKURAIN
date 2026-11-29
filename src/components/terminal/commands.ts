@@ -6,6 +6,7 @@
  * while `open` switches back to the visual browser mode.
  */
 
+import { API_BASE } from '@/config/version';
 import type {
   TerminalCommand,
   CommandContext,
@@ -1515,7 +1516,7 @@ const commands: TerminalCommand[] = [
 
       if (sub === 'danmaku' || sub === 'dm') {
         try {
-          const res = await fetch('/api/danmaku/list', {
+          const res = await fetch(`${API_BASE}/api/danmaku/list`, {
             headers: { Accept: 'application/json' },
           });
           if (!res.ok) throw new Error('service unavailable');
@@ -1567,7 +1568,7 @@ const commands: TerminalCommand[] = [
             raan: Math.random() * Math.PI * 2,
             markdown: '',
           };
-          const res = await fetch('/api/danmaku/add', {
+          const res = await fetch(`${API_BASE}/api/danmaku/add`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',

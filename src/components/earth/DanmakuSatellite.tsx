@@ -6,9 +6,10 @@ import * as Cesium from 'cesium';
 import ReactMarkdown from 'react-markdown';
 import { generateAuthHeaders } from '@/lib/api-auth';
 import { useTranslation } from '@/hooks';
+import { API_BASE } from '@/config/version';
 
-// API base path (same-origin relative path; configure API_BASE_URL for cross-origin deployments)
-const API_BASE_URL = `${process.env.API_BASE_URL || ''}/api/danmaku`;
+// 弹幕由 sakurain-api 提供（原来走 EdgeOne 边缘函数）
+const API_BASE_URL = `${API_BASE}/api/danmaku`;
 
 // Debug logging (development only to avoid noise in production)
 const debugLog = (...args: unknown[]) => {

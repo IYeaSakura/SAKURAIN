@@ -8,6 +8,7 @@
 
 'use client';
 
+import { API_BASE } from '@/config/version';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { PixelGlobe } from './PixelGlobe';
@@ -46,7 +47,7 @@ export function EarthApp({ onExit }: EarthAppProps) {
     let mounted = true;
     async function fetchDanmakus() {
       try {
-        const res = await fetch('/api/danmaku/list', {
+        const res = await fetch(`${API_BASE}/api/danmaku/list`, {
           headers: { Accept: 'application/json' },
         });
         if (!res.ok) throw new Error('service unavailable');

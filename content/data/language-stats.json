@@ -1,29 +1,35 @@
 {
-  "generatedAt": "2026-09-01T00:59:06.913Z",
-  "totalLines": 61837,
+  "generatedAt": "2026-11-29T03:56:13.351Z",
+  "totalLines": 58204,
   "languages": [
     {
       "name": "TypeScript",
       "color": "#3178c6",
-      "lines": 53141,
-      "percentage": 86
+      "lines": 48014,
+      "percentage": 82.6
     },
     {
       "name": "CSS",
       "color": "#563d7c",
-      "lines": 4410,
-      "percentage": 7.1
+      "lines": 5425,
+      "percentage": 9.3
     },
     {
       "name": "JavaScript",
       "color": "#f1e05a",
-      "lines": 4149,
-      "percentage": 6.7
+      "lines": 4359,
+      "percentage": 7.5
+    },
+    {
+      "name": "JSON",
+      "color": "#292929",
+      "lines": 257,
+      "percentage": 0.4
     },
     {
       "name": "Markdown",
       "color": "#083fa1",
-      "lines": 114,
+      "lines": 126,
       "percentage": 0.2
     },
     {

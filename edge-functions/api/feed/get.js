@@ -1,10 +1,13 @@
 /**
- * EdgeOne Pages Edge Function for feed get API.
- * Route: /api/feed/get
+ * 兼容层：优先转发到 sakurain-api；BACKEND_API_BASE=kv 时回退旧 KV 实现。
+ * 事实源在后端，这里只是让老客户端继续可用。
  */
 
 import { handleGet } from '../../lib/feed.js';
+import { proxyToBackend } from '../../lib/proxy.js';
 
 export default async function onRequest(context) {
+  const proxied = await proxyToBackend(context, '/api/feed/get');
+  if (proxied) return proxied;
   return handleGet(context.request, context.env);
 }
