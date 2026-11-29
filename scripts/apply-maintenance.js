@@ -57,66 +57,146 @@ function renderPage(config) {
   const untilText = escapeHtml(formatUntil(config.until));
   const untilIso = escapeHtml(config.until);
   return `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>${title} · Sakurain</title>
+<title>${title} · SAKURAIN</title>
 <style>
-  :root { color-scheme: dark; }
+  :root {
+    color-scheme: dark;
+    --bg-primary: #0a0a0a;
+    --bg-card: #111111;
+    --text-primary: #f5f5f0;
+    --text-secondary: #b0b0b0;
+    --text-muted: #666666;
+    --border-subtle: #ffffff;
+    --accent-primary: #569cd6;
+    --accent-secondary: #4ec9b0;
+    --accent-tertiary: #00e5ff;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --font-primary: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
   * { box-sizing: border-box; }
   body {
-    margin: 0; min-height: 100vh; display: grid; place-items: center;
-    padding: 24px; background: radial-gradient(circle at 20% 0%, #3b1d33, #120c16 55%, #0a070c);
-    color: #f6eef4; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    margin: 0; min-height: 100vh; padding: 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background-color: var(--bg-primary);
+    background-image:
+      linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    color: var(--text-primary);
+    font-family: var(--font-primary);
+    -webkit-font-smoothing: antialiased;
   }
-  .card {
-    width: min(560px, 100%); padding: 40px 32px; border-radius: 24px;
-    background: rgba(30, 20, 28, .78); border: 1px solid rgba(244, 114, 182, .22);
-    box-shadow: 0 24px 80px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04);
-    text-align: center; backdrop-filter: blur(12px);
+  .topbar {
+    width: min(760px, 100%); margin: 0 auto 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--text-muted);
   }
-  .logo { width: 64px; height: 64px; border-radius: 18px; object-fit: cover; margin-bottom: 18px; box-shadow: 0 8px 30px rgba(244, 114, 182, .2); }
-  .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px; font-size: 12px; letter-spacing: .08em; color: #f9a8d4; background: rgba(244, 114, 182, .1); border: 1px solid rgba(244, 114, 182, .2); }
-  .dot { width: 6px; height: 6px; border-radius: 50%; background: #f472b6; box-shadow: 0 0 12px #f472b6; }
-  h1 { margin: 20px 0 12px; font-size: clamp(24px, 5vw, 32px); letter-spacing: .02em; }
-  p { margin: 0; color: #cbbbc8; line-height: 1.8; font-size: 15px; }
-  .until { margin: 24px 0 4px; padding: 16px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .06); }
-  .until-label { font-size: 12px; color: #a892a2; letter-spacing: .08em; }
-  .until-value { margin-top: 8px; font-size: clamp(18px, 4vw, 22px); font-weight: 600; color: #fbcfe8; }
-  .countdown { margin-top: 10px; font-size: 13px; color: #a892a2; font-variant-numeric: tabular-nums; }
-  .foot { margin-top: 28px; font-size: 12px; color: #7d6b78; }
-  @media (max-width: 480px) { .card { padding: 30px 20px; border-radius: 20px; } }
+  .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text-primary); font-weight: 600; }
+  .brand img { width: 26px; height: 26px; object-fit: contain; }
+  .top-meta { display: inline-flex; align-items: center; gap: 8px; }
+  .dot { width: 6px; height: 6px; background: var(--accent-secondary); box-shadow: 0 0 10px var(--accent-secondary); }
+  .panel {
+    width: min(760px, 100%); position: relative;
+    background: var(--bg-card);
+    border: 2px solid var(--border-subtle);
+    padding: clamp(26px, 5vw, 48px);
+    box-shadow: 10px 10px 0 rgba(86, 156, 214, .28);
+  }
+  .panel::before, .panel::after {
+    content: ''; position: absolute; width: 10px; height: 10px; pointer-events: none;
+  }
+  .panel::before { top: -2px; right: -2px; border-top: 2px solid var(--accent-primary); border-right: 2px solid var(--accent-primary); }
+  .panel::after { bottom: -2px; left: -2px; border-bottom: 2px solid var(--accent-primary); border-left: 2px solid var(--accent-primary); }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+    letter-spacing: .18em; color: var(--text-muted);
+  }
+  .kicker::before { content: ''; width: 8px; height: 8px; background: var(--accent-primary); }
+  .code { font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; color: var(--text-muted); }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  h1 {
+    margin: 22px 0 14px; font-size: clamp(28px, 5.4vw, 44px); line-height: 1.18;
+    font-weight: 800; letter-spacing: .01em;
+    text-shadow: 3px 3px 0 rgba(255, 255, 255, .09);
+  }
+  .detail { margin: 0; max-width: 56ch; color: var(--text-secondary); font-size: 15px; line-height: 1.9; }
+  .rule {
+    height: 1px; border: 0; margin: 28px 0 0;
+    background: linear-gradient(90deg, var(--accent-primary) 0 2.5rem, rgba(255, 255, 255, .22) 2.5rem 100%);
+    opacity: .8;
+  }
+  .meta { margin: 0; padding: 0; }
+  .meta > div {
+    display: grid; grid-template-columns: 92px 1fr; gap: 16px; align-items: baseline;
+    padding: 14px 0; border-bottom: 1px solid rgba(255, 255, 255, .12);
+  }
+  .meta dt { margin: 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--text-muted); }
+  .meta dd { margin: 0; font-size: 15px; color: var(--text-primary); }
+  .meta dd.accent { color: var(--accent-secondary); font-family: var(--font-mono); letter-spacing: .06em; }
+  .countdown {
+    margin-top: 22px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: #0a0a0a; border: 1px dashed rgba(255, 255, 255, .22);
+    font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted);
+  }
+  .countdown strong { color: var(--accent-primary); font-size: 14px; letter-spacing: .08em; font-weight: 600; }
+  .panel-foot {
+    margin-top: 30px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, .12);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted);
+  }
+  @media (max-width: 520px) {
+    body { padding: 16px; justify-content: flex-start; padding-top: 32px; }
+    .panel { box-shadow: 6px 6px 0 rgba(86, 156, 214, .24); }
+    .meta > div { grid-template-columns: 72px 1fr; gap: 10px; }
+    .top-meta { display: none; }
+  }
 </style>
 </head>
 <body>
-  <main class="card">
-    <img class="logo" src="/image/logo.webp" alt="Sakurain" onerror="this.style.display='none'">
-    <div class="badge"><span class="dot"></span>MAINTENANCE</div>
-    <h1>${title}</h1>
-    <p>${detail}</p>
-    <div class="until">
-      <div class="until-label">预计最迟开放时间</div>
-      <div class="until-value">${untilText}</div>
-      <div class="countdown" id="countdown" data-until="${untilIso}"></div>
+  <header class="topbar">
+    <div class="brand"><img src="/image/logo.webp" alt="SAKURAIN" onerror="this.style.display='none'"><span>SAKURAIN</span></div>
+    <div class="top-meta"><span class="dot"></span><span>SYSTEM STATUS / MAINTENANCE</span></div>
+  </header>
+
+  <main class="panel">
+    <div class="panel-head">
+      <span class="kicker">SYSTEM / MAINTENANCE</span>
+      <span class="code">PLANNED · BACKEND</span>
     </div>
-    <div class="foot">Sakurain · 感谢你的耐心</div>
+    <h1>${title}</h1>
+    <p class="detail">${detail}</p>
+    <hr class="rule">
+    <dl class="meta">
+      <div><dt>STATUS</dt><dd class="accent">MAINTENANCE</dd></div>
+      <div><dt>ETA</dt><dd>${untilText}（UTC+8）</dd></div>
+      <div><dt>SCOPE</dt><dd>Backend / API</dd></div>
+    </dl>
+    <div class="countdown"><span>T-MINUS</span><strong id="countdown" data-until="${untilIso}">--:--:--</strong></div>
+    <div class="panel-foot"><span>SAKURAIN · 2026</span><span>感谢你的耐心</span></div>
   </main>
+
   <script>
     (function () {
       var el = document.getElementById('countdown');
       if (!el) return;
       var until = new Date(el.getAttribute('data-until')).getTime();
+      function pad(n) { return String(n).padStart(2, '0'); }
       function tick() {
+        if (Number.isNaN(until)) { el.textContent = '--:--:--'; return; }
         var diff = until - Date.now();
-        if (Number.isNaN(until)) { el.textContent = ''; return; }
-        if (diff <= 0) { el.textContent = '维护即将结束，请稍后刷新'; return; }
+        if (diff <= 0) { el.textContent = '即将恢复'; return; }
         var s = Math.floor(diff / 1000);
         var d = Math.floor(s / 86400); s -= d * 86400;
         var h = Math.floor(s / 3600); s -= h * 3600;
         var m = Math.floor(s / 60); s -= m * 60;
-        el.textContent = '距离预计恢复还有 ' + (d > 0 ? d + ' 天 ' : '') + h + ' 小时 ' + m + ' 分 ' + s + ' 秒';
+        el.textContent = (d > 0 ? d + 'D ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
       }
       tick();
       setInterval(tick, 1000);
