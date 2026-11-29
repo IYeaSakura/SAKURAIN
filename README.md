@@ -304,8 +304,9 @@ npm run build:fast
 | 3. Friends Check | Multi-threaded friend-link connectivity check with URL deduplication |
 | 4. Compile | TypeScript compilation and bundle optimization |
 | 5. Static Generation | ~57 pages exported as static HTML to `dist/` |
-| 6. Sitemap Submit | Push URLs to Bing/Baidu or sitemap to Google Search Console |
-| 7. Trace & Optimize | Collect build traces and finalize output |
+| 6. Maintenance Gate | If `maintenance.json` is enabled, overwrite every HTML page with the maintenance notice |
+| 7. Sitemap Submit | Push URLs to Bing/Baidu or sitemap to Google Search Console |
+| 8. Trace & Optimize | Collect build traces and finalize output |
 
 ### EdgeOne Pages Deployment
 
@@ -327,6 +328,24 @@ The project is deployed to Tencent Cloud EdgeOne Pages. Key configuration in `ed
 - `FEED_KV` - friends-circle feed cache
 
 In edge functions, these bindings are accessed directly as global variables, for example `await COMMENTS_KV.get(key)`.
+
+### Maintenance Mode
+
+`maintenance.json` at the repo root controls the site-wide maintenance page:
+
+```json
+{
+  "enabled": true,
+  "until": "2026-12-01T00:00:00+08:00",
+  "message": "当前站点正在维护",
+  "detail": "预计最迟开放时间是 12 月 1 日 0:00。"
+}
+```
+
+- `npm run build` runs `scripts/apply-maintenance.js` after the static export; when enabled it overwrites every generated `dist/**/*.html` with the notice (assets stay untouched).
+- `MAINTENANCE_MODE=1` / `MAINTENANCE_MODE=0` overrides `enabled` for one build.
+- To restore the normal site: set `enabled` to `false`, commit and push; EdgeOne rebuilds and the maintenance gate no-ops.
+- HTML responses are sent with `Cache-Control: no-cache, no-store, must-revalidate` so a redeploy is visible immediately.
 
 ---
 
