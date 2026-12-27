@@ -1,18 +1,15 @@
 /**
  * 站点版本号。
  *
- * 格式：`x.x.x-<scope>-<channel>`
- *   - scope：这段改动属于哪儿（web / api / docs ...）
- *   - channel：alpha / beta / stable
+ * 格式：`<年份后2位>.<月日4位>.<构建次数>`，例如 `26.1227.1`
+ *   - 年份取后两位，月日固定四位（MMDD），当天第一次构建为 1，之后每次递增
  *
- * 每次推送都要改这里，按改动大小定段位：
- *   - 修 bug、改文案、调样式        → patch（x.x.Z）
- *   - 新功能、新页面、明显的行为变化   → minor（x.Y.0）
- *   - 重构、破坏性改版、整体换设计     → major（X.0.0）
+ * 这里不是 Git tag，只用于生产环境展示当前版本；页脚会加 `v` 前缀。
+ * 每次构建 / 部署都要改这里，跨天从 1 重新开始。
  *
  * 后端 sakurain-api 的版本独立维护，页脚通过 /api/health 读取展示。
  */
-export const APP_VERSION = '0.9.0-web-stable';
+export const APP_VERSION = '26.1227.1';
 
 /** 后端接口地址，页脚读版本号、友链页拉状态都用它 */
 export const API_BASE = 'https://api.sakurain.net';

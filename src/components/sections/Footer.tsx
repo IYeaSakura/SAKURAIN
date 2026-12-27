@@ -89,7 +89,7 @@ export const Footer = memo(function Footer({ data: _data }: FooterProps) {
             <span
               className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider"
               style={{ color: 'var(--text-muted)' }}
-              title={`前端 ${APP_VERSION}${apiVersion ? ` · 后端 ${apiVersion}` : ''}`}
+              title={`前端 v${APP_VERSION}${apiVersion ? ` · 后端 v${apiVersion}` : ''}`}
             >
               <span>v{APP_VERSION}</span>
               <span style={{ opacity: 0.5 }}>·</span>
