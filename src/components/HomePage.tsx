@@ -4,15 +4,18 @@
  * HomePage —— 编辑式个人主页。
  *
  * 结构只有三层：第一屏（短句 + 大肥鱼）、最近写的（一篇主推 + 两条列表）、
- * 此刻（时间、音乐、几个入口）。刻意不用铺满屏幕的仪表盘，也不再渲染地图或定位。
+ * 此刻（时间、音乐、几个入口）。头像外只有两道光轨和一圈贴窗亮环，
+ * 星点沿轨道缓慢绕行；不再渲染地图、定位或成片星空贴图。
  */
 
 import { useEffect, useState } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Terminal } from 'lucide-react';
 
 import { Footer } from '@/components/sections/Footer';
 import { MusicWidget } from '@/components/home/MusicWidget';
+import { OrbitField } from '@/components/home/OrbitField';
 import { useStylePreset, useNavigation, useTranslation } from '@/hooks';
 import type { SiteData } from '@/types';
 import type { Note } from '@/lib/content/notes';
@@ -25,6 +28,26 @@ interface HomePageProps {
 }
 
 type PostsStatus = 'loading' | 'ready' | 'error';
+
+function handleTiltMove(event: ReactPointerEvent<HTMLElement>) {
+  if (event.pointerType !== 'mouse') return;
+  const element = event.currentTarget;
+  const rect = element.getBoundingClientRect();
+  const x = (event.clientX - rect.left) / rect.width - 0.5;
+  const y = (event.clientY - rect.top) / rect.height - 0.5;
+  const max = Number(element.dataset.tiltMax ?? 4);
+  element.style.setProperty('--tilt-x', `${(-y * max).toFixed(2)}deg`);
+  element.style.setProperty('--tilt-y', `${(x * max).toFixed(2)}deg`);
+  element.style.setProperty('--tilt-nx', x.toFixed(3));
+  element.style.setProperty('--tilt-ny', y.toFixed(3));
+}
+
+function resetTilt(event: ReactPointerEvent<HTMLElement>) {
+  event.currentTarget.style.setProperty('--tilt-x', '0deg');
+  event.currentTarget.style.setProperty('--tilt-y', '0deg');
+  event.currentTarget.style.setProperty('--tilt-nx', '0');
+  event.currentTarget.style.setProperty('--tilt-ny', '0');
+}
 
 function formatArticleDate(value: string): string {
   const [year, month, day] = value.split('-');
@@ -149,7 +172,6 @@ export default function HomePage({ notes }: HomePageProps) {
               <em>{copy.titleB}</em>
             </h1>
             <p className="ff-hero-lead">{copy.lead}</p>
-            <p className="ff-hero-note">Code, algorithms, and a little life.</p>
             <div className="ff-hero-actions">
               <button type="button" className="ff-button ff-button-primary" onClick={() => navigateTo('/blog')}>
                 {copy.reading}
@@ -165,24 +187,44 @@ export default function HomePage({ notes }: HomePageProps) {
             </div>
           </div>
 
-          <figure className="ff-art-figure">
-            <span className="ff-art-spark" aria-hidden="true" />
-            <div className="ff-art-frame">
-              <img
-                src="/image/whale-girl.webp"
-                alt="蓝发鲸尾、端着白米饭的二次元鲸鱼娘"
-                width={640}
-                height={640}
-                loading="eager"
-                fetchPriority="high"
-                decoding="async"
-              />
+          <figure className="ff-art-figure" data-tilt-max="4.5" onPointerMove={handleTiltMove} onPointerLeave={resetTilt}>
+            <span className="ff-art-stars ff-art-stars-a" aria-hidden="true" />
+            <span className="ff-art-stars ff-art-stars-b" aria-hidden="true" />
+            <span className="ff-art-orbit ff-art-orbit-a" aria-hidden="true" />
+            <span className="ff-art-orbit ff-art-orbit-b" aria-hidden="true" />
+            <OrbitField />
+            <span className="ff-art-spark ff-art-spark-a" aria-hidden="true" />
+            <span className="ff-art-spark ff-art-spark-b" aria-hidden="true" />
+            <div className="ff-art-tilt">
+              <div className="ff-art-porthole">
+                <div className="ff-art-window">
+                  <span className="ff-art-bubble ff-art-bubble-a" aria-hidden="true" />
+                  <span className="ff-art-bubble ff-art-bubble-b" aria-hidden="true" />
+                  <span className="ff-art-bubble ff-art-bubble-c" aria-hidden="true" />
+                  <img
+                    src="/image/whale-girl.webp"
+                    alt="蓝发鲸尾、端着白米饭的二次元鲸鱼娘"
+                    width={640}
+                    height={640}
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+              <span className="ff-art-lens" aria-hidden="true" />
             </div>
           </figure>
         </section>
 
         <div className="ff-home-grid">
-          <section className="ff-articles ff-component ff-component-main" aria-labelledby="home-articles-title">
+          <section
+            className="ff-articles ff-component ff-component-main ff-tilt-surface"
+            data-tilt-max="1.2"
+            onPointerMove={handleTiltMove}
+            onPointerLeave={resetTilt}
+            aria-labelledby="home-articles-title"
+          >
             <header className="ff-section-head ff-component-head">
               <h2 id="home-articles-title">{copy.articles}</h2>
               <Link className="ff-section-link" href="/blog">
@@ -233,7 +275,13 @@ export default function HomePage({ notes }: HomePageProps) {
             )}
           </section>
 
-          <aside className="ff-now ff-component ff-component-side" aria-labelledby="home-now-title">
+          <aside
+            className="ff-now ff-component ff-component-side ff-tilt-surface"
+            data-tilt-max="1.4"
+            onPointerMove={handleTiltMove}
+            onPointerLeave={resetTilt}
+            aria-labelledby="home-now-title"
+          >
             <div className="ff-now-head">
               <h2 id="home-now-title">{copy.now}</h2>
               <span className="ff-now-status" title={zh ? '实时更新' : 'Live'} aria-hidden="true" />

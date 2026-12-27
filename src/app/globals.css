@@ -2686,14 +2686,6 @@ html:not([data-preset="terminal"]) footer::before {
   color: var(--text-secondary);
 }
 
-.ff-hero-note {
-  margin: 0.7rem 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: var(--text-muted);
-}
-
 .ff-hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2747,50 +2739,6 @@ html:not([data-preset="terminal"]) footer::before {
   justify-content: center;
   align-items: center;
   min-height: 470px;
-}
-
-.ff-art-orbit {
-  position: absolute;
-  border: 1px solid color-mix(in srgb, var(--accent-primary) 42%, transparent);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.ff-art-orbit-a {
-  width: 112%;
-  aspect-ratio: 1;
-  opacity: 0.32;
-  animation: ff-spin 38s linear infinite;
-}
-
-.ff-art-orbit-a::before,
-.ff-art-orbit-b::before {
-  content: '';
-  position: absolute;
-  top: 8%;
-  left: 18%;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--accent-primary);
-  box-shadow: 0 0 26px var(--accent-primary);
-}
-
-.ff-art-orbit-b {
-  width: 86%;
-  aspect-ratio: 1;
-  border-color: color-mix(in srgb, var(--accent-secondary) 42%, transparent);
-  opacity: 0.4;
-  animation: ff-spin 52s linear infinite reverse;
-}
-
-.ff-art-orbit-b::before {
-  top: auto;
-  bottom: 12%;
-  left: auto;
-  right: 18%;
-  background: var(--accent-secondary);
-  box-shadow: 0 0 26px var(--accent-secondary);
 }
 
 .ff-art-stage {
@@ -2921,9 +2869,7 @@ html:not([data-preset="terminal"]) footer::before {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ff-art-stage img,
-  .ff-art-orbit-a,
-  .ff-art-orbit-b {
+  .ff-art-stage img {
     animation: none !important;
   }
 }
@@ -3262,15 +3208,6 @@ html:not([data-preset="terminal"]) footer::before {
   font-size: clamp(0.98rem, 1.1vw, 1.08rem);
   line-height: 1.9;
 }
-.ff-hero-note {
-  max-width: 34rem;
-  margin: 0.65rem 0 0;
-  color: var(--text-muted);
-  font-family: var(--ff-serif);
-  font-style: italic;
-  font-size: 0.86rem;
-  letter-spacing: 0.01em;
-}
 .ff-hero-actions {
   display: flex;
   flex-wrap: wrap;
@@ -3334,84 +3271,389 @@ html:not([data-preset="terminal"]) footer::before {
   width: min(100%, 430px);
   aspect-ratio: 1;
   margin: 0 auto;
+  perspective: 1200px;
 }
 .ff-art-figure::before {
   content: '';
   position: absolute;
-  inset: 2%;
+  inset: -8%;
   z-index: -2;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--accent-primary) 28%, transparent), transparent 58%),
-    radial-gradient(circle at 70% 75%, color-mix(in srgb, var(--accent-secondary) 18%, transparent), transparent 48%);
-  filter: blur(34px);
-  opacity: 0.85;
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--accent-tertiary) 16%, transparent), transparent 64%),
+    radial-gradient(circle at 50% 50%, rgba(4, 8, 22, 0.72), transparent 64%);
+  filter: blur(28px);
+  opacity: 0.8;
   pointer-events: none;
 }
-.ff-art-figure::after {
+/* 星点在外，亮环贴窗：只保留两道光轨、少量星点和舷窗边的一圈透镜亮环。 */
+.ff-art-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.24, 1);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0 70%, rgba(0, 0, 0, 0.55) 84%, transparent 98%);
+  mask-image: radial-gradient(circle at 50% 50%, #000 0 70%, rgba(0, 0, 0, 0.55) 84%, transparent 98%);
+}
+.ff-art-stars-a {
+  background-image:
+    radial-gradient(circle at 11% 17%, rgba(255, 255, 255, 0.9) 0 1.1px, transparent 2px),
+    radial-gradient(circle at 84% 12%, rgba(193, 225, 255, 0.9) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 93% 39%, rgba(255, 217, 236, 0.82) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 7% 48%, rgba(175, 215, 255, 0.78) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 15% 79%, rgba(255, 255, 255, 0.82) 0 1.1px, transparent 1.9px),
+    radial-gradient(circle at 34% 91%, rgba(204, 228, 255, 0.76) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 68% 92%, rgba(255, 207, 235, 0.78) 0 1.1px, transparent 1.9px),
+    radial-gradient(circle at 92% 79%, rgba(190, 224, 255, 0.88) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 96% 62%, rgba(255, 255, 255, 0.7) 0 0.9px, transparent 1.6px);
+  animation: ff-twinkle 8.5s ease-in-out infinite;
+}
+.ff-art-stars-b {
+  background-image:
+    radial-gradient(circle at 22% 7%, rgba(200, 228, 255, 0.74) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 73% 5%, rgba(255, 255, 255, 0.68) 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 2% 29%, rgba(255, 255, 255, 0.7) 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 97% 24%, rgba(255, 216, 238, 0.72) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 3% 68%, rgba(193, 224, 255, 0.66) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 22% 93%, rgba(255, 255, 255, 0.64) 0 0.9px, transparent 1.6px),
+    radial-gradient(circle at 54% 96%, rgba(255, 213, 236, 0.7) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 86% 90%, rgba(195, 226, 255, 0.68) 0 0.9px, transparent 1.6px);
+  opacity: 0.72;
+  animation: ff-twinkle 12s ease-in-out -4.2s infinite;
+}
+.ff-art-orbit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  border: 1px solid rgba(184, 214, 255, 0.2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.ff-art-orbit-a {
+  width: 105%;
+  aspect-ratio: 1;
+  opacity: 0.8;
+  transform: translate(-50%, -50%);
+}
+.ff-art-orbit-b {
+  width: 126.5%;
+  height: 56.8%;
+  border-color: rgba(184, 214, 255, 0.16);
+  opacity: 0.9;
+  transform: translate(-50%, -50%) rotate(-20.6deg);
+}
+.ff-art-orbit-field {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.ff-orbit-star {
+  --star-rgb: 216, 234, 255;
+  --star-tail: 0px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 22%, rgba(var(--star-rgb), 0.92) 40%, rgba(var(--star-rgb), 0) 72%);
+  box-shadow:
+    0 0 8px rgba(var(--star-rgb), 0.55),
+    0 0 20px rgba(var(--star-rgb), 0.2);
+  transform: translate(-50%, -50%);
+  will-change: transform;
+  pointer-events: none;
+}
+.ff-orbit-star::before {
   content: '';
   position: absolute;
-  left: -1%;
-  top: 26%;
-  z-index: 0;
-  width: 102%;
-  height: 48%;
-  border: 1px solid color-mix(in srgb, var(--accent-primary) 48%, transparent);
-  border-radius: 50%;
-  opacity: 0.55;
-  transform: rotate(-14deg);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent);
+  top: 50%;
+  right: 100%;
+  width: var(--star-tail);
+  height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(var(--star-rgb), 0), rgba(var(--star-rgb), 0.55));
+  transform: translateY(-50%);
   pointer-events: none;
 }
-.ff-art-frame {
+.ff-orbit-star[data-flare="true"]::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  background:
+    linear-gradient(90deg, transparent, rgba(var(--star-rgb), 0.8) 50%, transparent) center / 100% 1px no-repeat,
+    linear-gradient(0deg, transparent, rgba(var(--star-rgb), 0.8) 50%, transparent) center / 1px 100% no-repeat;
+  opacity: 0.7;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+@keyframes ff-twinkle {
+  0%,
+  100% {
+    opacity: 0.58;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.ff-art-tilt {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   width: 82%;
   aspect-ratio: 1;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, white 26%, transparent);
-  border-radius: 50%;
-  background: #fff;
-  box-shadow:
-    0 0 0 9px color-mix(in srgb, var(--bg-primary) 78%, transparent),
-    0 40px 90px -30px rgba(1, 5, 18, 0.86),
-    0 0 64px -18px color-mix(in srgb, var(--accent-primary) 52%, transparent);
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.24, 1);
 }
-.ff-art-frame::after {
+.ff-art-porthole {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 9px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 215deg,
+    rgba(255, 255, 255, 0.7),
+    rgba(121, 230, 255, 0.32) 14%,
+    rgba(5, 10, 23, 0.94) 28%,
+    rgba(255, 255, 255, 0.16) 47%,
+    rgba(255, 134, 200, 0.36) 63%,
+    rgba(5, 10, 23, 0.94) 78%,
+    rgba(255, 255, 255, 0.56)
+  );
+  box-shadow:
+    0 42px 90px -30px rgba(1, 5, 18, 0.92),
+    0 0 86px -16px color-mix(in srgb, var(--accent-primary) 55%, transparent),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.65);
+  transform: translateZ(14px);
+}
+.ff-art-lens {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 105.4%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(207, 228, 255, 0.56);
+  border-radius: 50%;
+  box-shadow:
+    0 0 10px rgba(192, 220, 255, 0.34),
+    0 0 28px rgba(118, 152, 255, 0.22),
+    0 0 70px rgba(91, 127, 255, 0.1),
+    inset 0 0 22px rgba(170, 200, 255, 0.06);
+  transform: translate(-50%, -50%) translateZ(18px);
+  pointer-events: none;
+}
+.ff-art-lens::before {
+  content: '';
+  position: absolute;
+  inset: -2%;
+  border: 1px solid rgba(170, 198, 255, 0.16);
+  border-radius: 50%;
+  box-shadow: 0 0 16px rgba(125, 160, 255, 0.1);
+}
+.ff-art-window {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 22%, rgba(121, 230, 255, 0.24), transparent 34%),
+    radial-gradient(circle at 72% 78%, rgba(255, 134, 200, 0.16), transparent 36%),
+    linear-gradient(150deg, #0c2444, #050a17 68%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 0 46px 16px rgba(3, 9, 24, 0.5),
+    inset 0 18px 42px rgba(0, 0, 0, 0.35),
+    inset 0 -50px 70px -30px rgba(0, 0, 0, 0.7);
+}
+.ff-art-window::after {
   content: '';
   position: absolute;
   inset: 0;
+  z-index: 2;
   border-radius: 50%;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.32),
-    inset 0 -50px 80px -42px rgba(3, 9, 25, 0.35);
+  background:
+    linear-gradient(128deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.04) 17%, transparent 34%),
+    radial-gradient(100% 80% at 50% 112%, rgba(2, 6, 18, 0.55), transparent 55%);
   pointer-events: none;
 }
-.ff-art-frame img {
+.ff-art-bubble {
+  position: absolute;
+  z-index: 0;
+  width: 8%;
+  aspect-ratio: 1;
+  border: 1px solid rgba(193, 236, 255, 0.34);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 28%,
+    rgba(255, 255, 255, 0.6),
+    rgba(121, 230, 255, 0.1) 54%,
+    transparent 72%
+  );
+  animation: ff-bubble 8s ease-in-out infinite;
+}
+.ff-art-bubble-a {
+  left: 11%;
+  top: 24%;
+}
+.ff-art-bubble-b {
+  right: 12%;
+  top: 56%;
+  width: 5%;
+  animation-delay: -2.6s;
+  animation-duration: 9.5s;
+}
+.ff-art-bubble-c {
+  left: 25%;
+  bottom: 11%;
+  width: 3.6%;
+  animation-delay: -5s;
+  animation-duration: 10.5s;
+}
+@keyframes ff-bubble {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(-8px);
+    opacity: 0.9;
+  }
+}
+.ff-art-window img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 43%;
-  filter: saturate(1.04) contrast(1.03);
-  transform: scale(1.08);
-  animation: none !important;
+  object-position: 50% 40%;
+  filter:
+    drop-shadow(0 20px 26px rgba(1, 6, 22, 0.55))
+    drop-shadow(0 0 1px rgba(255, 255, 255, 0.24));
+  transform: scale(1.04);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ff-art-stars {
+    transform: translate3d(
+      calc(var(--tilt-nx, 0) * 11px),
+      calc(var(--tilt-ny, 0) * 11px),
+      0
+    );
+  }
+  .ff-art-tilt {
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+  .ff-art-figure:hover .ff-art-tilt {
+    transition-duration: 0.18s;
+  }
+  .ff-tilt-surface {
+    transform: perspective(1400px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform 0.55s cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
+  .ff-tilt-surface:hover {
+    transition-duration: 0.2s;
+  }
 }
 .ff-art-spark {
   position: absolute;
-  top: 11%;
-  right: 12%;
-  z-index: 2;
-  width: 7px;
-  height: 7px;
+  z-index: 4;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: var(--accent-tertiary);
+  background: radial-gradient(
+    circle,
+    #fff 0 24%,
+    color-mix(in srgb, var(--accent-primary) 86%, white) 34%,
+    transparent 70%
+  );
   box-shadow:
-    0 0 18px var(--accent-tertiary),
-    0 0 40px color-mix(in srgb, var(--accent-tertiary) 58%, transparent);
-  opacity: 0.9;
+    0 0 12px color-mix(in srgb, var(--accent-primary) 55%, transparent),
+    0 0 28px color-mix(in srgb, var(--accent-primary) 26%, transparent);
+  animation: ff-spark 8s ease-in-out infinite;
   pointer-events: none;
+}
+.ff-art-spark::before,
+.ff-art-spark::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 1px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent-primary) 55%, white) 35%,
+    #fff 50%,
+    color-mix(in srgb, var(--accent-primary) 55%, white) 65%,
+    transparent
+  );
+  opacity: 0.72;
+  transform: translate(-50%, -50%);
+}
+.ff-art-spark::after {
+  width: 16px;
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+.ff-art-spark-a {
+  top: 10.5%;
+  right: 12.5%;
+}
+.ff-art-spark-b {
+  left: 10.5%;
+  bottom: 15%;
+  width: 6px;
+  height: 6px;
+  background: radial-gradient(
+    circle,
+    #fff 0 22%,
+    color-mix(in srgb, var(--accent-secondary) 86%, white) 34%,
+    transparent 70%
+  );
+  box-shadow:
+    0 0 10px color-mix(in srgb, var(--accent-secondary) 52%, transparent),
+    0 0 24px color-mix(in srgb, var(--accent-secondary) 24%, transparent);
+  animation-delay: -3.2s;
+  animation-duration: 9.5s;
+}
+.ff-art-spark-b::before {
+  width: 22px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--accent-secondary) 52%, white) 35%,
+    #fff 50%,
+    color-mix(in srgb, var(--accent-secondary) 52%, white) 65%,
+    transparent
+  );
+}
+.ff-art-spark-b::after {
+  width: 12px;
+}
+@keyframes ff-spark {
+  0%,
+  100% {
+    opacity: 0.68;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
 }
 
 /* ---------- 组件系统：个人实验室控制台 ---------- */
@@ -4687,5 +4929,18 @@ html:not([data-preset="terminal"]) footer::before {
   .ff-context-menu {
     transition: none;
     animation: none;
+  }
+  .ff-art-tilt,
+  .ff-tilt-surface {
+    transform: none !important;
+  }
+  .ff-art-bubble {
+    animation: none !important;
+  }
+  .ff-art-stars,
+  .ff-art-spark,
+  .ff-art-spark::before,
+  .ff-art-spark::after {
+    animation: none !important;
   }
 }

@@ -362,33 +362,24 @@ export function DynamicIsland() {
                 <div className="flex items-center gap-1">
                   <button
                     onClick={handleCollapse}
-                    className="w-7 h-7 flex items-center justify-center border-2 transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--bg-primary)]"
-                    style={{
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-secondary)',
-                    }}
+                    className="w-7 h-7 flex items-center justify-center border-2 text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-ink)]"
+                    style={{ borderColor: 'var(--border-subtle)' }}
                     title={t.common.close}
                   >
                     <ChevronUp className="w-4 h-4" />
                   </button>
                   <button
                     onClick={handleTogglePin}
-                    className="w-7 h-7 flex items-center justify-center border-2 transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--bg-primary)]"
-                    style={{
-                      borderColor: 'var(--border-subtle)',
-                      color: isPinned ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                    }}
+                    className={`w-7 h-7 flex items-center justify-center border-2 transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-ink)] ${isPinned ? 'text-[var(--accent-primary)]' : 'text-[var(--text-secondary)]'}`}
+                    style={{ borderColor: 'var(--border-subtle)' }}
                     title={isPinned ? 'Unpin' : 'Pin'}
                   >
                     {isPinned ? <Pin className="w-4 h-4" /> : <PinOff className="w-4 h-4" />}
                   </button>
                   <button
                     onClick={toggleLocale}
-                    className="w-7 h-7 flex items-center justify-center border-2 transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--bg-primary)]"
-                    style={{
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-secondary)',
-                    }}
+                    className="w-7 h-7 flex items-center justify-center border-2 text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-ink)]"
+                    style={{ borderColor: 'var(--border-subtle)' }}
                     title={t.common.language}
                   >
                     <span className="text-[10px] font-bold uppercase leading-none" style={{ fontFamily: 'var(--font-mono)' }}>
@@ -397,11 +388,8 @@ export function DynamicIsland() {
                   </button>
                   <button
                     onClick={() => handleNav('/settings')}
-                    className="w-7 h-7 flex items-center justify-center border-2 transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--bg-primary)]"
-                    style={{
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-secondary)',
-                    }}
+                    className="w-7 h-7 flex items-center justify-center border-2 text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-ink)]"
+                    style={{ borderColor: 'var(--border-subtle)' }}
                     title={t.common.settingsTitle}
                   >
                     <Settings className="w-4 h-4" />
@@ -415,19 +403,16 @@ export function DynamicIsland() {
                   setExpanded(false);
                   openSearch();
                 }}
-                className="w-full flex items-center gap-2 px-2 py-1.5 border-2 mb-4 text-left transition-colors hover:bg-[var(--bg-tertiary)]"
+                className="group w-full flex items-center gap-2 px-2 py-1.5 border-2 mb-4 text-left text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
                 style={{ borderColor: 'var(--border-subtle)' }}
               >
-                <Search className="w-3.5 h-3.5" style={{ color: 'var(--text-muted)' }} />
-                <span
-                  className="flex-1 text-xs min-w-0"
-                  style={{ color: 'var(--text-muted)' }}
-                >
+                <Search className="w-3.5 h-3.5" />
+                <span className="flex-1 text-xs min-w-0">
                   {t.common.search}…
                 </span>
                 <kbd
-                  className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono border"
-                  style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
+                  className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono border group-hover:text-[var(--text-primary)]"
+                  style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   {locale === 'zh' ? 'Ctrl' : '⌘'} K
                 </kbd>
@@ -439,11 +424,8 @@ export function DynamicIsland() {
                   <button
                     key={link.href}
                     onClick={() => handleNav(link.href)}
-                    className="flex flex-col items-center justify-center gap-1 p-2 border-2 transition-all hover:bg-[var(--accent-primary)] hover:text-[var(--bg-primary)] hover:border-[var(--accent-primary)]"
-                    style={{
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-secondary)',
-                    }}
+                    className="flex flex-col items-center justify-center gap-1 p-2 border-2 text-[var(--text-secondary)] transition-all hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-ink)]"
+                    style={{ borderColor: 'var(--border-subtle)' }}
                     title={link.label}
                   >
                     <link.icon className="w-4 h-4" />
@@ -470,7 +452,7 @@ export function DynamicIsland() {
                       background: 'var(--accent-primary)',
                     }}
                   >
-                    <Music className="w-5 h-5 text-[var(--bg-primary)]" />
+                    <Music className="w-5 h-5 text-[var(--accent-primary-ink)]" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>
@@ -482,11 +464,8 @@ export function DynamicIsland() {
                   </div>
                   <button
                     onClick={() => handleNav('/music')}
-                    className="px-2 py-1 text-[10px] font-bold uppercase border-2 transition-colors hover:bg-[var(--accent-primary)] hover:text-[var(--bg-primary)]"
-                    style={{
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-secondary)',
-                    }}
+                    className="px-2 py-1 text-[10px] font-bold uppercase border-2 text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-ink)]"
+                    style={{ borderColor: 'var(--border-subtle)' }}
                   >
                     {t.common.open}
                   </button>
@@ -527,8 +506,8 @@ export function DynamicIsland() {
                 <div className="flex items-center justify-center gap-3">
                   <button
                     onClick={player.prev}
-                    className="p-2 border-2 transition-colors hover:bg-[var(--bg-tertiary)]"
-                    style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                    className="p-2 border-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
+                    style={{ borderColor: 'var(--border-subtle)' }}
                   >
                     <SkipBack className="w-4 h-4" />
                   </button>
@@ -538,15 +517,15 @@ export function DynamicIsland() {
                     style={{
                       borderColor: 'var(--accent-primary)',
                       background: 'var(--accent-primary)',
-                      color: 'var(--bg-primary)',
+                      color: 'var(--accent-primary-ink)',
                     }}
                   >
                     {player.isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
                   </button>
                   <button
                     onClick={player.next}
-                    className="p-2 border-2 transition-colors hover:bg-[var(--bg-tertiary)]"
-                    style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+                    className="p-2 border-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
+                    style={{ borderColor: 'var(--border-subtle)' }}
                   >
                     <SkipForward className="w-4 h-4" />
                   </button>
@@ -557,11 +536,8 @@ export function DynamicIsland() {
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={handleThemeToggle}
-                  className="flex items-center justify-center gap-2 p-2 border-2 transition-all hover:bg-[var(--accent-secondary)] hover:text-[var(--bg-primary)] hover:border-[var(--accent-secondary)]"
-                  style={{
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-secondary)',
-                  }}
+                  className="flex items-center justify-center gap-2 p-2 border-2 text-[var(--text-secondary)] transition-all hover:border-[var(--accent-secondary)] hover:bg-[var(--accent-secondary)] hover:text-[var(--accent-secondary-ink)]"
+                  style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
                   <span className="text-[10px] font-bold uppercase" style={{ fontFamily: 'var(--font-mono)' }}>
@@ -570,11 +546,8 @@ export function DynamicIsland() {
                 </button>
                 <button
                   onClick={handleTerminalToggle}
-                  className="flex items-center justify-center gap-2 p-2 border-2 transition-all hover:bg-[var(--accent-primary)] hover:text-[var(--bg-primary)] hover:border-[var(--accent-primary)]"
-                  style={{
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-secondary)',
-                  }}
+                  className="flex items-center justify-center gap-2 p-2 border-2 text-[var(--text-secondary)] transition-all hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-ink)]"
+                  style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   {preset.id === 'default' ? <Terminal className="w-4 h-4" /> : <Layout className="w-4 h-4" />}
                   <span className="text-[10px] font-bold uppercase" style={{ fontFamily: 'var(--font-mono)' }}>
