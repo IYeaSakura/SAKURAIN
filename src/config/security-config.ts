@@ -8,7 +8,7 @@ export const securityConfig = {
     disableF12: true,
     disableDevToolsShortcuts: true,
     disableViewSource: true,
-    disableContextMenu: true,
+    disableContextMenu: false,
     disableDrag: true,
     disableSelect: false,
     detectDevTools: false

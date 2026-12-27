@@ -515,6 +515,7 @@ This project is built with the help of many open-source projects:
 - **Website**: [https://sakurain.net](https://sakurain.net)
 - **Email**: [Yae_SakuRain@outlook.com](mailto:Yae_SakuRain@outlook.com)
 - **GitHub**: [https://github.com/IYeaSakura](https://github.com/IYeaSakura)
+- **X**: [https://x.com/Yae_SakuRain](https://x.com/Yae_SakuRain)
 
 ---
 

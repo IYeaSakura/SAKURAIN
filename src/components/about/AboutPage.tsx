@@ -154,6 +154,10 @@ export default function AboutPage() {
                 <GithubIcon className="w-4 h-4" />
                 GitHub
               </a>
+              <a href={SITE_META.x} target="_blank" rel="noopener noreferrer">
+                <XIcon className="w-4 h-4" />
+                X
+              </a>
               <a href={`mailto:${SITE_META.email}`}>
                 <Mail className="w-4 h-4" />
                 Email
@@ -202,6 +206,10 @@ export default function AboutPage() {
               <GithubIcon className="w-4 h-4" />
               GitHub
             </a>
+            <a href={SITE_META.x} target="_blank" rel="noopener noreferrer">
+              <XIcon className="w-4 h-4" />
+              X
+            </a>
             <a href={`mailto:${SITE_META.email}`}>
               <Mail className="w-4 h-4" />
               Email
@@ -223,6 +231,14 @@ function QqIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true">
       <path d="M824.8 613.2c-16-51.4-34.4-94.6-62.7-165.3C766.5 262.2 689.3 112 511.5 112 331.5 112 256.2 265.2 261 447.9c-28.4 70.8-46.7 113.9-62.7 165.3-34 109.5-23 154.8-14.6 155.8 18 2.2 70.1-82.4 70.1-82.4 0 49 25.2 112.9 79.8 159-26.4 8.1-85.7 29.9-71.6 53.8 11.4 19.3 174.3 108.3 265.4 108.3 91.1 0 254-89 265.4-108.3 14.1-23.9-45.2-45.6-71.6-53.8 54.6-46.1 79.8-110.1 79.8-159 0 0 52.1 84.6 70.1 82.4 8.5-1.1 19.5-46.4-14.5-155.8z" />
+    </svg>
+  );
+}
+
+function XIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.66l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   );
 }

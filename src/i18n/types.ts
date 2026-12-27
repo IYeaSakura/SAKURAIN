@@ -824,7 +824,6 @@ export interface Dictionary {
     copyLinkText: string;
     searchWithBing: string;
     refreshPage: string;
-    forceRefresh: string;
     backToHome: string;
     sharePage: string;
     about: string;

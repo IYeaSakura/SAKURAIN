@@ -426,6 +426,7 @@ allowedDevOrigins: ["localhost", "127.0.0.1"]
 - **网站**: [https://sakurain.net](https://sakurain.net)
 - **邮箱**: [Yae_SakuRain@outlook.com](mailto:Yae_SakuRain@outlook.com)
 - **GitHub**: [https://github.com/IYeaSakura](https://github.com/IYeaSakura)
+- **X**: [https://x.com/Yae_SakuRain](https://x.com/Yae_SakuRain)
 
 ---
 

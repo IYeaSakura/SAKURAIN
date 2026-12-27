@@ -16,6 +16,7 @@ import { MusicPlayerProvider } from '@/contexts/MusicPlayerContext';
 import { useStylePreset } from '@/hooks';
 import { GlobalContextMenu } from '@/components/CustomContextMenu';
 import { DebugProtection } from '@/components/DebugProtection';
+import { SiteCursor } from '@/components/effects/SiteCursor';
 import { LoadingPlaceholder } from '@/components/ui/loading-placeholder';
 import { DynamicIsland } from '@/components/apple/DynamicIsland';
 
@@ -78,6 +79,7 @@ function GlobalShell({ children }: { children: React.ReactNode }) {
     <>
       <GlobalContextMenu />
       <DebugProtection />
+      <SiteCursor />
       <Toaster position="top-center" />
 
       {/* 顶部统一页眉（终端模式不显示） */}

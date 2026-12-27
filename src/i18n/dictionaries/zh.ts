@@ -824,7 +824,6 @@ export const zh: Dictionary = {
     copyLinkText: '复制链接文本',
     searchWithBing: '必应搜索',
     refreshPage: '刷新页面',
-    forceRefresh: '强制刷新',
     backToHome: '返回首页',
     sharePage: '共享页面',
     about: '关于',

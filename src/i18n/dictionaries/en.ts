@@ -829,7 +829,6 @@ export const en: Dictionary = {
     copyLinkText: 'Copy link text',
     searchWithBing: 'Search with Bing',
     refreshPage: 'Refresh',
-    forceRefresh: 'Force refresh',
     backToHome: 'Back to home',
     sharePage: 'Share page',
     about: 'About',

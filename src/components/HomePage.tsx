@@ -130,7 +130,6 @@ export default function HomePage({ notes }: HomePageProps) {
     docs: zh ? '技术文档' : 'Docs',
     music: zh ? '音乐' : 'Music',
     about: zh ? '关于我' : 'About',
-    caption: zh ? 'DeepSeek 大肥鱼 · 网友二创' : 'DeepSeek Fat Fish · fan art',
   };
 
   const featured = posts.find((post) => post.featured) ?? posts[0];
@@ -167,17 +166,18 @@ export default function HomePage({ notes }: HomePageProps) {
           </div>
 
           <figure className="ff-art-figure">
+            <span className="ff-art-spark" aria-hidden="true" />
             <div className="ff-art-frame">
               <img
-                src="/image/deepseek-fatfish.webp"
-                alt="DeepSeek 大肥鱼：蓝发鲸尾、端着白米饭的二次元鲸鱼娘，网友二创形象"
+                src="/image/whale-girl.webp"
+                alt="蓝发鲸尾、端着白米饭的二次元鲸鱼娘"
                 width={640}
                 height={640}
                 loading="eager"
+                fetchPriority="high"
                 decoding="async"
               />
             </div>
-            <figcaption className="ff-art-caption">{copy.caption}</figcaption>
           </figure>
         </section>
 

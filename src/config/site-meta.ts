@@ -12,6 +12,7 @@ export const SITE_META = {
   email: 'Yae_SakuRain@outlook.com',
   qq: '2059511644',
   github: 'https://github.com/IYeaSakura',
+  x: 'https://x.com/Yae_SakuRain',
   icp: '皖ICP备2025073165号-1',
   icpUrl: 'https://beian.miit.gov.cn/',
   police: '皖公网安备34130202000598号',

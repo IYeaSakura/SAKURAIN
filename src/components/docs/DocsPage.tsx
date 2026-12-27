@@ -6,9 +6,8 @@ import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, Briefcase, Code, Search, Rocket, GraduationCap, Folder, ChevronRight, BookMarked, FileText, Layers } from 'lucide-react';
 import type { LucideProps } from 'lucide-react';
-import { MagneticCursor, VelocityCursor } from '@/components/effects';
 import { Footer } from '@/components/sections/Footer';
-import { useAnimationEnabled, useIsDesktopClient, useTranslation } from '@/hooks';
+import { useAnimationEnabled, useTranslation } from '@/hooks';
 import { deploymentConfig } from '@/config/deployment-config';
 import { DocListView } from './components/DocListView';
 import { SeriesDetailView } from './components/SeriesDetailView';
@@ -49,7 +48,6 @@ export default function DocsPage({
   content = null,
 }: DocsPageProps) {
   const navigate = useRouter().push;
-  const isDesktopClient = useIsDesktopClient();
 
   // Derive the current selection from props (server already validated paths)
   const selectedCategory = useMemo<DocCategory | null>(
@@ -144,12 +142,6 @@ export default function DocsPage({
 
   return (
     <ImagePreviewProvider>
-      {/* Mouse effects - desktop only */}
-      {isDesktopClient && (
-        <>
-          <MagneticCursor /><VelocityCursor />
-        </>
-      )}
       <AnimatePresence mode="wait">
         {selectedChapter && selectedItem?.type === 'series' && selectedCategory ? (
           <motion.div key="chapter-reader" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="h-screen flex flex-col">
