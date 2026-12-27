@@ -1,7 +1,7 @@
 {
   "name": "sakurain-tech",
   "private": true,
-  "version": "26.1227.3",
+  "version": "26.1227.4",
   "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
@@ -16,7 +16,6 @@
     "generate-color-themes": "node scripts/generate-color-themes.js"
   },
   "dependencies": {
-    "@amap/amap-jsapi-loader": "^1.0.1",
     "cesium": "^1.143.0",
     "clsx": "^2.1.1",
     "framer-motion": "^12.42.2",

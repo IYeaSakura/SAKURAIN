@@ -1,34 +1,24 @@
 'use client';
 
 /**
- * BlogPage —— brutalist blog index.
- *
- * A content-first list with search, view switching, year grouping and a
- * lightweight stats modal. All styling uses the site-wide CSS variables so
- * color themes and intensity sliders apply automatically.
+ * 文章列表页：编辑式归档。
+ * 搜索、年份分组、列表/网格视图、统计弹窗都保留；不再使用像素图标与卡片堆叠。
  */
 
-import { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Grid, List, X, ChevronLeft, ChevronRight, BarChart3, BookOpen, Calendar, Tag } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight, BarChart3, LayoutGrid, List, Search, X } from 'lucide-react';
 import { Footer } from '@/components/sections/Footer';
-import { useAnimationEnabled, useTranslation } from '@/hooks';
-import type { SiteData } from '@/types';
-
-import { BlogCard } from './components/BlogCard';
-import { BlogListItem } from './components/BlogListItem';
+import { useTranslation } from '@/hooks';
+import { getArticlePath } from '@/lib/api/articles';
 import { BlogTagCloud } from '@/components/BlogTagCloud';
-import type { BlogPost } from './types';
-import type { BlogTag } from './types';
+import type { SiteData } from '@/types';
+import type { BlogPost, BlogTag } from './types';
 
 interface BlogPageProps {
-  /** 全部文章（服务端内容管线注入，按日期倒序，不含正文） */
   posts: BlogPost[];
-  /** 标签统计 */
   tags: BlogTag[];
-  /** 列表页描述文案 */
   description: string;
-  /** 页脚数据（服务端注入） */
   footer: SiteData['footer'] | null;
 }
 
@@ -36,49 +26,27 @@ type ViewMode = 'grid' | 'list';
 
 const POSTS_PER_PAGE = 9;
 
-function StatCard({
-  icon: Icon,
-  value,
-  label,
-  delay = 0,
-}: {
-  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
-  value: number;
-  label: string;
-  delay?: number;
-}) {
-  const animationEnabled = useAnimationEnabled();
-
-  return (
-    <motion.div
-      initial={animationEnabled ? { opacity: 0, y: 16 } : undefined}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.3 + delay * 0.1, duration: 0.4 }}
-      className="p-4 sm:p-5 text-center border-2"
-      style={{
-        background: 'var(--bg-secondary)',
-        borderColor: 'var(--border-subtle)',
-        boxShadow: '4px 4px 0 var(--border-subtle)',
-      }}
-    >
-      <Icon className="w-5 h-5 sm:w-6 sm:h-6 mx-auto mb-2" style={{ color: 'var(--accent-primary)' }} />
-      <div className="text-2xl sm:text-3xl font-bold" style={{ color: 'var(--text-primary)' }}>
-        {value}
-      </div>
-      <div className="text-xs font-mono uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-        {label}
-      </div>
-    </motion.div>
-  );
+function shortDate(value: string): string {
+  return value ? value.replaceAll('-', '.') : '';
 }
 
-export default function BlogIndex({ posts, tags, description, footer }: BlogPageProps) {
-  const animationEnabled = useAnimationEnabled();
+function postYear(value: string): string {
+  const year = new Date(value).getFullYear();
+  return Number.isNaN(year) ? '' : String(year);
+}
+
+export default function BlogPage({ posts, tags, description, footer }: BlogPageProps) {
   const { t, tReplace } = useTranslation();
-  const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [showStats, setShowStats] = useState(false);
+
+  const searching = searchQuery.trim().length > 0;
+  const featuredPost = useMemo(
+    () => (searching ? null : posts.find((post) => post.featured) ?? null),
+    [posts, searching],
+  );
 
   const filteredPosts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -87,407 +55,253 @@ export default function BlogIndex({ posts, tags, description, footer }: BlogPage
       (post) =>
         post.title.toLowerCase().includes(query) ||
         post.description.toLowerCase().includes(query) ||
-        post.tags.some((tag) => tag.toLowerCase().includes(query))
+        post.tags.some((tag) => tag.toLowerCase().includes(query)),
     );
   }, [posts, searchQuery]);
 
-  const featuredPosts = useMemo(() => {
-    if (!searchQuery.trim()) return posts.filter((post) => post.featured);
-    const query = searchQuery.toLowerCase();
-    return posts.filter(
-      (post) =>
-        post.featured &&
-        (post.title.toLowerCase().includes(query) ||
-          post.description.toLowerCase().includes(query) ||
-          post.tags.some((tag) => tag.toLowerCase().includes(query)))
-    );
-  }, [posts, searchQuery]);
+  const archivePosts = useMemo(
+    () => (searching ? filteredPosts : filteredPosts.filter((post) => post.slug !== featuredPost?.slug)),
+    [filteredPosts, featuredPost, searching],
+  );
+
+  const totalPages = Math.max(1, Math.ceil(archivePosts.length / POSTS_PER_PAGE));
+  const pagePosts = archivePosts.slice((currentPage - 1) * POSTS_PER_PAGE, currentPage * POSTS_PER_PAGE);
 
   const postsByYear = useMemo(() => {
     const grouped: Record<string, BlogPost[]> = {};
-    const startIndex = (currentPage - 1) * POSTS_PER_PAGE;
-    const pagePosts = filteredPosts.slice(startIndex, startIndex + POSTS_PER_PAGE);
-
     pagePosts.forEach((post) => {
-      const year = new Date(post.date).getFullYear().toString();
+      const year = postYear(post.date);
       if (!grouped[year]) grouped[year] = [];
       grouped[year].push(post);
     });
     return grouped;
-  }, [filteredPosts, currentPage]);
+  }, [pagePosts]);
 
-  const sortedYears = useMemo(
-    () => Object.keys(postsByYear).sort((a, b) => parseInt(b) - parseInt(a)),
-    [postsByYear]
-  );
-
-  const totalPages = useMemo(
-    () => Math.max(1, Math.ceil(filteredPosts.length / POSTS_PER_PAGE)),
-    [filteredPosts]
-  );
-
-  const archiveMonthCount = useMemo(
-    () => new Set(posts.map((post) => post.date.slice(0, 7)).filter(Boolean)).size,
-    [posts]
-  );
-
-  const totalTagRefs = useMemo(() => tags.reduce((sum, tag) => sum + tag.count, 0), [tags]);
+  const years = Object.keys(postsByYear).sort((a, b) => Number(b) - Number(a));
+  const archiveMonths = new Set(posts.map((post) => post.date.slice(0, 7)).filter(Boolean));
+  const totalTagRefs = tags.reduce((sum, tag) => sum + tag.count, 0);
 
   useEffect(() => {
     setCurrentPage(1);
   }, [searchQuery]);
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages);
+  }, [currentPage, totalPages]);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const renderArticle = (post: BlogPost) =>
+    viewMode === 'grid' ? (
+      <Link key={post.slug} href={getArticlePath(post.slug)} className="ff-article-card">
+        <time dateTime={post.date}>{shortDate(post.date)}</time>
+        <h3>{post.title}</h3>
+        {post.description && <p>{post.description}</p>}
+        {post.tags.length > 0 && (
+          <div className="ff-article-tags">
+            {post.tags.slice(0, 3).map((tag) => (
+              <span key={tag}>{tag}</span>
+            ))}
+          </div>
+        )}
+      </Link>
+    ) : (
+      <Link key={post.slug} href={getArticlePath(post.slug)} className="ff-article-row">
+        <div className="ff-article-main">
+          <time dateTime={post.date}>
+            {shortDate(post.date)}
+            {post.readingTime ? ` · ${post.readingTime}` : ''}
+          </time>
+          <h4>{post.title}</h4>
+          {post.description && <p>{post.description}</p>}
+          {post.tags.length > 0 && (
+            <div className="ff-article-tags">
+              {post.tags.slice(0, 4).map((tag) => (
+                <span key={tag}>{tag}</span>
+              ))}
+            </div>
+          )}
+        </div>
+        <ArrowRight className="h-4 w-4" />
+      </Link>
+    );
+
   return (
     <div className="min-h-screen">
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-28 lg:pt-36 pb-12">
-        {/* Header */}
-        <motion.section
-          initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-10"
-        >
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
-            <div>
-              <div
-                className="inline-flex items-center gap-2 px-3 py-1.5 border-2 mb-4"
-                style={{ borderColor: 'var(--border-subtle)' }}
-              >
-                <BookOpen className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
-                <span
-                  className="text-[10px] font-bold uppercase tracking-wider"
-                  style={{ color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)' }}
-                >
-                  Blog
-                </span>
-              </div>
-
-              <h1
-                className="hero-mark text-3xl sm:text-5xl font-bold uppercase tracking-tight mb-4"
-                style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-pixel)' }}
-              >
-                {t.blog.title}
-              </h1>
-              <p className="text-base sm:text-lg max-w-xl" style={{ color: 'var(--text-secondary)' }}>
-                {description}
-              </p>
-            </div>
-
-            <div className="grid grid-cols-3 gap-3 lg:w-[420px] shrink-0">
-              <StatCard icon={Calendar} value={sortedYears.length} label={t.blog.stats.years} delay={0} />
-              <StatCard icon={Tag} value={tags.length} label={t.blog.stats.tagsCount} delay={1} />
-              <StatCard icon={BookOpen} value={posts.length} label={t.blog.stats.postsCount} delay={2} />
-            </div>
+      <main className="ff-index mx-auto max-w-6xl px-5 pb-16 pt-32 sm:px-6 lg:pt-36">
+        <header className="ff-index-head">
+          <p className="ff-hero-kicker">Writing</p>
+          <h1>{t.blog.title}</h1>
+          <p>{description}</p>
+          <div className="ff-index-meta">
+            <span>{posts.length} {t.blog.stats.postsCount.toLowerCase()}</span>
+            <span>{tags.length} {t.blog.stats.tagsCount.toLowerCase()}</span>
           </div>
-        </motion.section>
+        </header>
 
-        {/* Toolbar */}
-        <motion.div
-          initial={animationEnabled ? { opacity: 0, y: 16 } : undefined}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
-          className="sticky top-20 z-30 mb-10 py-3"
-          style={{ background: 'var(--bg-primary)' }}
-        >
-          <div
-            className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 border-2"
-            style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)' }}
-          >
-            <div className="relative flex-1">
-              <Search
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4"
-                style={{ color: 'var(--text-muted)' }}
-              />
-              <input
-                type="text"
-                placeholder={t.blog.searchPlaceholder}
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2 text-sm outline-none"
-                style={{
-                  background: 'var(--bg-primary)',
-                  border: '2px solid var(--border-subtle)',
-                  color: 'var(--text-primary)',
-                  caretColor: 'var(--accent-primary)',
-                }}
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setShowStats(!showStats)}
-                className="flex items-center gap-2 px-3 py-2 text-xs font-bold uppercase border-2 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
-                style={{
-                  background: showStats ? 'var(--accent-primary)' : 'var(--bg-primary)',
-                  borderColor: 'var(--border-subtle)',
-                  color: showStats ? 'var(--bg-primary)' : 'var(--text-primary)',
-                }}
-              >
-                <BarChart3 className="w-4 h-4" />
-                {t.blog.stats.title}
-              </button>
-
-              <div className="flex items-center border-2" style={{ borderColor: 'var(--border-subtle)' }}>
-                <button
-                  onClick={() => setViewMode('grid')}
-                  className="p-2 transition-colors"
-                  style={{
-                    background: viewMode === 'grid' ? 'var(--accent-primary)' : 'var(--bg-primary)',
-                    color: viewMode === 'grid' ? 'var(--bg-primary)' : 'var(--text-secondary)',
-                  }}
-                >
-                  <Grid className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => setViewMode('list')}
-                  className="p-2 transition-colors"
-                  style={{
-                    background: viewMode === 'list' ? 'var(--accent-primary)' : 'var(--bg-primary)',
-                    color: viewMode === 'list' ? 'var(--bg-primary)' : 'var(--text-secondary)',
-                  }}
-                >
-                  <List className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+        <div className="ff-index-tools">
+          <label className="ff-search-field">
+            <Search aria-hidden />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder={t.blog.searchPlaceholder}
+              aria-label={t.blog.searchPlaceholder}
+            />
+          </label>
+          <div className="ff-index-actions">
+            <button
+              type="button"
+              className="ff-icon-button"
+              onClick={() => setShowStats(true)}
+              aria-label={t.blog.stats.title}
+              title={t.blog.stats.title}
+            >
+              <BarChart3 className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              className="ff-icon-button"
+              data-active={viewMode === 'list'}
+              onClick={() => setViewMode('list')}
+              aria-label="List view"
+              title="List view"
+            >
+              <List className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              className="ff-icon-button"
+              data-active={viewMode === 'grid'}
+              onClick={() => setViewMode('grid')}
+              aria-label="Grid view"
+              title="Grid view"
+            >
+              <LayoutGrid className="h-4 w-4" />
+            </button>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Featured */}
-        {featuredPosts.length > 0 && (
-          <motion.section
-            initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mb-14"
-          >
-            <div className="flex items-center gap-3 mb-5">
-              <div
-                className="w-8 h-8 flex items-center justify-center border-2"
-                style={{ borderColor: 'var(--accent-primary)' }}
-              >
-                <Tag className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
+        {featuredPost && currentPage === 1 && (
+          <section className="ff-index-section">
+            <div className="ff-section-head">
+              <h2>{t.blog.stats.featured}</h2>
+            </div>
+            <Link href={getArticlePath(featuredPost.slug)} className="ff-feature">
+              <div className="ff-feature-meta">
+                <span className="ff-featured">{t.blog.stats.featured}</span>
+                <time dateTime={featuredPost.date}>{shortDate(featuredPost.date)}</time>
+                {featuredPost.readingTime && <span>{featuredPost.readingTime}</span>}
               </div>
-              <h2
-                className="text-xl font-bold uppercase tracking-tight"
-                style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}
-              >
-                {t.blog.stats.featured}
-              </h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {featuredPosts.slice(0, 2).map((post, index) =>
-                viewMode === 'grid' ? (
-                  <BlogCard key={post.slug} post={post} index={index} featured />
-                ) : (
-                  <BlogListItem key={post.slug} post={post} index={index} featured />
-                )
-              )}
-            </div>
-          </motion.section>
+              <h3>{featuredPost.title}</h3>
+              {featuredPost.description && <p>{featuredPost.description}</p>}
+              <span className="ff-read">
+                {t.common.readMore}
+                <ArrowRight className="h-4 w-4" />
+              </span>
+            </Link>
+          </section>
         )}
 
-        {/* Posts by year */}
-        {sortedYears.length > 0 ? (
-          <motion.section
-            initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <div className="flex items-center gap-3 mb-5">
-              <div
-                className="w-8 h-8 flex items-center justify-center border-2"
-                style={{ borderColor: 'var(--accent-secondary)' }}
-              >
-                <BookOpen className="w-4 h-4" style={{ color: 'var(--accent-secondary)' }} />
-              </div>
-              <h2
-                className="text-xl font-bold uppercase tracking-tight"
-                style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}
-              >
-                {t.blog.allPosts}
-              </h2>
+        {years.length > 0 ? (
+          <section>
+            <div className="ff-section-head">
+              <h2>{t.blog.allPosts}</h2>
             </div>
-
-            <div className="space-y-10">
-              {sortedYears.map((year) => (
+            <div className="space-y-9">
+              {years.map((year) => (
                 <div key={year}>
-                  <div className="flex items-center gap-3 mb-4">
-                    <span
-                      className="text-lg font-bold font-mono"
-                      style={{ color: 'var(--accent-primary)' }}
-                    >
-                      {year}
-                    </span>
-                    <div className="flex-1 h-0.5" style={{ background: 'var(--border-subtle)' }} />
-                    <span
-                      className="text-xs font-mono px-2 py-1 border-2"
-                      style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
-                    >
-                      {tReplace(t.blog.postCountShort, { count: postsByYear[year].length })}
-                    </span>
+                  <div className="ff-archive-year">
+                    <strong>{year}</strong>
+                    <span>{tReplace(t.blog.postCountShort, { count: postsByYear[year].length })}</span>
                   </div>
-
-                  <div
-                    className={
-                      viewMode === 'grid'
-                        ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
-                        : 'space-y-4'
-                    }
-                  >
-                    {postsByYear[year].map((post, index) =>
-                      viewMode === 'grid' ? (
-                        <BlogCard key={post.slug} post={post} index={index} />
-                      ) : (
-                        <BlogListItem key={post.slug} post={post} index={index} />
-                      )
-                    )}
+                  <div className={viewMode === 'grid' ? 'ff-article-grid' : 'ff-article-rows'}>
+                    {postsByYear[year].map((post) => renderArticle(post))}
                   </div>
                 </div>
               ))}
             </div>
 
-            {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex items-center justify-center gap-2 mt-12">
+              <nav className="ff-pagination" aria-label="Pagination">
                 <button
+                  type="button"
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage === 1}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase border-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                  style={{
-                    background: 'var(--bg-secondary)',
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-primary)',
-                  }}
                 >
-                  <ChevronLeft className="w-4 h-4" />
                   {t.blog.prevPage}
                 </button>
-
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                    <button
-                      key={page}
-                      onClick={() => handlePageChange(page)}
-                      className="w-10 h-10 text-sm font-bold border-2 transition-all"
-                      style={{
-                        background: page === currentPage ? 'var(--accent-primary)' : 'var(--bg-secondary)',
-                        borderColor: 'var(--border-subtle)',
-                        color: page === currentPage ? 'var(--bg-primary)' : 'var(--text-primary)',
-                      }}
-                    >
-                      {page}
-                    </button>
-                  ))}
-                </div>
-
+                {Array.from({ length: totalPages }, (_, index) => index + 1).map((page) => (
+                  <button
+                    key={page}
+                    type="button"
+                    onClick={() => handlePageChange(page)}
+                    aria-current={page === currentPage ? 'page' : undefined}
+                  >
+                    {page}
+                  </button>
+                ))}
                 <button
+                  type="button"
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage === totalPages}
-                  className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase border-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                  style={{
-                    background: 'var(--bg-secondary)',
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-primary)',
-                  }}
                 >
                   {t.blog.nextPage}
-                  <ChevronRight className="w-4 h-4" />
                 </button>
-              </div>
+              </nav>
             )}
-          </motion.section>
+          </section>
         ) : (
-          <motion.div
-            initial={animationEnabled ? { opacity: 0 } : undefined}
-            animate={{ opacity: 1 }}
-            className="text-center py-20 text-sm font-mono"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            {t.blog.noMatches}
-          </motion.div>
+          <p className="ff-articles-empty">{t.blog.noMatches}</p>
         )}
       </main>
 
       {footer && <Footer data={footer} />}
 
-      {/* Stats modal */}
-      <AnimatePresence>
-        {showStats && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4"
-            style={{ background: 'rgba(0, 0, 0, 0.8)' }}
-            onClick={() => setShowStats(false)}
+      {showStats && (
+        <div className="ff-modal-backdrop" role="presentation" onClick={() => setShowStats(false)}>
+          <section
+            className="ff-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.blog.stats.pageTitle}
+            onClick={(event) => event.stopPropagation()}
           >
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 20 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-3xl max-h-[80vh] overflow-auto p-6 border-2"
-              style={{
-                background: 'var(--bg-secondary)',
-                borderColor: 'var(--border-subtle)',
-                boxShadow: '8px 8px 0 var(--border-subtle)',
-              }}
-            >
-              <div className="flex items-center justify-between mb-6">
-                <h2
-                  className="text-xl font-bold uppercase tracking-tight"
-                  style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}
-                >
-                  {t.blog.stats.pageTitle}
-                </h2>
-                <button
-                  onClick={() => setShowStats(false)}
-                  className="p-2 border-2 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
-                  style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
-                {[
-                  { value: featuredPosts.length, label: t.blog.stats.featured },
-                  { value: posts.length - featuredPosts.length, label: t.blog.stats.regular },
-                  { value: totalTagRefs, label: t.blog.stats.totalTagsLabel },
-                  { value: archiveMonthCount, label: t.blog.stats.archiveMonths },
-                ].map((stat) => (
-                  <div
-                    key={stat.label}
-                    className="p-4 text-center border-2"
-                    style={{ background: 'var(--bg-primary)', borderColor: 'var(--border-subtle)' }}
-                  >
-                    <div className="text-2xl font-bold" style={{ color: 'var(--accent-primary)' }}>
-                      {stat.value}
-                    </div>
-                    <div className="text-[10px] font-mono uppercase" style={{ color: 'var(--text-muted)' }}>
-                      {stat.label}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <h3
-                className="text-sm font-bold uppercase tracking-wider mb-4"
-                style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}
+            <div className="ff-modal-head">
+              <h2>{t.blog.stats.pageTitle}</h2>
+              <button
+                type="button"
+                className="ff-icon-button"
+                onClick={() => setShowStats(false)}
+                aria-label={t.common.close}
               >
-                {t.blog.stats.tagCloud}
-              </h3>
-              <BlogTagCloud tags={tags} selectedTag={null} onSelectTag={() => {}} />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="ff-stat-row">
+              {[
+                { value: featuredPost ? 1 : 0, label: t.blog.stats.featured },
+                { value: Math.max(0, posts.length - (featuredPost ? 1 : 0)), label: t.blog.stats.regular },
+                { value: totalTagRefs, label: t.blog.stats.totalTagsLabel },
+                { value: archiveMonths.size, label: t.blog.stats.archiveMonths },
+              ].map((stat) => (
+                <div key={stat.label}>
+                  <strong>{stat.value}</strong>
+                  <span>{stat.label}</span>
+                </div>
+              ))}
+            </div>
+            <div className="ff-section-head">
+              <h2>{t.blog.stats.tagCloud}</h2>
+            </div>
+            <BlogTagCloud tags={tags} selectedTag={null} onSelectTag={() => {}} />
+          </section>
+        </div>
+      )}
     </div>
   );
 }

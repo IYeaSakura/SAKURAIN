@@ -14,10 +14,12 @@
 
 .panel {
   background:
-    linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 7%, transparent), transparent 45%),
-    var(--bg-secondary);
-  border: 2px solid var(--border-subtle);
-  box-shadow: 4px 4px 0 var(--border-subtle);
+    linear-gradient(135deg, color-mix(in srgb, var(--accent-primary) 5%, transparent), transparent 45%),
+    var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 28px 70px -40px rgba(1, 6, 22, 0.8);
+  overflow: hidden;
 }
 
 .panelSection {
@@ -30,26 +32,28 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.5rem 0.75rem;
-  background: var(--bg-secondary);
-  border: 2px solid var(--border-subtle);
-  box-shadow: 4px 4px 0 var(--border-subtle);
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  background: color-mix(in srgb, var(--bg-card) 94%, transparent);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -30px rgba(1, 6, 22, 0.75);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }
 .miniButton:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0 var(--accent-glow);
+  transform: translateY(-2px);
   border-color: var(--accent-primary);
 }
 .miniButtonPlaying {
   border-color: var(--accent-primary);
-  box-shadow: 4px 4px 0 var(--accent-primary);
 }
 
 .trackArt {
   position: relative;
   overflow: hidden;
   background: var(--bg-primary);
-  border: 2px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
   flex: none;
 }
 .trackArt::after {
@@ -61,13 +65,11 @@
 }
 .trackArtPlaying {
   border-color: var(--accent-primary);
-  box-shadow: 3px 3px 0 var(--accent-primary);
 }
 .trackArtImage {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  image-rendering: pixelated;
   animation: artIn 0.35s ease both;
 }
 .trackArtPlaceholder {
@@ -88,6 +90,7 @@
   width: 0.5rem;
   height: 0.5rem;
   flex: none;
+  border-radius: 50%;
   background: var(--accent-primary);
 }
 .statusDotLive {
@@ -99,7 +102,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 3px;
+  height: 2px;
+  overflow: hidden;
   background: var(--bg-tertiary);
 }
 .microProgressFill {
@@ -113,15 +117,16 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.15rem 0.45rem;
-  border: 2px solid var(--border-subtle);
+  padding: 0.14rem 0.5rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
   background: var(--bg-primary);
   color: var(--text-muted);
   font-family: var(--font-mono);
   font-size: 0.625rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
 .chipAccent {
   color: var(--accent-primary);
@@ -132,14 +137,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid transparent;
-  border-radius: 2px;
-  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
 }
 .iconButton:hover {
   background: var(--bg-tertiary);
   border-color: var(--border-subtle);
-  transform: translate(-1px, -1px);
 }
 .iconButtonActive {
   border-color: var(--accent-primary);
@@ -154,40 +158,39 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--border-subtle);
-  border-radius: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 50%;
   color: var(--text-secondary);
-  transition: transform 0.16s ease, background 0.16s ease, color 0.16s ease;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 }
 .controlButton:hover {
   background: var(--bg-tertiary);
   color: var(--accent-primary);
-  transform: translateY(-2px);
+  border-color: var(--accent-primary);
 }
 .playButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--border-subtle);
-  border-radius: 2px;
+  border: 1px solid var(--accent-primary);
+  border-radius: 50%;
   background: var(--accent-primary);
   color: var(--bg-primary);
-  box-shadow: 3px 3px 0 var(--border-subtle);
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
+  transition: background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
 }
 .playButton:hover:not(:disabled) {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0 var(--accent-glow);
+  background: color-mix(in srgb, var(--accent-primary) 84%, white);
+  border-color: color-mix(in srgb, var(--accent-primary) 84%, white);
 }
 .playButton:active:not(:disabled) {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--border-subtle);
+  opacity: 0.78;
 }
 
 .seekBar {
   position: relative;
   background: var(--bg-tertiary);
-  border: 2px solid var(--border-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
   transition: border-color 0.16s ease, box-shadow 0.16s ease;
   /* Dragging the bar must not also scroll the page on touch devices. */
   touch-action: none;
@@ -215,55 +218,49 @@
 .seekBar:hover,
 .seekBar:focus-visible {
   border-color: var(--accent-primary);
-  box-shadow: 0 0 0 2px var(--accent-glow);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 16%, transparent);
 }
 .seekBuffered {
   background: var(--text-muted);
   opacity: 0.22;
 }
 .seekFill {
+  border-radius: 999px;
   background: var(--accent-primary);
 }
 .seekFill::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 3px;
-  height: 100%;
-  background: var(--text-primary);
-  opacity: 0.65;
+  display: none;
 }
 
 .volumeSlider {
   appearance: none;
-  border: 2px solid var(--border-subtle);
-  border-radius: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
   cursor: pointer;
 }
 .volumeSlider::-webkit-slider-thumb {
   appearance: none;
-  width: 10px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
   background: var(--accent-primary);
-  border: 2px solid var(--bg-primary);
-  box-shadow: 1px 1px 0 var(--border-subtle);
+  border: 0;
 }
 .volumeSlider::-moz-range-thumb {
-  width: 10px;
-  height: 14px;
-  border-radius: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
   background: var(--accent-primary);
-  border: 2px solid var(--bg-primary);
-  box-shadow: 1px 1px 0 var(--border-subtle);
+  border: 0;
 }
 
 .lyricsPanel {
   background:
-    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent-primary) 10%, transparent), transparent 60%),
-    var(--bg-secondary);
-  border: 2px solid var(--border-subtle);
-  box-shadow: 4px 4px 0 var(--border-subtle);
+    radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--accent-primary) 8%, transparent), transparent 60%),
+    var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  box-shadow: none;
 }
 .lyricsScroll {
   scrollbar-width: thin;
@@ -309,23 +306,5 @@
 }
 .coverStage::before,
 .coverStage::after {
-  content: '';
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  pointer-events: none;
-  border-color: var(--accent-primary);
-  opacity: 0.75;
-}
-.coverStage::before {
-  top: -6px;
-  left: -6px;
-  border-top: 2px solid;
-  border-left: 2px solid;
-}
-.coverStage::after {
-  right: -6px;
-  bottom: -6px;
-  border-right: 2px solid;
-  border-bottom: 2px solid;
+  display: none;
 }

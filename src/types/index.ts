@@ -381,7 +381,6 @@ export interface MomentEntry {
   id: string;
   caption: LocalizedString;
   date: string;
-  location: LocalizedString;
   photos: MomentImage[];
 }
 

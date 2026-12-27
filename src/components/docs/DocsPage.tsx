@@ -215,210 +215,87 @@ interface DocHomeViewProps {
   siteData?: SiteData | null;
 }
 
-/* Shared brutalist card shell: 2px border + hard offset shadow, matching the
- * blog / kitchen lists so the docs section reads as part of the same site. */
-const CARD_STYLE: React.CSSProperties = {
-  background: 'var(--bg-secondary)',
-  borderColor: 'var(--border-subtle)',
-  boxShadow: '4px 4px 0 var(--border-subtle)',
-};
-
-const StatCard = memo(({
-  value,
-  label,
-  icon: Icon,
-  delay,
-}: {
-  value: string | number;
-  label: string;
-  icon: React.ComponentType<LucideProps>;
-  delay: number;
-}) => {
-  const animationEnabled = useAnimationEnabled();
-
-  return (
-    <motion.div
-      initial={animationEnabled ? { opacity: 0, y: 16 } : undefined}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.2 + delay * 0.08, duration: 0.4 }}
-      className="border-2 p-4 text-center sm:p-5"
-      style={CARD_STYLE}
-    >
-      <Icon className="mx-auto mb-2 h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
-      <div className="text-2xl font-bold leading-none" style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-pixel)' }}>
-        {value}
-      </div>
-      <div className="mt-2 font-mono text-[10px] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-        {label}
-      </div>
-    </motion.div>
-  );
-});
-
-StatCard.displayName = 'StatCard';
-
-const CategoryCard = memo(({
-  category,
-  index,
-  iconMap,
-  onSelect
-}: {
-  category: DocCategory;
-  index: number;
-  iconMap: Record<string, React.ComponentType<LucideProps>>;
-  onSelect: (category: DocCategory) => void;
-}) => {
-  const animationEnabled = useAnimationEnabled();
-  const { t, tReplace } = useTranslation();
-  const Icon = iconMap[category.icon] || Folder;
-  const seriesCount = category.items.filter((i: DocItem) => i.type === 'series').length;
-  const docCount = category.items.filter((i: DocItem) => i.type === 'doc').length;
-
-  return (
-    <motion.button
-      key={category.id}
-      initial={animationEnabled ? { opacity: 0, y: 16 } : undefined}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay: animationEnabled ? Math.min(index, 8) * 0.04 : 0 }}
-      onClick={() => onSelect(category)}
-      className="group relative flex h-full flex-col border-2 p-5 text-left transition-transform duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5"
-      style={CARD_STYLE}
-    >
-      {/* Hover accent bar */}
-      <span
-        aria-hidden
-        className="absolute left-0 top-0 h-full w-1 origin-top scale-y-0 transition-transform duration-200 group-hover:scale-y-100"
-        style={{ background: 'var(--accent-primary)' }}
-      />
-
-      <div className="mb-3 flex items-center justify-between font-mono text-[11px] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-        <span>#{String(index + 1).padStart(2, '0')}</span>
-        <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-      </div>
-
-      <div className="mb-3 flex items-center gap-3">
-        <span
-          className="flex h-9 w-9 shrink-0 items-center justify-center border-2"
-          style={{ borderColor: 'var(--border-subtle)', color: 'var(--accent-primary)' }}
-        >
-          <Icon className="h-4 w-4" />
-        </span>
-        <h3
-          className="truncate text-base font-bold leading-snug"
-          style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-pixel)' }}
-        >
-          {category.name}
-        </h3>
-      </div>
-
-      <div
-        className="mt-auto flex flex-wrap items-center gap-3 border-t pt-3 font-mono text-[11px]"
-        style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
-      >
-        {seriesCount > 0 && (
-          <span className="inline-flex items-center gap-1">
-            <BookMarked className="h-3 w-3" style={{ color: 'var(--accent-primary)' }} />
-            {tReplace(t.docs.seriesCount, { count: seriesCount })}
-          </span>
-        )}
-        {docCount > 0 && (
-          <span className="inline-flex items-center gap-1">
-            <FileText className="h-3 w-3" style={{ color: 'var(--accent-secondary)' }} />
-            {tReplace(t.docs.docCount, { count: docCount })}
-          </span>
-        )}
-      </div>
-    </motion.button>
-  );
-});
-
-CategoryCard.displayName = 'CategoryCard';
-
 function DocHomeView({ config, onSelectCategory, iconMap, siteData }: DocHomeViewProps) {
-  const { t } = useTranslation();
-  const animationEnabled = useAnimationEnabled();
+  const { t, tReplace } = useTranslation();
 
-  // Compute overview statistics
   const categoryCount = config.categories.length;
-  const docCount = config.categories.reduce((acc: number, cat: DocCategory) =>
-    acc + cat.items.filter((i: DocItem) => i.type === 'doc').length, 0);
-  const seriesCount = config.categories.reduce((acc: number, cat: DocCategory) =>
-    acc + cat.items.filter((i: DocItem) => i.type === 'series').length, 0);
+  const docCount = config.categories.reduce(
+    (acc: number, category: DocCategory) =>
+      acc + category.items.filter((item: DocItem) => item.type === 'doc').length,
+    0,
+  );
+  const seriesCount = config.categories.reduce(
+    (acc: number, category: DocCategory) =>
+      acc + category.items.filter((item: DocItem) => item.type === 'series').length,
+    0,
+  );
 
   return (
     <div className="min-h-screen">
-      <main className="mx-auto w-full max-w-6xl px-4 pb-12 pt-28 sm:px-6 lg:pt-36">
-        {/* Header */}
-        <motion.section
-          initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-12"
-        >
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-            <div className="min-w-0">
-              <div
-                className="mb-4 inline-flex items-center gap-2 border-2 px-3 py-1.5"
-                style={{ borderColor: 'var(--border-subtle)' }}
-              >
-                <BookOpen className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
-                <span
-                  className="text-[10px] font-bold uppercase tracking-wider"
-                  style={{ color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)' }}
-                >
-                  Docs
-                </span>
-              </div>
-
-              <h1
-                className="hero-mark mb-4 text-3xl font-bold uppercase tracking-tight sm:text-5xl"
-                style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-pixel)' }}
-              >
-                {config.title}
-              </h1>
-
-              <p className="max-w-xl text-base sm:text-lg" style={{ color: 'var(--text-secondary)' }}>
-                {config.description}
-              </p>
-            </div>
-
-            <div className="grid shrink-0 grid-cols-3 gap-3 lg:w-[420px]">
-              <StatCard value={categoryCount} label={t.docs.categoryLabel} icon={Layers} delay={0} />
-              <StatCard value={docCount} label={t.docs.docsLabel} icon={FileText} delay={1} />
-              <StatCard value={seriesCount} label={t.docs.seriesLabel} icon={BookMarked} delay={2} />
-            </div>
+      <main className="mx-auto w-full max-w-6xl px-5 pb-16 pt-32 sm:px-6 lg:pt-36">
+        <header className="ff-doc-intro">
+          <div>
+            <p className="ff-hero-kicker">Documentation</p>
+            <h1>{config.title}</h1>
+            <p>{config.description}</p>
           </div>
-        </motion.section>
+          <div className="ff-doc-counts">
+            <span>
+              <strong>{categoryCount}</strong> {t.docs.categoryLabel.toLowerCase()}
+            </span>
+            <span>
+              <strong>{docCount}</strong> {t.docs.docsLabel.toLowerCase()}
+            </span>
+            <span>
+              <strong>{seriesCount}</strong> {t.docs.seriesLabel.toLowerCase()}
+            </span>
+          </div>
+        </header>
 
-        {/* Categories */}
         <section>
-          <div className="mb-4 flex items-center gap-3">
-            <Layers className="h-4 w-4" style={{ color: 'var(--accent-primary)' }} />
-            <h2
-              className="font-mono text-[11px] uppercase tracking-[0.25em]"
-              style={{ color: 'var(--text-muted)' }}
-            >
+          <div className="ff-section-head">
+            <h2>{t.docs.exploreDocs}</h2>
+            <span className="ff-index-meta" style={{ marginTop: 0 }}>
               {t.docs.docCategories}
-            </h2>
-            <div className="h-px flex-1" style={{ background: 'var(--border-subtle)' }} />
+            </span>
           </div>
-          <p className="mb-6 text-sm" style={{ color: 'var(--text-muted)' }}>{t.docs.exploreDocs}</p>
 
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {config.categories.map((category: DocCategory, index: number) => (
-              <CategoryCard
-                key={category.id}
-                category={category}
-                index={index}
-                iconMap={iconMap}
-                onSelect={onSelectCategory}
-              />
-            ))}
+          <div className="ff-doc-grid">
+            {config.categories.map((category: DocCategory, index: number) => {
+              const Icon = iconMap[category.icon] || Folder;
+              const seriesTotal = category.items.filter((item: DocItem) => item.type === 'series').length;
+              const docTotal = category.items.filter((item: DocItem) => item.type === 'doc').length;
+
+              return (
+                <button
+                  key={category.id}
+                  type="button"
+                  className="ff-doc-card"
+                  onClick={() => onSelectCategory(category)}
+                >
+                  <span className="ff-doc-card-index">{String(index + 1).padStart(2, '0')}</span>
+                  <span style={{ minWidth: 0 }}>
+                    <span
+                      className="ff-doc-card-title"
+                      style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" style={{ color: 'var(--accent-primary)' }} />
+                      {category.name}
+                    </span>
+                    <span className="ff-doc-card-sub" style={{ display: 'block' }}>
+                      {seriesTotal > 0 && tReplace(t.docs.seriesCount, { count: seriesTotal })}
+                      {seriesTotal > 0 && docTotal > 0 && ' · '}
+                      {docTotal > 0 && tReplace(t.docs.docCount, { count: docTotal })}
+                    </span>
+                  </span>
+                  <ChevronRight className="ff-doc-card-arrow h-4 w-4" />
+                </button>
+              );
+            })}
           </div>
         </section>
       </main>
 
-      {/* Footer - shared component */}
       {siteData?.footer && <Footer data={siteData.footer} />}
     </div>
   );

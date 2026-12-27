@@ -1,8 +1,6 @@
-"use client"
+'use client';
 
 import { memo, useEffect, useState } from 'react';
-import { Heart, FileText, MessageCircle, Zap } from 'lucide-react';
-import { FloatingBubbles, TwinklingStars } from '@/components/effects';
 import { useNavigation, useTranslation } from '@/hooks';
 import { SITE_META } from '@/config/site-meta';
 import { API_BASE, APP_VERSION } from '@/config/version';
@@ -15,7 +13,7 @@ interface FooterProps {
 export const Footer = memo(function Footer({ data: _data }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const { navigateTo } = useNavigation();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
 
   // 后端版本号从 /api/health 拿：拉不到就只显示前端版本，不占位、不报错。
   const [apiVersion, setApiVersion] = useState<string | null>(null);
@@ -34,168 +32,41 @@ export const Footer = memo(function Footer({ data: _data }: FooterProps) {
     };
   }, []);
 
+  const slogan = locale === 'zh'
+    ? '写代码，做算法，也记录一点生活。'
+    : 'Code, algorithms, and a few notes on life.';
+
   return (
-    <footer
-      className="relative overflow-hidden"
-      style={{
-        backgroundColor: 'var(--bg-primary)',
-      }}
-    >
-      {/* Top divider */}
-      <div className="flex justify-center pt-8 pb-10">
-        <div
-          className="w-3/4 max-w-4xl h-px"
-          style={{
-            background: 'linear-gradient(90deg, transparent, var(--accent-primary), var(--accent-secondary), transparent)',
-            opacity: 0.6,
-          }}
-        />
-      </div>
+    <footer className="ff-footer">
+      <div className="ff-footer-inner">
+        <div className="ff-footer-brand">
+          <button type="button" className="ff-footer-logo" onClick={() => navigateTo('/')}>
+            <img src="/image/logo.webp" alt="" width={24} height={24} loading="lazy" decoding="async" />
+            <span>SAKURAIN</span>
+          </button>
+          <p className="ff-footer-slogan">{slogan}</p>
+          <p className="ff-footer-version">
+            v{APP_VERSION} <span aria-hidden="true">·</span> api v{apiVersion ?? '—'}
+          </p>
+        </div>
 
-      {/* Floating bubbles rising from the bottom */}
-      <div className="absolute inset-0 pointer-events-none opacity-15">
-        <FloatingBubbles count={8} colors={['var(--accent-primary)', 'var(--accent-secondary)']} />
-      </div>
+        <div className="ff-footer-right">
+          <nav className="ff-footer-nav" aria-label={locale === 'zh' ? '页脚导航' : 'Footer navigation'}>
+            <button type="button" onClick={() => navigateTo('/docs')}>{t.footer.docs}</button>
+            <button type="button" onClick={() => navigateTo('/dev-log')}>{t.footer.devLog}</button>
+            <button type="button" onClick={() => navigateTo('/algo-viz')}>{t.footer.algoViz}</button>
+            <button type="button" onClick={() => navigateTo('/friends')}>{t.nav.friends}</button>
+          </nav>
 
-      {/* Twinkling stars */}
-      <div className="absolute inset-0 pointer-events-none hidden lg:block">
-        <TwinklingStars count={20} color="var(--accent-primary)" secondaryColor="var(--accent-secondary)" />
-      </div>
-
-      <div className="relative z-10 max-w-5xl mx-auto pb-12 px-4 sm:px-6 lg:px-8">
-        {/* Centered stacked layout for footer content */}
-        <div className="flex flex-col items-center gap-6">
-          {/* Logo & Slogan */}
-          <div className="flex flex-col items-center gap-2">
-            <img
-              src="/image/logo.webp"
-              alt="SAKURAIN"
-              className="w-10 h-10 object-contain"
-              loading="lazy"
-              decoding="async"
-            />
-            <span
-              className="font-semibold"
-              style={{
-                fontSize: 'var(--text-xl)',
-                color: 'var(--text-primary)',
-                letterSpacing: '-0.02em',
-                fontFamily: 'var(--apple-font-stack)',
-              }}
-            >
-              SAKURAIN
-            </span>
-            {/* 版本号：前端 + 后端（后端走 /api/health） */}
-            <span
-              className="flex items-center gap-1.5 font-mono text-[10px] tracking-wider"
-              style={{ color: 'var(--text-muted)' }}
-              title={`前端 v${APP_VERSION}${apiVersion ? ` · 后端 v${apiVersion}` : ''}`}
-            >
-              <span>v{APP_VERSION}</span>
-              <span style={{ opacity: 0.5 }}>·</span>
-              <span>{apiVersion ? `api v${apiVersion}` : 'api v—'}</span>
-            </span>
-          </div>
-
-          {/* Navigation links */}
-          <div className="flex items-center gap-6">
-            <button
-              onClick={() => navigateTo('/docs')}
-              className="flex items-center gap-2 text-sm transition-colors hover:text-[var(--accent-primary)] cursor-pointer"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              <FileText className="w-4 h-4" />
-              <span>{t.footer.docs}</span>
-            </button>
-            <button
-              onClick={() => navigateTo('/dev-log')}
-              className="flex items-center gap-2 text-sm transition-colors hover:text-[var(--accent-primary)] cursor-pointer"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>{t.footer.devLog}</span>
-            </button>
-            <button
-              onClick={() => {
-                navigateTo('/algo-viz');
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="flex items-center gap-2 text-sm transition-colors hover:text-[var(--accent-primary)] cursor-pointer"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              <Zap className="w-4 h-4" />
-              <span>{t.footer.algoViz}</span>
-            </button>
-          </div>
-
-          {/* Divider */}
-          <div
-            className="w-16 h-px"
-            style={{
-              background: 'var(--border-subtle)',
-              opacity: 0.4,
-            }}
-          />
-
-          {/* Copyright and filing info */}
-          <div className="flex flex-col items-center gap-2">
-            {/* Copyright */}
-            <p
-              className="flex items-center gap-2 font-primary"
-              style={{
-                fontSize: 'var(--text-sm)',
-                fontWeight: 500,
-                color: 'var(--text-muted)',
-              }}
-            >
-              © {currentYear} SAKURAIN
-              <Heart className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
-              {t.footer.builtWith}
-            </p>
-
-            {/* Filing info */}
-            <div
-              className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-primary text-[10px] leading-none tracking-tight sm:text-xs"
-              style={{
-                color: 'var(--text-muted)',
-              }}
-            >
-              <a
-                href={SITE_META.icpUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-0 items-center whitespace-nowrap leading-none hover:underline"
-                style={{ transition: 'color 0.2s ease' }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = 'var(--accent-primary)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'var(--text-muted)';
-                }}
-              >
+          <div className="ff-footer-meta">
+            <p>© {currentYear} SAKURAIN · {t.footer.builtWith}</p>
+            <div className="ff-footer-filing">
+              <a href={SITE_META.icpUrl} target="_blank" rel="noopener noreferrer">
                 {SITE_META.icp}
               </a>
-              <span className="hidden sm:inline">|</span>
-              <a
-                href={SITE_META.policeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-0 items-center gap-1 whitespace-nowrap leading-none hover:underline"
-                style={{ transition: 'color 0.2s ease' }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = 'var(--accent-primary)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'var(--text-muted)';
-                }}
-              >
-                <img
-                  src="/image/ghs.png"
-                  alt="备案图标"
-                  loading="lazy"
-                  decoding="async"
-                  className="w-3 h-3"
-                />
+              <span aria-hidden="true">·</span>
+              <a href={SITE_META.policeUrl} target="_blank" rel="noopener noreferrer">
+                <img src="/image/ghs.png" alt="" width={12} height={12} loading="lazy" decoding="async" />
                 {SITE_META.police}
               </a>
             </div>

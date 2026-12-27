@@ -1,553 +1,97 @@
 'use client';
 
 /**
- * AboutPage — a concise, externally-facing personal profile in neo-brutalist pixel style.
- *
- * The page leads with identity, impact numbers and core strengths, then shows the
- * tech stack, honors and contact channels. Everything is kept short and scannable.
+ * AboutPage —— 简洁的个人档案页。
+ * 开头是身份，接着是技术栈、赛事经历和联系方式；不再用像素卡片和轮播堆信息。
  */
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
-import { PIXEL_BORDER, PIXEL_SHADOW } from '@/utils/styles';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import {
-  Mail,
-  GraduationCap,
-  Award,
   ChevronLeft,
-  ChevronRight,
-  Trophy,
-  Calendar,
-  Globe,
-  Zap,
-  Rocket,
-  Terminal,
-  Star,
+  Mail,
 } from 'lucide-react';
-import { useAnimationEnabled, useNavigation, useTranslation } from '@/hooks';
+import { useNavigation, useTranslation } from '@/hooks';
 import { QQ_TEMP_CHAT_URL, SITE_META } from '@/config/site-meta';
 import { Footer } from '@/components/sections/Footer';
-import { GithubIcon as Github } from '@/components/ui/GithubIcon';
+import { GithubIcon } from '@/components/ui/GithubIcon';
 import type { SiteData } from '@/types';
 
-interface TechItem {
-  name: string;
-  category: string;
-  color: string;
-}
+const techGroups = [
+  {
+    category: 'Frontend',
+    items: ['TypeScript', 'React', 'Next.js', 'Vue 3', 'Tailwind CSS', 'Framer Motion', 'Three.js / WebGL'],
+  },
+  {
+    category: 'Backend',
+    items: ['Python', 'FastAPI', 'Node.js', 'Go / Gin', 'Java / Spring Boot', 'C / C++'],
+  },
+  {
+    category: 'AI / Data',
+    items: ['PyTorch', 'OpenCV', 'NumPy / Pandas', 'YOLO / Transformer'],
+  },
+  {
+    category: 'Database',
+    items: ['MySQL', 'Oracle', 'MongoDB', 'Redis', 'ClickHouse', 'Elasticsearch'],
+  },
+  {
+    category: 'DevOps',
+    items: ['Docker', 'Kubernetes', 'GitHub Actions', 'Nginx', 'Grafana', 'Prometheus'],
+  },
+  {
+    category: 'System',
+    items: ['Linux / Shell'],
+  },
+  {
+    category: 'Cloud',
+    items: ['EdgeOne', 'Cloudflare'],
+  },
+];
 
 interface AchievementSlide {
   id: number;
   title: string;
   subtitle: string;
   description: string;
-  color: string;
   year: string;
   image: string;
-  fallbackIcon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
 }
 
-const techStack: TechItem[] = [
-  { name: 'TypeScript', category: 'Frontend', color: '#2E86DE' },
-  { name: 'React', category: 'Frontend', color: '#4A69BD' },
-  { name: 'Next.js', category: 'Frontend', color: '#111827' },
-  { name: 'Vue 3', category: 'Frontend', color: '#42B883' },
-  { name: 'Tailwind CSS', category: 'Frontend', color: '#38BDF8' },
-  { name: 'Framer Motion', category: 'Frontend', color: '#FF6B81' },
-  { name: 'Three.js / WebGL', category: 'Frontend', color: '#7BED9F' },
-  { name: 'Python', category: 'Backend', color: '#6C5CE7' },
-  { name: 'FastAPI', category: 'Backend', color: '#00D2D3' },
-  { name: 'Node.js', category: 'Backend', color: '#1DD1A1' },
-  { name: 'Go / Gin', category: 'Backend', color: '#FF9F43' },
-  { name: 'Java / Spring Boot', category: 'Backend', color: '#F368E0' },
-  { name: 'C / C++', category: 'Backend', color: '#5F27CD' },
-  { name: 'PyTorch', category: 'AI / Data', color: '#FF5252' },
-  { name: 'OpenCV', category: 'AI / Data', color: '#34ACE0' },
-  { name: 'NumPy / Pandas', category: 'AI / Data', color: '#706FD3' },
-  { name: 'YOLO / Transformer', category: 'AI / Data', color: '#B53471' },
-  { name: 'MySQL', category: 'Database', color: '#C44569' },
-  { name: 'Oracle', category: 'Database', color: '#F80000' },
-  { name: 'MongoDB', category: 'Database', color: '#47A248' },
-  { name: 'Redis', category: 'Database', color: '#6C5CE7' },
-  { name: 'ClickHouse', category: 'Database', color: '#F8B500' },
-  { name: 'Elasticsearch', category: 'Database', color: '#F0A30B' },
-  { name: 'Docker', category: 'DevOps', color: '#FF6B6B' },
-  { name: 'Kubernetes', category: 'DevOps', color: '#326CE5' },
-  { name: 'GitHub Actions', category: 'DevOps', color: '#00CEC9' },
-  { name: 'Nginx', category: 'DevOps', color: '#009639' },
-  { name: 'Grafana', category: 'DevOps', color: '#F46800' },
-  { name: 'Prometheus', category: 'DevOps', color: '#E6522C' },
-  { name: 'Linux / Shell', category: 'System', color: '#55A3FF' },
-  { name: 'EdgeOne', category: 'Cloud', color: '#2ECC71' },
-  { name: 'Cloudflare', category: 'Cloud', color: '#F1C40F' },
-];
-
-const getAchievementSlides = (t: ReturnType<typeof useTranslation>['t']): AchievementSlide[] => [
-  {
-    id: 1,
-    title: t.about.achievements.gameTheory2024.title,
-    subtitle: t.about.achievements.gameTheory2024.subtitle,
-    description: t.about.achievements.gameTheory2024.description,
-    color: '#fbbf24',
-    year: '2024',
-    image: '/image/about/by2024.webp',
-    fallbackIcon: Trophy,
-  },
-  {
-    id: 2,
-    title: t.about.achievements.gameTheory2025.title,
-    subtitle: t.about.achievements.gameTheory2025.subtitle,
-    description: t.about.achievements.gameTheory2025.description,
-    color: '#c0c0c0',
-    year: '2025',
-    image: '/image/about/by2025.webp',
-    fallbackIcon: Award,
-  },
-  {
-    id: 3,
-    title: t.about.achievements.challengeCup2024.title,
-    subtitle: t.about.achievements.challengeCup2024.subtitle,
-    description: t.about.achievements.challengeCup2024.description,
-    color: '#cd7f32',
-    year: '2024',
-    image: '/image/about/tzb.webp',
-    fallbackIcon: Star,
-  },
-];
-
-const contactLinks = [
-  { href: SITE_META.github, icon: Github, label: 'GitHub' },
-  { href: `mailto:${SITE_META.email}`, icon: Mail, label: 'Email' },
-];
-
-
-export default function AboutPage() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
-  const [footerData, setFooterData] = useState<SiteData['footer'] | null>(null);
-  const animationEnabled = useAnimationEnabled();
-  const { navigateTo } = useNavigation();
-  const { t, tReplace } = useTranslation();
-
-  // Scroll to top immediately when the page mounts.
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }, []);
-
-  // Load footer data from the shared site-data.json source.
-  useEffect(() => {
-    fetch('/data/site-data.json')
-      .then((res) => res.json())
-      .then((data: SiteData) => setFooterData(data.footer))
-      .catch(console.error);
-  }, []);
-
-  // Auto-advance the honors carousel every 5 seconds.
-  useEffect(() => {
-    if (!isAutoPlaying) return;
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % achievementSlides.length);
-    }, 5000);
-    return () => clearInterval(timer);
-  }, [isAutoPlaying]);
-
-  const nextSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev + 1) % achievementSlides.length);
-  }, []);
-
-  const prevSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev - 1 + achievementSlides.length) % achievementSlides.length);
-  }, []);
-
-  // Group the tech stack by category for the bento grid layout.
-  const techByCategory = useMemo(() => {
-    const grouped: Record<string, TechItem[]> = {};
-    for (const tech of techStack) {
-      if (!grouped[tech.category]) grouped[tech.category] = [];
-      grouped[tech.category].push(tech);
-    }
-    return grouped;
-  }, []);
-
-  const achievementSlides = useMemo(() => getAchievementSlides(t), [t]);
-
-  return (
-    <div className="min-h-screen">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-24 lg:py-28">
-        {/* Back-to-home button with pixel hover nudge. */}
-        <motion.div
-          initial={animationEnabled ? { opacity: 0, y: 16 } : undefined}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
-        >
-          <button
-            onClick={() => navigateTo('/')}
-            className="group inline-flex items-center gap-2 px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 mb-8"
-            style={{
-              color: 'var(--accent-primary)',
-              fontFamily: 'var(--font-mono)',
-              border: PIXEL_BORDER,
-              background: 'var(--bg-secondary)',
-              boxShadow: PIXEL_SHADOW,
-            }}
-          >
-            <ChevronLeft className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
-            {t.about.backToHome}
-          </button>
-        </motion.div>
-
-        {/* Hero: pixel name, role and compact metadata. */}
-        <motion.section
-          initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-16"
-        >
-          <div className="flex flex-col lg:flex-row items-start gap-8 lg:gap-12">
-            <div
-              className="shrink-0 p-2"
-              style={{ background: 'var(--bg-secondary)', border: PIXEL_BORDER, boxShadow: PIXEL_SHADOW }}
-            >
-              <img
-                src="/image/about/head.jpg"
-                alt="Yuyang"
-                loading="lazy"
-                decoding="async"
-                className="w-40 h-40 sm:w-52 sm:h-52 object-cover"
-              />
-            </div>
-
-            <div className="flex-1 min-w-0">
-              <div
-                className="inline-flex items-center gap-2 px-3 py-1.5 mb-5 text-[10px] font-bold uppercase tracking-wider border"
-                style={{
-                  borderColor: 'var(--accent-primary)',
-                  color: 'var(--accent-primary)',
-                  fontFamily: 'var(--font-mono)',
-                  background: 'var(--bg-secondary)',
-                }}
-              >
-                <Globe className="w-3 h-3" />
-                {t.about.role}
-              </div>
-
-              <h1
-                className="hero-mark text-5xl sm:text-7xl lg:text-8xl font-bold uppercase leading-none mb-4"
-                style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-pixel)' }}
-              >
-                YUYANG
-              </h1>
-              <p
-                className="text-base sm:text-lg font-bold uppercase tracking-wide mb-6"
-                style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}
-              >
-                {t.about.education}
-              </p>
-
-              <div className="flex flex-wrap gap-2">
-                {[
-                  { icon: Trophy, text: t.about.badges.gameTheoryChampion },
-                  { icon: Rocket, text: t.about.badges.fullStack },
-                  { icon: Terminal, text: t.about.badges.aiEngineering },
-                  { icon: GraduationCap, text: t.about.badges.undergraduate },
-                ].map((item, index) => (
-                  <span
-                    key={index}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[10px] sm:text-xs font-bold uppercase border transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
-                    style={{
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-muted)',
-                      fontFamily: 'var(--font-mono)',
-                      background: 'var(--bg-secondary)',
-                      boxShadow: '2px 2px 0 var(--border-subtle)',
-                    }}
-                  >
-                    <item.icon className="w-3 h-3" style={{ color: 'var(--accent-primary)' }} />
-                    {item.text}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </motion.section>
-
-        {/* Tech stack grouped by category. */}
-        <motion.section
-          initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
-          className="mb-16"
-        >
-          <h2
-            className="text-sm font-bold uppercase tracking-wider mb-4"
-            style={{ color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)' }}
-          >
-            {t.about.techStack}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {Object.entries(techByCategory).map(([category, items], categoryIndex) => (
-              <motion.div
-                key={category}
-                initial={animationEnabled ? { opacity: 0, y: 16 } : undefined}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: categoryIndex * 0.05 }}
-                className="p-4"
-                style={{ background: 'var(--bg-secondary)', border: PIXEL_BORDER, boxShadow: PIXEL_SHADOW }}
-              >
-                <h3
-                  className="text-xs font-bold uppercase tracking-wider mb-3"
-                  style={{ color: 'var(--text-secondary)', fontFamily: 'var(--font-mono)' }}
-                >
-                  {category}
-                </h3>
-                <div className="flex flex-wrap gap-2">
-                  {items.map((tech, index) => (
-                    <TechTag key={tech.name} tech={tech} index={index} />
-                  ))}
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.section>
-
-        {/* Honors carousel. */}
-        <motion.section
-          initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
-          className="mb-16"
-          onMouseEnter={() => setIsAutoPlaying(false)}
-          onMouseLeave={() => setIsAutoPlaying(true)}
-        >
-          <h2
-            className="text-sm font-bold uppercase tracking-wider mb-4"
-            style={{ color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)' }}
-          >
-            {t.about.honors}
-          </h2>
-          <div
-            className="relative overflow-hidden"
-            style={{ background: 'var(--bg-secondary)', border: PIXEL_BORDER, boxShadow: PIXEL_SHADOW }}
-          >
-            <div className="grid grid-cols-1 lg:grid-cols-2">
-              <div
-                className="relative aspect-[4/3] overflow-hidden border-b-2 lg:border-b-0 lg:border-r-2"
-                style={{ borderColor: 'var(--border-subtle)' }}
-              >
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentSlide}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="absolute inset-0"
-                  >
-                    <AchievementImage slide={achievementSlides[currentSlide]} />
-                  </motion.div>
-                </AnimatePresence>
-              </div>
-              <div className="p-6 sm:p-10 flex flex-col justify-center">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={currentSlide}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    transition={{ duration: 0.3 }}
-                  >
-                    <div className="flex items-center gap-2 mb-4">
-                      <span
-                        className="inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold uppercase border"
-                        style={{
-                          borderColor: 'var(--border-subtle)',
-                          color: 'var(--accent-primary)',
-                          fontFamily: 'var(--font-mono)',
-                        }}
-                      >
-                        <Calendar className="w-3 h-3" />
-                        {achievementSlides[currentSlide].year}
-                      </span>
-                      <span
-                        className="inline-flex items-center gap-1.5 px-2 py-1 text-[10px] font-bold uppercase border"
-                        style={{
-                          borderColor: achievementSlides[currentSlide].color,
-                          color: achievementSlides[currentSlide].color,
-                          fontFamily: 'var(--font-mono)',
-                        }}
-                      >
-                        <Award className="w-3 h-3" />
-                        {achievementSlides[currentSlide].subtitle}
-                      </span>
-                    </div>
-                    <h3
-                      className="text-2xl sm:text-3xl font-bold mb-3"
-                      style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-pixel)' }}
-                    >
-                      {achievementSlides[currentSlide].subtitle}
-                    </h3>
-                    <p className="text-sm sm:text-base mb-4" style={{ color: 'var(--text-secondary)' }}>
-                      {achievementSlides[currentSlide].title}
-                    </p>
-                    <p className="text-xs sm:text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                      {achievementSlides[currentSlide].description}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-
-                <div className="flex items-center justify-between mt-8">
-                  <div className="flex items-center gap-2">
-                    {achievementSlides.map((_, index) => (
-                      <button
-                        key={index}
-                        onClick={() => setCurrentSlide(index)}
-                        className="transition-all duration-300"
-                        style={{
-                          width: currentSlide === index ? 28 : 8,
-                          height: 8,
-                          background: currentSlide === index ? 'var(--accent-primary)' : 'var(--border-subtle)',
-                        }}
-                        aria-label={tReplace(t.about.carousel.goToSlide, { index: index + 1 })}
-                      />
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <CarouselArrow onClick={prevSlide} ariaLabel={t.about.carousel.prev}>
-                      <ChevronLeft className="w-4 h-4" />
-                    </CarouselArrow>
-                    <CarouselArrow onClick={nextSlide} ariaLabel={t.about.carousel.next}>
-                      <ChevronRight className="w-4 h-4" />
-                    </CarouselArrow>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </motion.section>
-
-        {/* Contact CTA. */}
-        <motion.section
-          initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.4 }}
-          className="mb-16"
-        >
-          <div
-            className="p-6 sm:p-10"
-            style={{ background: 'var(--bg-secondary)', border: PIXEL_BORDER, boxShadow: PIXEL_SHADOW }}
-          >
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-              <div>
-                <h2
-                  className="text-2xl sm:text-3xl font-bold mb-2"
-                  style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-pixel)' }}
-                >
-                  {t.about.contactTitle}
-                </h2>
-                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-                  {t.about.contactDesc}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                {contactLinks.map((link) => (
-                  <a
-                    key={link.label}
-                    href={link.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider border transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
-                    style={{
-                      background: 'var(--bg-primary)',
-                      borderColor: 'var(--border-subtle)',
-                      color: 'var(--text-primary)',
-                      boxShadow: PIXEL_SHADOW,
-                      fontFamily: 'var(--font-mono)',
-                    }}
-                  >
-                    <link.icon className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
-                    {link.label}
-                  </a>
-                ))}
-                <a
-                  href={QQ_TEMP_CHAT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold uppercase tracking-wider border transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
-                  style={{
-                    background: 'var(--bg-primary)',
-                    borderColor: 'var(--border-subtle)',
-                    color: 'var(--text-primary)',
-                    boxShadow: PIXEL_SHADOW,
-                    fontFamily: 'var(--font-mono)',
-                  }}
-                >
-                  <QqIcon className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
-                  {t.about.qq}
-                </a>
-              </div>
-            </div>
-          </div>
-        </motion.section>
-      </div>
-
-      {footerData && <Footer data={footerData} />}
-    </div>
-  );
+function getAchievementSlides(t: ReturnType<typeof useTranslation>['t']): AchievementSlide[] {
+  return [
+    {
+      id: 1,
+      title: t.about.achievements.gameTheory2024.title,
+      subtitle: t.about.achievements.gameTheory2024.subtitle,
+      description: t.about.achievements.gameTheory2024.description,
+      year: '2024',
+      image: '/image/about/by2024.webp',
+    },
+    {
+      id: 2,
+      title: t.about.achievements.gameTheory2025.title,
+      subtitle: t.about.achievements.gameTheory2025.subtitle,
+      description: t.about.achievements.gameTheory2025.description,
+      year: '2025',
+      image: '/image/about/by2025.webp',
+    },
+    {
+      id: 3,
+      title: t.about.achievements.challengeCup2024.title,
+      subtitle: t.about.achievements.challengeCup2024.subtitle,
+      description: t.about.achievements.challengeCup2024.description,
+      year: '2024',
+      image: '/image/about/tzb.webp',
+    },
+  ];
 }
 
-/**
- * A small pixel-styled bento card used for the three highlight identities.
- */
-/**
- * A single colored-dot technology tag with pixel shadow and hover lift.
- */
-function TechTag({ tech, index }: { tech: TechItem; index: number }) {
-  const animationEnabled = useAnimationEnabled();
+function HonorImage({ slide }: { slide: AchievementSlide }) {
+  const [failed, setFailed] = useState(false);
 
-  return (
-    <motion.span
-      initial={animationEnabled ? { opacity: 0, scale: 0.9 } : undefined}
-      whileInView={{ opacity: 1, scale: 1 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.2, delay: (index % 20) * 0.01 }}
-      className="inline-flex items-center gap-1.5 px-2 py-1 text-xs border transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5"
-      style={{
-        borderColor: 'var(--border-subtle)',
-        background: 'var(--bg-primary)',
-        color: 'var(--text-primary)',
-        fontFamily: 'var(--font-mono)',
-        boxShadow: '2px 2px 0 var(--border-subtle)',
-      }}
-    >
-      <span className="w-1.5 h-1.5" style={{ background: tech.color }} />
-      {tech.name}
-    </motion.span>
-  );
-}
-
-/**
- * Renders an honor slide image with a pixel fallback icon on load failure.
- */
-function AchievementImage({ slide }: { slide: AchievementSlide }) {
-  const [error, setError] = useState(false);
-  const IconComponent = slide.fallbackIcon;
-
-  if (error) {
+  if (failed) {
     return (
-      <div className="w-full h-full flex flex-col items-center justify-center p-8" style={{ background: 'var(--bg-primary)' }}>
-        <div
-          className="w-24 h-24 flex items-center justify-center mb-4"
-          style={{ background: 'var(--bg-secondary)', border: PIXEL_BORDER }}
-        >
-          <IconComponent className="w-12 h-12" style={{ color: slide.color }} />
-        </div>
-        <span className="text-sm" style={{ color: 'var(--text-muted)' }}>
-          {slide.subtitle}
-        </span>
+      <div className="ff-honor-fallback">
+        <span>{slide.subtitle}</span>
       </div>
     );
   }
@@ -555,50 +99,138 @@ function AchievementImage({ slide }: { slide: AchievementSlide }) {
   return (
     <img
       src={slide.image}
-      alt={slide.title}
+      alt={`${slide.year} ${slide.title} ${slide.subtitle}`}
       loading="lazy"
       decoding="async"
-      className="w-full h-full object-cover"
-      onError={() => setError(true)}
+      onError={() => setFailed(true)}
     />
   );
 }
 
-/**
- * Small pixel-styled arrow button used for the honors carousel navigation.
- */
-function CarouselArrow({
-  onClick,
-  ariaLabel,
-  children,
-}: {
-  onClick: () => void;
-  ariaLabel: string;
-  children: React.ReactNode;
-}) {
+export default function AboutPage() {
+  const [footerData, setFooterData] = useState<SiteData['footer'] | null>(null);
+  const { navigateTo } = useNavigation();
+  const { t } = useTranslation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  useEffect(() => {
+    fetch('/data/site-data.json')
+      .then((res) => res.json())
+      .then((data: SiteData) => setFooterData(data.footer))
+      .catch(console.error);
+  }, []);
+
+  const achievements = getAchievementSlides(t);
+  const badges = [
+    t.about.badges.gameTheoryChampion,
+    t.about.badges.fullStack,
+    t.about.badges.aiEngineering,
+    t.about.badges.undergraduate,
+  ];
+
   return (
-    <button
-      onClick={onClick}
-      className="p-2 border transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
-      style={{
-        borderColor: 'var(--border-subtle)',
-        color: 'var(--text-primary)',
-        background: 'var(--bg-primary)',
-        boxShadow: '2px 2px 0 var(--border-subtle)',
-      }}
-      aria-label={ariaLabel}
-    >
-      {children}
-    </button>
+    <div className="min-h-screen">
+      <main className="ff-about">
+        <button type="button" className="ff-back-link" onClick={() => navigateTo('/')}>
+          <ChevronLeft className="w-4 h-4" />
+          {t.about.backToHome}
+        </button>
+
+        <section className="ff-about-hero" aria-labelledby="about-name">
+          <img
+            className="ff-about-photo"
+            src="/image/about/head.jpg"
+            alt="Yuyang"
+            loading="lazy"
+            decoding="async"
+          />
+          <div>
+            <p className="ff-about-eyebrow">{t.about.role}</p>
+            <h1 id="about-name">
+              王宇阳 <span>Yuyang</span>
+            </h1>
+            <p className="ff-about-edu">{t.about.education}</p>
+            <div className="ff-about-badges">
+              {badges.map((badge) => (
+                <span key={badge}>{badge}</span>
+              ))}
+            </div>
+            <div className="ff-about-actions">
+              <a href={SITE_META.github} target="_blank" rel="noopener noreferrer">
+                <GithubIcon className="w-4 h-4" />
+                GitHub
+              </a>
+              <a href={`mailto:${SITE_META.email}`}>
+                <Mail className="w-4 h-4" />
+                Email
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section className="ff-about-section" aria-labelledby="about-stack">
+          <h2 id="about-stack">{t.about.techStack}</h2>
+          <div className="ff-about-stack">
+            {techGroups.map((group) => (
+              <div className="ff-stack-row" key={group.category}>
+                <h3>{group.category}</h3>
+                <p>{group.items.join(' · ')}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="ff-about-section" aria-labelledby="about-honors">
+          <h2 id="about-honors">{t.about.honors}</h2>
+          <div className="ff-honors">
+            {achievements.map((slide) => (
+              <article className="ff-honor" key={slide.id}>
+                <div className="ff-honor-media">
+                  <HonorImage slide={slide} />
+                </div>
+                <div className="ff-honor-body">
+                  <p className="ff-honor-year">{slide.year} · {slide.subtitle}</p>
+                  <h3>{slide.title}</h3>
+                  <p>{slide.description}</p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="ff-about-contact" aria-labelledby="about-contact">
+          <div>
+            <h2 id="about-contact">{t.about.contactTitle}</h2>
+            <p>{t.about.contactDesc}</p>
+          </div>
+          <div className="ff-about-links">
+            <a href={SITE_META.github} target="_blank" rel="noopener noreferrer">
+              <GithubIcon className="w-4 h-4" />
+              GitHub
+            </a>
+            <a href={`mailto:${SITE_META.email}`}>
+              <Mail className="w-4 h-4" />
+              Email
+            </a>
+            <a href={QQ_TEMP_CHAT_URL} target="_blank" rel="noopener noreferrer">
+              <QqIcon className="w-4 h-4" />
+              {t.about.qq}
+            </a>
+          </div>
+        </section>
+      </main>
+
+      {footerData && <Footer data={footerData} />}
+    </div>
   );
 }
 
-/**
- * Inline QQ icon used by the contact CTA buttons.
- */
-function QqIcon({ className, style }: { className?: string; style?: React.CSSProperties }) {
+function QqIcon({ className }: { className?: string }) {
   return (
-    <svg className={className} style={style} viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true">
+    <svg className={className} viewBox="0 0 1024 1024" fill="currentColor" aria-hidden="true">
       <path d="M824.8 613.2c-16-51.4-34.4-94.6-62.7-165.3C766.5 262.2 689.3 112 511.5 112 331.5 112 256.2 265.2 261 447.9c-28.4 70.8-46.7 113.9-62.7 165.3-34 109.5-23 154.8-14.6 155.8 18 2.2 70.1-82.4 70.1-82.4 0 49 25.2 112.9 79.8 159-26.4 8.1-85.7 29.9-71.6 53.8 11.4 19.3 174.3 108.3 265.4 108.3 91.1 0 254-89 265.4-108.3 14.1-23.9-45.2-45.6-71.6-53.8 54.6-46.1 79.8-110.1 79.8-159 0 0 52.1 84.6 70.1 82.4 8.5-1.1 19.5-46.4-14.5-155.8z" />
     </svg>
   );

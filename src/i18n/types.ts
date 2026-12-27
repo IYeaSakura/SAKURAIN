@@ -78,16 +78,6 @@ export interface Dictionary {
     allPosts: string;
     noPosts: string;
     recentDevLog: string;
-    travelMap: string;
-    locationMap: string;
-    currentLocation: string;
-    clientLocation: string;
-    distanceLabel: string;
-    travelMapVisited: string;
-    travelMapCurrent: string;
-    travelMapVisitedLabel: string;
-    travelMapClient: string;
-    travelMapHint: string;
     shortcuts: string;
   };
   footer: {

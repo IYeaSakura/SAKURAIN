@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { PIXEL_BORDER, PIXEL_SHADOW } from '@/utils/styles';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Camera, MapPin, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, Camera, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAnimationEnabled, useNavigation, useTranslation } from '@/hooks';
 import type { MomentData, MomentEntry, MomentImage } from '@/types';
 import { PageLoader } from '@/components/ui/page-loader';
@@ -228,9 +228,8 @@ function MomentEntry({
   onOpen: (globalIndex: number) => void;
 }) {
   const { locale } = useTranslation();
-  const { caption, date, location, photos } = entry;
+  const { caption, date, photos } = entry;
   const captionText = caption[locale];
-  const locationText = location[locale];
 
   return (
     <motion.article
@@ -269,14 +268,6 @@ function MomentEntry({
 
         <PhotoGrid photos={photos} allPhotos={allPhotos} onOpen={onOpen} />
 
-        <div className="flex flex-wrap items-center gap-3 mt-3 text-xs" style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}>
-          {locationText && (
-            <span className="inline-flex items-center gap-1">
-              <MapPin className="w-3 h-3" />
-              {locationText}
-            </span>
-          )}
-        </div>
       </div>
     </motion.article>
   );

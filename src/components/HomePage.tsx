@@ -1,132 +1,67 @@
 'use client';
 
 /**
- * HomePage —— asymmetric bento-style personal dashboard.
+ * HomePage —— 编辑式个人主页。
  *
- * The layout keeps the site's neo-brutalist + pixel character while
- * feeling like a dense, functional home screen. A wide main column holds
- * the map and long-form content widgets; a narrower sidebar stacks
- * utility widgets of varying heights for an intentionally uneven rhythm.
+ * 结构只有三层：第一屏（短句 + 大肥鱼）、最近写的（一篇主推 + 两条列表）、
+ * 此刻（时间、音乐、几个入口）。刻意不用铺满屏幕的仪表盘，也不再渲染地图或定位。
  */
 
-import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { ArrowRight, Terminal, BookOpen, Camera } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight, Terminal } from 'lucide-react';
 
 import { Footer } from '@/components/sections/Footer';
-import { BlogListItem } from '@/components/blog/components/BlogListItem';
-import { RecentDevLog } from '@/components/home/RecentDevLog';
 import { MusicWidget } from '@/components/home/MusicWidget';
-import { CalendarWidget } from '@/components/home/CalendarWidget';
-import { AMapWidget } from '@/components/home/AMapWidget';
-import { SearchWidget } from '@/components/home/SearchWidget';
-import { DailyQuoteWidget } from '@/components/home/DailyQuoteWidget';
-import { FriendsStatusWidget } from '@/components/home/FriendsStatusWidget';
-import { LanguageStatsWidget } from '@/components/home/LanguageStatsWidget';
-import {
-  useStylePreset,
-  useAnimationEnabled,
-  useNavigation,
-  useTranslation,
-} from '@/hooks';
+import { useStylePreset, useNavigation, useTranslation } from '@/hooks';
 import type { SiteData } from '@/types';
 import type { Note } from '@/lib/content/notes';
 import type { BlogPost } from '@/components/blog/types';
 import { PageLoader } from '@/components/ui/page-loader';
-import { fetchArticles } from '@/lib/api/articles';
+import { fetchArticles, getArticlePath } from '@/lib/api/articles';
 
 interface HomePageProps {
   notes: Note[];
 }
 
-const RECENT_POSTS_COUNT = 3;
+type PostsStatus = 'loading' | 'ready' | 'error';
 
-function QuickLinksStrip() {
-  const { t } = useTranslation();
-  const animationEnabled = useAnimationEnabled();
-  const { navigateTo } = useNavigation();
-  const { setPreset } = useStylePreset();
-
-  const links = [
-    { icon: BookOpen, label: t.home.readBlog, href: '/blog', primary: true },
-    { icon: Camera, label: t.home.viewMoments, href: '/moments' },
-    { icon: Terminal, label: t.home.terminalMode, action: () => setPreset('terminal') },
-  ];
-
-  return (
-    <motion.div
-      initial={animationEnabled ? { opacity: 0, y: 16 } : undefined}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, delay: 0.18 }}
-      className="ff-hero-actions"
-    >
-      {links.map((item) => {
-        const Icon = item.icon;
-        return (
-          <button
-            key={item.label}
-            onClick={() => {
-              if (item.action) item.action();
-              else if (item.href) navigateTo(item.href);
-            }}
-            className={item.primary ? 'ff-cta ff-cta-primary' : 'ff-cta'}
-          >
-            <Icon className="w-4 h-4" />
-            {item.label}
-          </button>
-        );
-      })}
-    </motion.div>
-  );
+function formatArticleDate(value: string): string {
+  const [year, month, day] = value.split('-');
+  if (year && month && day) return `${year}.${month}.${day}`;
+  return value;
 }
 
-function RecentPostsWidget({ posts }: { posts: BlogPost[] }) {
-  const { t } = useTranslation();
-  const animationEnabled = useAnimationEnabled();
-  const { navigateTo } = useNavigation();
-  const recentPosts = posts.slice(0, RECENT_POSTS_COUNT);
+function LocalNow() {
+  const { locale } = useTranslation();
+  const [now, setNow] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setNow(new Date());
+    const timer = setInterval(() => setNow(new Date()), 30000);
+    return () => clearInterval(timer);
+  }, []);
+
+  if (!now) {
+    return <p className="ff-now-time" aria-hidden="true">--:--</p>;
+  }
+
+  const time = now.toLocaleTimeString(locale === 'zh' ? 'zh-CN' : 'en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  const date = now.toLocaleDateString(locale === 'zh' ? 'zh-CN' : 'en-US', {
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long',
+  });
 
   return (
-    <motion.div
-      initial={animationEnabled ? { opacity: 0, y: 16 } : undefined}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.3 }}
-      className="brutal-card min-h-[320px] p-5 border-2 flex flex-col"
-      style={{
-        background: 'var(--bg-secondary)',
-        borderColor: 'var(--border-subtle)',
-        boxShadow: '4px 4px 0 var(--border-subtle)',
-      }}
-    >
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <BookOpen className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
-          <span className="text-xs font-mono uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-            {t.home.recentPosts}
-          </span>
-        </div>
-        <button
-          onClick={() => navigateTo('/blog')}
-          className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider transition-opacity hover:opacity-70"
-          style={{ color: 'var(--accent-primary)' }}
-        >
-          {t.home.allPosts}
-          <ArrowRight className="w-3 h-3" />
-        </button>
-      </div>
-
-      <div className="flex-1 space-y-3">
-        {recentPosts.length === 0 ? (
-          <div className="flex-1 flex items-center justify-center text-xs" style={{ color: 'var(--text-muted)' }}>
-            {t.home.noPosts}
-          </div>
-        ) : (
-          recentPosts.map((post, index) => (
-            <BlogListItem key={post.slug} post={post} index={index} />
-          ))
-        )}
-      </div>
-    </motion.div>
+    <>
+      <p className="ff-now-time">{time}</p>
+      <p className="ff-now-date">{date}</p>
+    </>
   );
 }
 
@@ -134,8 +69,10 @@ export default function HomePage({ notes }: HomePageProps) {
   const [siteData, setSiteData] = useState<SiteData | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [posts, setPosts] = useState<BlogPost[]>([]);
-  const { t } = useTranslation();
-  const animationEnabled = useAnimationEnabled();
+  const [postsStatus, setPostsStatus] = useState<PostsStatus>('loading');
+  const { t, locale } = useTranslation();
+  const { navigateTo } = useNavigation();
+  const { setPreset } = useStylePreset();
 
   useEffect(() => {
     fetch('/data/site-data.json')
@@ -154,10 +91,13 @@ export default function HomePage({ notes }: HomePageProps) {
     let cancelled = false;
     fetchArticles()
       .then((items) => {
-        if (!cancelled) setPosts(items);
+        if (cancelled) return;
+        setPosts(items);
+        setPostsStatus('ready');
       })
       .catch((error) => {
         console.error('Failed to load blog posts:', error);
+        if (!cancelled) setPostsStatus('error');
       });
     return () => {
       cancelled = true;
@@ -168,91 +108,165 @@ export default function HomePage({ notes }: HomePageProps) {
     return <PageLoader />;
   }
 
+  const zh = locale === 'zh';
+  const copy = {
+    kicker: zh ? 'SAKURAIN · 个人主页' : 'SAKURAIN · PERSONAL SITE',
+    titleA: zh ? '在代码与算法之间，' : 'Code, algorithms,',
+    titleB: zh ? '记一点生活。' : 'and a little life.',
+    lead: zh
+      ? '游戏算法、量化系统、Web 工程，还有一些没用的好玩东西。'
+      : 'Game algorithms, quant systems and web engineering — plus a few useless, delightful things.',
+    reading: zh ? '阅读博客' : 'Read the blog',
+    moments: zh ? '看看动态' : 'Moments',
+    terminal: zh ? '终端模式' : 'Terminal',
+    articles: zh ? '最近写的' : 'Recent writing',
+    allArticles: zh ? '全部文章' : 'All writing',
+    loadingArticles: zh ? '正在加载文章…' : 'Loading articles…',
+    articlesError: zh ? '文章暂时没加载出来，稍后再来看看。' : 'Articles could not be loaded right now.',
+    featured: zh ? '精选' : 'Featured',
+    readArticle: zh ? '阅读文章' : 'Read article',
+    now: zh ? '此刻' : 'Now',
+    devLog: zh ? '开发日志' : 'Dev log',
+    docs: zh ? '技术文档' : 'Docs',
+    music: zh ? '音乐' : 'Music',
+    about: zh ? '关于我' : 'About',
+    caption: zh ? 'DeepSeek 大肥鱼 · 网友二创' : 'DeepSeek Fat Fish · fan art',
+  };
+
+  const featured = posts.find((post) => post.featured) ?? posts[0];
+  const morePosts = featured
+    ? posts.filter((post) => post.slug !== featured.slug).slice(0, 2)
+    : [];
+
   return (
     <div className="relative min-h-screen flex flex-col">
-      <main
-        className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-24 sm:pt-28 lg:pt-24 pb-6 sm:pb-8"
-      >
-        {/* Hero / welcome */}
-        <motion.section
-          initial={animationEnabled ? { opacity: 0, y: 14 } : undefined}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="ff-hero"
-        >
+      <main className="ff-home">
+        <section className="ff-hero" aria-labelledby="home-hero-title">
           <div className="ff-hero-copy">
-            <span className="kicker ff-hero-kicker">SAKURAIN · PERSONAL LAB</span>
-            <h1 className="ff-hero-title">
-              Build small things.
+            <p className="ff-hero-kicker">{copy.kicker}</p>
+            <h1 id="home-hero-title" className="ff-hero-title">
+              {copy.titleA}
               <br />
-              <span className="ff-hero-gradient">Make them </span>
-              <em>feel alive.</em>
+              <em>{copy.titleB}</em>
             </h1>
-            <p className="ff-hero-lead">{t.home.tagline}</p>
-            <p className="ff-hero-note">
-              {t.home.intro} · a quiet corner for code, notes &amp; experiments
-            </p>
-            <QuickLinksStrip />
+            <p className="ff-hero-lead">{copy.lead}</p>
+            <p className="ff-hero-note">Code, algorithms, and a little life.</p>
+            <div className="ff-hero-actions">
+              <button type="button" className="ff-button ff-button-primary" onClick={() => navigateTo('/blog')}>
+                {copy.reading}
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+              <button type="button" className="ff-button" onClick={() => navigateTo('/moments')}>
+                {copy.moments}
+              </button>
+              <button type="button" className="ff-text-link" onClick={() => setPreset('terminal')}>
+                <Terminal className="w-3.5 h-3.5" />
+                {copy.terminal}
+              </button>
+            </div>
           </div>
 
-          <div className="ff-hero-art">
-            <div className="ff-art-orbit ff-art-orbit-a" aria-hidden="true" />
-            <div className="ff-art-orbit ff-art-orbit-b" aria-hidden="true" />
-            <div className="ff-art-stage">
+          <figure className="ff-art-figure">
+            <div className="ff-art-frame">
               <img
                 src="/image/deepseek-fatfish.webp"
-                alt="DeepSeek 大肥鱼：蓝发鲸尾的二次元鲸鱼娘，端着白米饭的网友二创形象"
+                alt="DeepSeek 大肥鱼：蓝发鲸尾、端着白米饭的二次元鲸鱼娘，网友二创形象"
                 width={640}
                 height={640}
                 loading="eager"
                 decoding="async"
               />
-              <div className="ff-art-chip">
-                <strong>DeepSeek 大肥鱼</strong>
-                <small>fan-made · deep-sea edition</small>
-              </div>
             </div>
-          </div>
-        </motion.section>
-
-        {/* Asymmetric dashboard */}
-        <section className="flex flex-col lg:flex-row gap-4 lg:gap-5">
-          {/* Main column — wide, content-heavy */}
-          <div className="flex-1 flex flex-col gap-4 lg:gap-5 min-w-0">
-            <div className="min-h-[380px] sm:min-h-[460px]">
-              <AMapWidget />
-            </div>
-            <RecentPostsWidget posts={posts} />
-            <RecentDevLog notes={notes} maxItems={3} />
-          </div>
-
-          {/* Sidebar — narrow, utility widgets */}
-          <div className="w-full lg:w-[360px] flex flex-col gap-4 lg:gap-5 shrink-0">
-            <div className="min-h-[180px]">
-              <MusicWidget />
-            </div>
-
-            <div className="min-h-[160px]">
-              <CalendarWidget />
-            </div>
-
-            <div className="min-h-[120px]">
-              <SearchWidget />
-            </div>
-
-            <div className="min-h-[140px]">
-              <DailyQuoteWidget />
-            </div>
-
-            <div className="min-h-[120px]">
-              <FriendsStatusWidget />
-            </div>
-
-            <div className="min-h-[240px]">
-              <LanguageStatsWidget />
-            </div>
-          </div>
+            <figcaption className="ff-art-caption">{copy.caption}</figcaption>
+          </figure>
         </section>
+
+        <div className="ff-home-grid">
+          <section className="ff-articles" aria-labelledby="home-articles-title">
+            <header className="ff-section-head">
+              <h2 id="home-articles-title">{copy.articles}</h2>
+              <Link className="ff-section-link" href="/blog">
+                {copy.allArticles}
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </header>
+
+            {postsStatus === 'loading' && <p className="ff-articles-empty">{copy.loadingArticles}</p>}
+            {postsStatus === 'error' && <p className="ff-articles-empty">{copy.articlesError}</p>}
+            {postsStatus === 'ready' && !featured && (
+              <p className="ff-articles-empty">{t.home.noPosts}</p>
+            )}
+
+            {featured && (
+              <div className="ff-article-list">
+                <Link className="ff-feature" href={getArticlePath(featured.slug)}>
+                  <div className="ff-feature-meta">
+                    {featured.featured && <span className="ff-featured">{copy.featured}</span>}
+                    <time dateTime={featured.date}>{formatArticleDate(featured.date)}</time>
+                    {featured.readingTime && <span>{featured.readingTime}</span>}
+                    {featured.tags.slice(0, 2).map((tag) => (
+                      <span key={tag}>/ {tag}</span>
+                    ))}
+                  </div>
+                  <h3>{featured.title}</h3>
+                  {featured.description && <p>{featured.description}</p>}
+                  <span className="ff-read">
+                    {copy.readArticle}
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
+                </Link>
+
+                {morePosts.length > 0 && (
+                  <div className="ff-article-rows">
+                    {morePosts.map((post) => (
+                      <Link className="ff-article-row" key={post.slug} href={getArticlePath(post.slug)}>
+                        <div>
+                          <time dateTime={post.date}>{formatArticleDate(post.date)}</time>
+                          <h4>{post.title}</h4>
+                        </div>
+                        <ArrowRight className="w-4 h-4" />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </section>
+
+          <aside className="ff-now" aria-labelledby="home-now-title">
+            <h2 id="home-now-title">{copy.now}</h2>
+            <LocalNow />
+            <div className="ff-now-divider" />
+            <MusicWidget />
+            <div className="ff-now-divider" />
+            <ul className="ff-now-links">
+              <li>
+                <Link href="/dev-log">
+                  <span>{copy.devLog}</span>
+                  <span>{notes.length}</span>
+                </Link>
+              </li>
+              <li>
+                <Link href="/docs">
+                  <span>{copy.docs}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </li>
+              <li>
+                <Link href="/music">
+                  <span>{copy.music}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </li>
+              <li>
+                <Link href="/about">
+                  <span>{copy.about}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </li>
+            </ul>
+          </aside>
+        </div>
       </main>
 
       {siteData && <Footer data={siteData.footer} />}
