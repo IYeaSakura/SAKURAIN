@@ -64,7 +64,7 @@ npm run generate-playlist
 # equivalent to: node scripts/generate-playlist.js
 ```
 
-This command only writes `content/data/playlist.json`; it does not embed parsed lyrics. The player fetches `lyricUrl` at runtime through the same-origin `/api/lyric` edge function, with the main site's `/music/lyric/` copy as a fallback. To build the standalone static media mirror at `dist-music/`, use the separate opt-in command:
+This command only writes `content/data/playlist.json`; it does not embed parsed lyrics. The player fetches `lyricUrl` at runtime through sakurain-api's `/api/lyric` endpoint, with the main site's `/music/lyric/` copy as a fallback. To build the standalone static media mirror at `dist-music/`, use the separate opt-in command:
 
 ```bash
 npm run generate-music-site
@@ -128,7 +128,7 @@ These files remain local as build-time material but are not committed.
 - Runs `next build` with increased Node heap memory.
 - Copies required EdgeOne metadata files from `.next/` into `dist/`.
 - Adjusts paths inside `export-detail.json` and `required-server-files.json` to match the `dist/` layout.
-- Strips `dist/music/{mp3,music-covers}` (served from the media mirror) but keeps `dist/music/lyric/` as a small same-origin fallback when `/api/lyric` is unavailable.
+- Strips `dist/music/{mp3,music-covers}` (served from the media mirror) but keeps `dist/music/lyric/` as a small same-origin fallback when the backend `/api/lyric` is unavailable.
 - Removes `.next` in CI to avoid ENOSPC on tmpfs builds.
 
 ---

@@ -12,7 +12,7 @@
 
 </div>
 
-基于 Next.js 15 App Router 构建的个人品牌门户，部署于腾讯云 EdgeOne Pages。站点整合了技术博客、文档课程、交互式算法可视化、3D 地球实时动态、友情链接、作品集展厅等功能，采用 SSG 优先的架构，并通过边缘计算实现可交互 API。
+基于 Next.js 15 App Router 构建的个人品牌门户，部署于腾讯云 EdgeOne Pages。站点整合了技术博客、文档课程、交互式算法可视化、3D 地球实时动态、友情链接、作品集展厅等功能，采用 SSG 优先的架构；动态 API 由独立的 `sakurain-api` 服务提供。
 
 [功能特性](#功能特性) | [技术栈](#技术栈) | [项目结构](#项目结构) | [快速开始](#快速开始) | [开发指南](#开发指南) | [构建与部署](#构建与部署) | [API 参考](#api-参考) | [性能优化](#性能优化) | [内容管理](#内容管理) | [安全](#安全) | [故障排查](#故障排查) | [贡献指南](#贡献指南) | [许可证](#许可证) | [联系方式](#联系方式)
 
@@ -40,8 +40,8 @@
 ### 架构与开发体验
 
 - **Next.js 15 App Router**: 默认 Server Components，重交互部分以客户端岛屿形式存在。
-- **SSG 优先**: 构建期预渲染 46 个页面；写操作通过动态边缘 API 处理。
-- **EdgeOne Edge Functions**: 写操作 API（`/api/comments`、`/api/danmaku/*`、`/api/feed/*`）位于 `edge-functions/`，作为 EdgeOne Pages Functions 部署，使 Next.js 产物不含 Node.js 运行时依赖。
+- **SSG 优先**: 构建期预渲染约 57 个页面；动态 API 由独立的 `sakurain-api` 服务提供。
+- **后端 API**: 评论、弹幕、朋友圈订阅、菜谱数据、歌词与友链由 `sakurain-api`（`https://api.sakurain.net`）提供；本仓库不包含 EdgeOne Functions。
 - **静态导出**: `next.config.ts` 使用 `output: "export"` 与 `distDir: "dist"`；EdgeOne Pages 直接部署 `dist/` 目录，彻底规避 SSR Node 函数包体积限制。
 - **Turbopack 开发**: 按需编译，冷启动快，路由首次访问后即可即时响应。
 - **Mounted 门控模式**: 通过 `MobileContext` 与 `useMobileMounted` 统一防止水合不匹配。
@@ -67,7 +67,7 @@
 - **3D 与图形**: Cesium（地球页按需加载）
 - **动画**: framer-motion、gsap
 - **UI 工具**: lucide-react、clsx、tailwind-merge、sonner
-- **边缘运行时**: Web Crypto API、通过全局变量访问的 KVNamespace
+- **API 集成**: 通过 HTTPS 调用 `sakurain-api`；保留客户端 HMAC 辅助函数用于旧弹幕写请求
 
 ---
 
@@ -75,81 +75,24 @@
 
 ```
 SAKURAIN-TECH/
-├── app/                              # Next.js App Router
-│   ├── layout.tsx                    # 根布局、元数据、字体、Providers
-│   ├── page.tsx                      # 首页
-│   ├── not-found.tsx                 # 404 页面
-│   ├── globals.css                   # 全局样式
-│   ├── robots.ts                     # robots.txt 路由
-│   ├── sitemap.ts                    # sitemap.xml 路由
-│   ├── feed.xml/route.ts             # RSS 订阅源路由
-│   ├── atom.xml/route.ts             # Atom 订阅源路由
-│   ├── feed.json/route.ts            # JSON Feed 路由
-│   ├── blog/                         # 博客列表与文章页
-│   │   ├── page.tsx
-│   │   └── [slug]/page.tsx
-│   ├── notes/                        # 随笔列表页
-│   ├── docs/                         # 文档 catch-all
-│   │   └── [[...slug]]/page.tsx
-│   ├── friends/                      # 友情链接页
-│   ├── friends-circle/               # 朋友圈页
-│   ├── earth-online/                 # 3D 地球页
-│   ├── algo-viz/                     # 算法可视化页
-│   ├── about/                        # 关于页
-│   ├── studio/                       # 作品集展厅
-│   ├── projects/                     # 项目展示页
-│   └── resume/                       # 简历页
-├── edge-functions/                   # EdgeOne Pages Functions（写操作 API）
-│   ├── lib/                          # 边缘函数共享逻辑（鉴权、限流、KV）
-│   └── api/                          # 函数入口
-│       ├── comments.js               # /api/comments
-│       ├── danmaku/
-│       │   ├── list.js               # /api/danmaku/list
-│       │   ├── add.js                # /api/danmaku/add
-│       │   └── delete.js             # /api/danmaku/delete
-│       └── feed/
-│           ├── get.js                # /api/feed/get
-│           ├── refresh.js            # /api/feed/refresh
-│           ├── batch-get.js          # /api/feed/batch-get
-│           └── batch-refresh.js      # /api/feed/batch-refresh
-├── content/                          # 所有托管内容的单一可信源
-│   ├── blog/                         # 博客文章源文件
-│   ├── notes/posts/                  # 随笔源文件
-│   ├── docs/                         # 文档 Markdown 文件
-│   ├── data/                         # JSON 数据文件（友链、播放列表、站点数据等）
-│   ├── config/                       # 运行时配置文件
-│   └── resume/                       # 简历数据
 ├── src/                              # 应用源码
-│   ├── components/                   # React 组件
-│   ├── contexts/                     # React Context（MobileContext 等）
+│   ├── app/                          # Next.js App Router 页面与路由
+│   ├── components/                   # React 组件（博客、文档、终端、算法可视化等）
+│   ├── contexts/                     # React Context（主题、音乐、移动端等）
 │   ├── hooks/                        # 自定义 React Hooks
-│   ├── lib/                          # 工具库
-│   │   ├── content/                  # gray-matter 内容管线
-│   │   ├── api/                      # 边缘 API 共享逻辑（鉴权、限流、KV）
-│   │   └── api-auth.ts               # 客户端 HMAC 签名
-│   └── config/                       # 自动生成的部署配置
-├── public/                           # 静态资源
-│   ├── blog/                         # 博客公开资源（文章由 content/ 生成）
-│   ├── docs/                         # 文档静态文件（由 content/ 生成）
-│   ├── image/                        # 站点图片
-│   ├── music/                        # 音频文件
-│   ├── fonts/                        # 自托管字体
-│   ├── map-data/                     # GeoJSON 地图数据
-│   ├── data/                         # JSON 数据文件（由 content/ 生成）
-│   ├── config/                       # 运行时配置文件（由 content/ 生成）
-│   ├── resume/                       # 简历数据（由 content/ 生成）
-│   └── cesium/                       # 生成的 Cesium 运行时资产（gitignored）
-├── scripts/                          # 构建与辅助脚本
-│   ├── sync-content-to-public.js     # 将托管内容从 content/ 复制到 public/
-│   ├── check-friends-connectivity.js # 友链连通性检查
-│   └── submit-sitemap.js             # 搜索引擎站点地图提交
+│   ├── i18n/                         # 中英文词典
+│   ├── lib/                          # 内容管线与客户端 API 工具
+│   ├── config/                       # 站点、部署与安全配置
+│   └── types/                        # 类型声明
+├── content/                          # 托管内容单一可信源（博客、随笔、文档、数据、配置、简历）
+├── public/                           # 静态资源（图片、音乐、字体、地图数据、生成内容）
+├── scripts/                          # 构建与辅助脚本（播放列表、语言统计、内容同步、友链检查、主题、构建、维护页、站点地图）
 ├── edgeone.json                      # EdgeOne Pages 部署配置
 ├── next.config.ts                    # Next.js 配置
-├── postcss.config.mjs                # PostCSS 配置
-├── eslint.config.mjs                 # ESLint 配置
 ├── package.json                      # npm 脚本与依赖
 ├── .env.example                      # 环境变量模板
-└── README.md                         # 英文说明文档
+├── README.md                         # 英文说明
+└── README_zh.md                      # 中文说明
 ```
 
 ---
@@ -183,21 +126,15 @@ cp .env.example .env.local
 在项目根目录创建 `.env.local`：
 
 ```env
-# 后端 API 基础地址（留空表示同源相对路径）
-API_BASE_URL=
-
-# 写操作 API 的共享 HMAC-SHA256 签名密钥。
-# 客户端用其签名请求，EdgeOne Edge Functions 用其验签。
+# 旧弹幕写请求的共享 HMAC-SHA256 签名密钥。
+# 当 sakurain-api 启用签名时，使用与 API_DANMAKU_SECRET 相同的值。
 # 长度至少 32 字节（64 个十六进制字符）。
-# 注意：该密钥会暴露给浏览器。Phase 3b 将改为服务端代理或 token 机制。
+# 注意：该密钥会暴露给浏览器。
 API_SECRET_KEY=
 
 # Cesium Ion 访问令牌（Ion 资产的备用方案）
 NEXT_PUBLIC_CESIUM_ION_TOKEN=
 
-# 开发环境 API 代理目标（默认：https://sakurain.net）
-# 设为 http://localhost:8788 可使用本地模拟服务。
-DEV_API_TARGET=
 ```
 
 **安全提示**: 切勿提交 `.env` 或 `.env.local`，二者均已加入 `.gitignore`。
@@ -227,18 +164,18 @@ Next.js 开发服务器在 `http://localhost:3000` 启动，默认启用 Turbopa
 
 ### 本地 API 开发
 
-默认情况下，`next.config.ts` 会在开发环境将 `/api/:path*` 重写到线上站点（`https://sakurain.net`），无需本地后端即可读取真实评论、弹幕和友链数据。
+静态站点通过 `API_BASE` 调用动态 API（`https://api.sakurain.net`，定义在 `src/config/version.ts`）。评论、弹幕、订阅、菜谱、歌词和友链均由 `sakurain-api` 提供；本仓库不包含 EdgeOne Functions，也没有本地 API 路由。
 
-> **警告**: 默认模式下的写操作会调用生产 API 并修改线上数据。
+> **警告**: 使用默认 `API_BASE` 时，写操作会调用生产 API 并修改线上数据。
 
-如需本地开发边缘函数，请使用 EdgeOne CLI（`edgeone dev`）或部署到预览环境。`edge-functions/` 目录不由 `next dev` 提供服务，Next.js 开发服务器只负责静态前端。
+如需联调本地后端，单独运行 `sakurain-api`，并在开发时将 `API_BASE` 指向该地址。
 
 ### 代码风格
 
 - 启用 TypeScript 严格模式。
 - ESLint 采用 Next.js 推荐配置。
 - 客户端 Hooks 与浏览器 API 在条件渲染中必须通过 `mounted` 门控保护。
-- EdgeOne Edge Functions 使用 Web Standard `Request`/`Response` 对象，并通过全局变量访问 KV 命名空间。
+- 动态 API 统一由 `sakurain-api` 提供；本仓库不再新增边缘函数。
 
 ---
 
@@ -252,13 +189,16 @@ npm run build
 
 构建流程按顺序执行以下步骤，前一步成功才会继续下一步：
 
-1. **`copy-cesium.mjs`**：将 Cesium 运行时资产从 `node_modules/cesium/Build/Cesium` 复制到 `public/cesium/`。
-2. **`sync-content-to-public.js`**：将托管内容（`content/data/*`、`content/docs/*`、`content/config/*`、`content/resume/*`）复制到 `public/`，并根据 `content/docs-index.json` 生成 `public/data/docs.json`。
-3. **`check-friends-connectivity.js`**：更新 `public/data/friends.json` 中友链的在线/离线状态。
-4. **`next build`**：将 54 个静态页面与 RSS/Atom/JSON 订阅源导出到 `dist/`。
-5. **`submit-sitemap.js`**：将生成的站点地图提交给搜索引擎。
+1. **`generate-playlist.js`**：扫描 `public/music/`，生成 `content/data/playlist.json`。
+2. **`calculate-language-stats.js`**：重算首页使用的语言统计。
+3. **`sync-content-to-public.js`**：将托管内容（`content/data/*`、`content/docs/*`、`content/config/*`、`content/resume/*`）复制到 `public/`，并根据 `content/docs-index.json` 生成 `public/data/docs.json`。
+4. **`check-friends.js`**：检查友链连通性，更新 `public/data/friends.json` 的在线/离线状态并去重 URL。
+5. **`generate-color-themes.js`**：重新生成主题 CSS 与配置。
+6. **`build-next.js`**：包装 `next build`，将静态页面与 RSS/Atom/JSON 订阅源导出到 `dist/`，并复制 EdgeOne Pages 需要的元数据。
+7. **`apply-maintenance.js`**：当 `maintenance.json` 启用时写入维护页。
+8. **`submit-sitemap.js`**：将生成的站点地图提交给搜索引擎。
 
-由于项目使用 `output: "export"`，不再生成 SSR Node 函数包。`edge-functions/` 中的 EdgeOne Pages Functions 单独部署，不属于 Next.js 构建产物。
+由于项目使用 `output: "export"`，不生成 SSR Node 函数包。动态 API 由单独部署的 `sakurain-api` 提供，不属于 Next.js 构建产物。
 
 如需跳过脚本仅执行 `next build`：
 
@@ -270,12 +210,15 @@ npm run build:fast
 
 | 阶段 | 说明 |
 |------|------|
-| 1. 内容同步 | 将 `content/` 复制到 `public/` |
-| 2. 友链检查 | 检查友链连通性 |
-| 3. 编译 | TypeScript 编译与打包优化 |
-| 4. 静态生成 | 46 个页面导出为静态 HTML 到 `dist/` |
-| 5. 站点地图提交 | 提交 sitemap 给搜索引擎 |
-| 6. 追踪与优化 | 收集构建追踪并 finalize 输出 |
+| 1. 播放列表生成 | 扫描 `public/music/` 并写入 `content/data/playlist.json` |
+| 2. 语言统计 | 重算语言统计 |
+| 3. 内容同步 | 将 `content/` 复制到 `public/` |
+| 4. 友链检查 | 检查友链连通性并去重 |
+| 5. 主题生成 | 重新生成主题 CSS 与配置 |
+| 6. 编译 | TypeScript 编译与打包优化 |
+| 7. 静态生成 | 约 57 个页面导出为静态 HTML 到 `dist/` |
+| 8. 维护页 | `maintenance.json` 启用时覆盖 HTML 为维护页 |
+| 9. 站点地图提交 | 提交 sitemap 给搜索引擎 |
 
 ### EdgeOne Pages 部署
 
@@ -288,75 +231,23 @@ npm run build:fast
 - Caches: `/_next/static/*`、`/image/*`、`/music/*` 长期缓存；`/data/*`、`/blog/*`、`/notes/*`、订阅源短缓存
 - Headers: 为静态资源与订阅源配置安全与内容类型响应头
 
-**KV 命名空间**: 在 EdgeOne 控制台绑定以下命名空间：
-
-- `KV_SECRET` - nonce 重放保护
-- `RATE_LIMIT_KV` - 限流
-- `DANMAKU_KV` - 卫星弹幕存储
-- `COMMENTS_KV` - 博客评论存储
-- `FEED_KV` - 朋友圈订阅缓存
-
-在边缘函数中，这些绑定以全局变量形式直接访问，例如 `await COMMENTS_KV.get(key)`。
+**KV 命名空间**: 无。本仓库不再包含 EdgeOne Functions，也不使用 EdgeOne KV 绑定；动态数据全部存放在 `sakurain-api`。
 
 ---
 
 ## API 参考
 
-所有 API 端点均以 Next.js Edge Route Handlers 形式实现于 `app/api/*`，写操作通过 `X-Timestamp`、`X-Nonce`、`X-Signature` 头共享 HMAC 认证。
+运行时 API 全部由独立的 `sakurain-api` 项目提供，地址为 `https://api.sakurain.net`；本仓库不包含 EdgeOne Functions。后端交互文档：[https://api.sakurain.net/docs](https://api.sakurain.net/docs)。
 
-### 认证
+前端通过 `API_BASE`（`src/config/version.ts`）调用这些接口：
 
-写操作端点需要 HMAC-SHA256 签名：
+- `GET/POST /api/comments`、`DELETE /api/comments/{id}`：博客评论。
+- `GET /api/danmaku/list`、`POST /api/danmaku/add`、`POST /api/danmaku/delete`：EarthOnline 弹幕。
+- `GET /api/feed/get`、`GET /api/feed/batch-get`、`GET /api/feed/refresh`、`POST /api/feed/batch-refresh`：朋友圈 RSS 缓存。
+- `GET /api/lyric?name=...` 或 `?url=...`：LRC 歌词代理。
+- `GET /api/kitchen/recipes`、`GET /api/friends/list`、`GET /api/friends/status`：菜谱数据与友链。
 
-```
-X-Timestamp: <毫秒时间戳>
-X-Nonce: <UUID>
-X-Signature: <hex(HMAC-SHA256("<timestamp>:<nonce>", API_SECRET_KEY))>
-```
-
-### 评论
-
-| 端点 | 方法 | 需认证 | 说明 |
-|------|------|--------|------|
-| `/api/comments` | GET | 否 | 列出某篇文章的评论（`?postId=<slug>`） |
-| `/api/comments` | POST | 是 | 为某篇文章添加评论 |
-
-### 弹幕
-
-| 端点 | 方法 | 需认证 | 说明 |
-|------|------|--------|------|
-| `/api/danmaku/list` | GET | 否 | 列出所有卫星弹幕 |
-| `/api/danmaku/add` | POST | 是 | 新增弹幕消息 |
-| `/api/danmaku/delete` | POST | 是 | 按 ID 删除弹幕消息 |
-
-### 朋友圈订阅
-
-| 端点 | 方法 | 需认证 | 说明 |
-|------|------|--------|------|
-| `/api/feed/get` | GET | 否 | 获取缓存的订阅条目 |
-| `/api/feed/batch-get` | GET | 否 | 批量获取多个源 |
-| `/api/feed/refresh` | POST | 是 | 刷新单个订阅源 |
-| `/api/feed/batch-refresh` | POST | 是 | 刷新所有订阅源 |
-
-### 响应格式
-
-成功：
-
-```json
-{
-  "success": true,
-  "data": {}
-}
-```
-
-失败：
-
-```json
-{
-  "success": false,
-  "error": "Invalid signature"
-}
-```
+这些接口的认证、校验与限流都在 `sakurain-api` 中实现。配置了 `API_SECRET_KEY` 时，旧弹幕写请求仍会携带客户端 HMAC 头（`X-Timestamp`、`X-Nonce`、`X-Signature`）；后端契约见 `sakurain-api` 的 README。
 
 ---
 
@@ -364,7 +255,7 @@ X-Signature: <hex(HMAC-SHA256("<timestamp>:<nonce>", API_SECRET_KEY))>
 
 ### 优化策略
 
-- **SSG 优先渲染**: 构建期预渲染 46 个页面，降低内容页运行时服务器负载。
+- **SSG 优先渲染**: 构建期预渲染约 57 个页面，降低内容页运行时服务器负载。
 - **Turbopack 开发**: 开发环境冷启动快、按需编译。
 - **优化包导入**: `next.config.ts` 中为 `lucide-react`、`framer-motion` 配置 `optimizePackageImports`，减少打包体积。
 - **自托管字体**: JetBrains Mono、VT323、Press Start 2P 等字体本地化，避免境外网络阻塞。
@@ -379,8 +270,8 @@ X-Signature: <hex(HMAC-SHA256("<timestamp>:<nonce>", API_SECRET_KEY))>
 | Largest Contentful Paint (LCP) | < 2.5s |
 | Time to Interactive (TTI) | < 3.5s |
 | 构建耗时 | < 90s |
-| 静态页面数量 | 46 |
-| Edge Route Handlers 数量 | 8 |
+| 静态页面数量 | 约 57 |
+| 动态 API 服务 | `sakurain-api`（独立部署） |
 
 ### 打包注意事项
 
@@ -436,31 +327,10 @@ mood: "happy"
 
 ## 安全
 
-### 认证
-
-- 写请求使用 HMAC-SHA256 签名，附带时间戳与 nonce。
-- 通过 `KV_SECRET` 实现 nonce 重放保护，TTL 为 5 分钟。
-- 时间戳容差为 5 分钟，防止重放攻击。
-
-### API 安全
-
-- 基于 `RATE_LIMIT_KV` 按 IP 限流。
-- 所有写操作端点均进行输入校验与长度限制。
-- 配置 CORS 响应头以支持跨域访问。
-- 错误响应仅返回模糊信息，不暴露堆栈或敏感配置。
-
-### 响应头
-
-Edge Route Handlers 在响应中包含以下安全头：
-
-- `X-Frame-Options: DENY`
-- `X-Content-Type-Options: nosniff`
-- `Referrer-Policy: strict-origin-when-cross-origin`
-- 根据路由配置的 `Content-Security-Policy` 指令
-
-### 已知限制
-
-- `API_SECRET_KEY` 目前会暴露给浏览器，因为客户端直接签名请求。Phase 3b 将迁移为服务端代理或 token 机制，以消除客户端密钥暴露。
+- 运行时 API（评论、订阅、歌词、菜谱、弹幕、运维等）托管在 `sakurain-api`；本仓库只包含静态资产和客户端代码。
+- 启用签名时，旧弹幕写请求使用 HMAC-SHA256 头。`API_SECRET_KEY` 必须暴露给浏览器，应将其视为公开的请求签名密钥，而不是服务端机密。
+- 评论、友链申请等公开输入由 `sakurain-api` 负责校验和限流。
+- 切勿提交 `.env`、`.env.local`、服务账号 JSON 或凭据。
 
 ---
 
@@ -489,19 +359,19 @@ allowedDevOrigins: ["localhost", "127.0.0.1"]
 
 ### `npm run build` 卡在友链检查
 
-**原因**: `check-friends-connectivity.js` 会向每个友链发起 HTTPS 请求。
+**原因**: `check-friends.js` 会向每个友链发起 HTTPS 请求。
 
-**解决**: 网络较慢时可增加超时，或本地迭代时使用 `npm run build:fast` 跳过。CI/CD 环境需确保允许出站 HTTPS。
+**解决**: 脚本已使用多线程与 URL 去重；网络较慢时可使用 `npm run build:fast` 跳过。CI/CD 环境需确保允许出站 HTTPS。
 
 ### 写 API 返回 `Invalid signature`
 
-**原因**: 客户端与边缘处理器的 `API_SECRET_KEY` 不一致，或系统时间偏差过大。
+**原因**: `API_SECRET_KEY` 与 `sakurain-api` 的签名配置不一致，或系统时间偏差过大。
 
 **解决**:
 
-- 确保 `.env.local` 与 EdgeOne 环境配置相同的 `API_SECRET_KEY`。
+- 启用签名时，使用与后端部署的 `API_DANMAKU_SECRET` 相同的值。
 - 校验系统时间准确。
-- 检查请求是否携带 `X-Timestamp`、`X-Nonce`、`X-Signature` 头。
+- 检查旧弹幕请求是否携带 `X-Timestamp`、`X-Nonce`、`X-Signature` 头。
 
 
 

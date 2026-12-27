@@ -12,7 +12,7 @@
 
 </div>
 
-A personal brand portal built with Next.js 15 App Router, deployed on Tencent Cloud EdgeOne Pages. The site combines a technical blog, documentation courses, interactive algorithm visualizations, a 3D Earth live feed, friend links, and a portfolio studio into a single SSG-first application with edge-computed interactive APIs.
+A personal brand portal built with Next.js 15 App Router, deployed on Tencent Cloud EdgeOne Pages. The site combines a technical blog, documentation courses, interactive algorithm visualizations, a 3D Earth live feed, friend links, and a portfolio studio into a single SSG-first application; dynamic APIs are served by the separate `sakurain-api` service.
 
 [Features](#features) | [Tech Stack](#tech-stack) | [Project Structure](#project-structure) | [Getting Started](#getting-started) | [Development](#development) | [Build & Deployment](#build--deployment) | [API Reference](#api-reference) | [Security](#security) | [Troubleshooting](#troubleshooting) | [Contributing](#contributing) | [License](#license) | [Contact](#contact)
 
@@ -40,8 +40,8 @@ A personal brand portal built with Next.js 15 App Router, deployed on Tencent Cl
 ### Architecture & DX
 
 - **Next.js 15 App Router**: Server Components by default, with client islands for heavy interactivity.
-- **SSG-First**: ~57 pages prerendered at build time; dynamic edge APIs for write operations.
-- **EdgeOne Edge Functions**: APIs (`/api/comments`, `/api/danmaku/*`, `/api/feed/*`, `/api/lyric`) live in `edge-functions/` and are deployed as EdgeOne Pages Functions, keeping the Next.js bundle free of Node.js runtime dependencies.
+- **SSG-First**: ~57 pages prerendered at build time; dynamic APIs are served by the separate `sakurain-api` service.
+- **Backend APIs**: Comments, danmaku, friends-circle feeds, kitchen data, lyrics, and friend links are served by `sakurain-api` (`https://api.sakurain.net`). This repository ships no EdgeOne Functions.
 - **Static Export**: `next.config.ts` uses `output: "export"` with `distDir: "dist"`; EdgeOne Pages deploys the `dist/` directory directly, eliminating the SSR Node function package entirely.
 - **Turbopack Dev**: Fast cold-start dev server with on-demand route compilation.
 - **Mounted Gate Pattern**: Unified hydration-mismatch prevention via `MobileContext` and `useMobileMounted`.
@@ -67,7 +67,7 @@ A personal brand portal built with Next.js 15 App Router, deployed on Tencent Cl
 - **3D & Graphics**: Cesium (lazy-loaded on the Earth page)
 - **Animation**: framer-motion, gsap
 - **UI Utilities**: lucide-react, clsx, tailwind-merge, sonner
-- **Edge Runtime**: crypto Web API, KVNamespace via global bindings
+- **API Integration**: sakurain-api over HTTPS; a client-side HMAC helper remains for legacy danmaku writes
 
 ### Skills Stack
 
@@ -112,20 +112,6 @@ SAKURAIN-TECH/
 │   ├── studio/                       # Portfolio studio
 │   ├── projects/                     # Projects showcase
 │   └── resume/                       # Resume page
-├── edge-functions/                   # EdgeOne Pages Functions (APIs)
-│   ├── lib/                          # Shared edge logic (auth, rate-limit, KV)
-│   └── api/                          # Function entrypoints
-│       ├── comments.js               # /api/comments
-│       ├── lyric.js                  # /api/lyric (lyrics from media mirror)
-│       ├── danmaku/
-│       │   ├── list.js               # /api/danmaku/list
-│       │   ├── add.js                # /api/danmaku/add
-│       │   └── delete.js             # /api/danmaku/delete
-│       └── feed/
-│           ├── get.js                # /api/feed/get
-│           ├── refresh.js            # /api/feed/refresh
-│           ├── batch-get.js          # /api/feed/batch-get
-│           └── batch-refresh.js      # /api/feed/batch-refresh
 ├── content/                          # Single source of truth for all managed content
 │   ├── blog/                         # Blog post source files
 │   ├── notes/posts/                  # Note source files
@@ -139,7 +125,7 @@ SAKURAIN-TECH/
 │   ├── hooks/                        # Custom React hooks
 │   ├── lib/                          # Utility libraries
 │   │   ├── content/                  # gray-matter content pipeline
-│   │   ├── api/                      # Edge API shared logic (auth, rate-limit, KV)
+│   │   ├── api/                      # Client helpers for sakurain-api endpoints
 │   │   └── api-auth.ts               # Client-side HMAC signer
 │   └── config/                       # Auto-generated deployment config
 ├── public/                           # Static assets
@@ -199,22 +185,14 @@ cp .env.example .env.local
 Create `.env.local` in the project root:
 
 ```env
-# Base URL for backend APIs (leave empty for same-origin relative paths)
-API_BASE_URL=
-
-# Shared HMAC-SHA256 signing key for write API requests.
-# Client signs requests with this key; EdgeOne Edge Functions verify it.
-# Must be at least 32 bytes (64 hex characters).
-# NOTE: this is exposed to the browser. Phase 3b will replace client-side
-# signing with a server-side proxy / token-based flow.
+# Shared HMAC-SHA256 signing key for legacy danmaku write requests.
+# Use the same value as sakurain-api's API_DANMAKU_SECRET when signing is
+# enabled there. Must be at least 32 bytes (64 hex characters).
+# NOTE: this is exposed to the browser.
 API_SECRET_KEY=
 
 # Cesium Ion access token (optional fallback for Ion assets)
 NEXT_PUBLIC_CESIUM_ION_TOKEN=
-
-# Dev API proxy target (default: https://sakurain.net)
-# Set to http://localhost:8788 to use the local mock server.
-DEV_API_TARGET=
 
 # Search engine sitemap submission tokens (optional).
 # BING_API_KEY: Bing Webmaster URL Submission API key (primary engine).
@@ -256,18 +234,17 @@ The Next.js dev server starts at `http://localhost:3000` with Turbopack enabled.
 
 ### Local API Development
 
-By default, `next.config.ts` rewrites `/api/:path*` to the production site (`https://sakurain.net`) during development. This lets you read real comments, danmaku, and friend data without running a local backend.
+The static site calls dynamic APIs at `API_BASE` (`https://api.sakurain.net`, defined in `src/config/version.ts`). Comments, danmaku, feeds, kitchen data, lyrics, and friend links are all served by `sakurain-api`; this repository contains no EdgeOne Functions and no local API routes.
 
-> **Warning**: Write operations in default mode hit the production API and modify live data.
+> **Warning**: With the default `API_BASE`, write operations hit the production API and modify live data.
 
-To develop edge functions locally, use the EdgeOne CLI (`edgeone dev`) or deploy to a preview environment. The `edge-functions/` directory is not served by `next dev`; Next.js only handles the static frontend.
+To test against a local backend, run `sakurain-api` separately and point `API_BASE` at it during development.
 
 ### Code Style
 
 - TypeScript strict mode is enabled.
 - ESLint uses the Next.js recommended config.
 - Client-side hooks and browser APIs must be guarded by the `mounted` gate when used in conditional rendering.
-- EdgeOne Edge Functions use Web Standard `Request`/`Response` objects and access KV namespaces as global variables.
 
 ---
 
@@ -282,12 +259,15 @@ npm run build
 The build workflow runs the following steps in order. Each step must succeed before the next one starts:
 
 1. **`generate-playlist.js`**: Scans `public/music/` and generates `content/data/playlist.json`. It does not create `dist-music`; use `npm run generate-music-site` manually when you need that standalone media mirror.
-2. **`sync-content-to-public.js`**: Copies managed content (`content/data/*`, `content/docs/*`, `content/config/*`, `content/resume/*`) into `public/`, and generates `public/data/docs.json` from `content/docs-index.json`.
-3. **`check-friends-connectivity.js`**: Multi-threaded friend-link health checker that updates `public/data/friends.json` with online/offline/maintenance status while deduplicating URLs.
-4. **`build-next.js`**: Wraps `next build` with extra heap memory, exports static pages and feeds to `dist/`, and copies required metadata files for EdgeOne Pages.
-5. **`submit-sitemap.js`**: Pushes the generated sitemap to Bing (primary), Baidu, and/or Google Search Console based on `SEARCH_ENGINE_SUBMIT`.
+2. **`calculate-language-stats.js`**: Recomputes the language statistics used by the home page.
+3. **`sync-content-to-public.js`**: Copies managed content (`content/data/*`, `content/docs/*`, `content/config/*`, `content/resume/*`) into `public/`, and generates `public/data/docs.json` from `content/docs-index.json`.
+4. **`check-friends.js`**: Multi-threaded friend-link health checker that updates `public/data/friends.json` with online/offline/maintenance status while deduplicating URLs.
+5. **`generate-color-themes.js`**: Regenerates the color-theme CSS and configuration files.
+6. **`build-next.js`**: Wraps `next build` with extra heap memory, exports static pages and feeds to `dist/`, and copies required metadata files for EdgeOne Pages.
+7. **`apply-maintenance.js`**: Applies the maintenance gate when `maintenance.json` is enabled.
+8. **`submit-sitemap.js`**: Pushes the generated sitemap to Bing (primary), Baidu, and/or Google Search Console based on `SEARCH_ENGINE_SUBMIT`.
 
-Because the project uses `output: "export"`, there is no SSR Node function package. EdgeOne Pages Functions in `edge-functions/` are deployed separately and are not part of the Next.js build output.
+Because the project uses `output: "export"`, there is no SSR Node function package. Dynamic APIs are served by the separately deployed `sakurain-api` service and are not part of the Next.js build output.
 
 To skip the scripts and run only `next build`:
 
@@ -300,13 +280,14 @@ npm run build:fast
 | Stage | Description |
 |-------|-------------|
 | 1. Playlist Generation | Scan `public/music/` and write `content/data/playlist.json` |
-| 2. Content Sync | Copy `content/` to `public/` |
-| 3. Friends Check | Multi-threaded friend-link connectivity check with URL deduplication |
-| 4. Compile | TypeScript compilation and bundle optimization |
-| 5. Static Generation | ~57 pages exported as static HTML to `dist/` |
-| 6. Maintenance Gate | If `maintenance.json` is enabled, overwrite every HTML page with the maintenance notice |
-| 7. Sitemap Submit | Push URLs to Bing/Baidu or sitemap to Google Search Console |
-| 8. Trace & Optimize | Collect build traces and finalize output |
+| 2. Language Stats | Recompute language statistics |
+| 3. Content Sync | Copy `content/` to `public/` |
+| 4. Friends Check | Multi-threaded friend-link connectivity check with URL deduplication |
+| 5. Color Themes | Regenerate theme CSS and config |
+| 6. Compile | TypeScript compilation and bundle optimization |
+| 7. Static Generation | ~57 pages exported as static HTML to `dist/` |
+| 8. Maintenance Gate | If `maintenance.json` is enabled, overwrite every HTML page with the maintenance notice |
+| 9. Sitemap Submit | Push URLs to Bing/Baidu or sitemap to Google Search Console |
 
 ### EdgeOne Pages Deployment
 
@@ -319,15 +300,7 @@ The project is deployed to Tencent Cloud EdgeOne Pages. Key configuration in `ed
 - Caches: long-term caching for `/_next/static/*`, `/image/*`, `/music/*`; short TTL for `/data/*`, `/blog/*`, `/notes/*`, feeds
 - Headers: security and content-type headers for static assets and feeds
 
-**KV Namespaces**: Bind the following namespaces in the EdgeOne console:
-
-- `KV_SECRET` - nonce replay protection
-- `RATE_LIMIT_KV` - rate limiting
-- `DANMAKU_KV` - satellite danmaku storage
-- `COMMENTS_KV` - blog comments storage
-- `FEED_KV` - friends-circle feed cache
-
-In edge functions, these bindings are accessed directly as global variables, for example `await COMMENTS_KV.get(key)`.
+**KV Namespaces**: None. This repository no longer contains EdgeOne Functions or uses EdgeOne KV bindings; all dynamic data lives in `sakurain-api`.
 
 ### Maintenance Mode
 
@@ -351,67 +324,17 @@ In edge functions, these bindings are accessed directly as global variables, for
 
 ## API Reference
 
-All write-capable API endpoints are implemented as EdgeOne Pages Functions under `edge-functions/api/`. They share HMAC authentication via `X-Timestamp`, `X-Nonce`, and `X-Signature` headers.
+All runtime APIs are served by the separate `sakurain-api` project at `https://api.sakurain.net`; this repository ships no EdgeOne Functions. Interactive backend docs: [https://api.sakurain.net/docs](https://api.sakurain.net/docs).
 
-### Authentication
+The frontend calls these endpoint groups via `API_BASE` (`src/config/version.ts`):
 
-Write endpoints require HMAC-SHA256 signatures:
+- `GET/POST /api/comments`, `DELETE /api/comments/{id}`: blog comments.
+- `GET /api/danmaku/list`, `POST /api/danmaku/add`, `POST /api/danmaku/delete`: EarthOnline danmaku.
+- `GET /api/feed/get`, `GET /api/feed/batch-get`, `GET /api/feed/refresh`, `POST /api/feed/batch-refresh`: Friends Circle RSS cache.
+- `GET /api/lyric?name=...` or `?url=...`: LRC lyric proxy.
+- `GET /api/kitchen/recipes`, `GET /api/friends/list`, `GET /api/friends/status`: kitchen data and friend links.
 
-```
-X-Timestamp: <milliseconds since epoch>
-X-Nonce: <UUID>
-X-Signature: <hex(HMAC-SHA256("<timestamp>:<nonce>", API_SECRET_KEY))>
-```
-
-### Lyrics
-
-| Endpoint | Method | Auth | Description |
-|----------|--------|------|-------------|
-| `/api/lyric` | GET | No | Fetch an LRC from the media mirror (`?name=<url-encoded filename>`) |
-
-### Comments
-
-| Endpoint | Method | Auth | Description |
-|----------|--------|------|-------------|
-| `/api/comments` | GET | No | List comments for a post (`?postId=<slug>`) |
-| `/api/comments` | POST | Yes | Add a comment to a post |
-
-### Danmaku
-
-| Endpoint | Method | Auth | Description |
-|----------|--------|------|-------------|
-| `/api/danmaku/list` | GET | No | List all satellite danmaku |
-| `/api/danmaku/add` | POST | Yes | Add a new danmaku message |
-| `/api/danmaku/delete` | POST | Yes | Delete a danmaku message by ID |
-
-### Friends Circle Feed
-
-| Endpoint | Method | Auth | Description |
-|----------|--------|------|-------------|
-| `/api/feed/get` | GET | No | Get cached feed entries |
-| `/api/feed/batch-get` | GET | No | Batch get feeds for multiple sources |
-| `/api/feed/refresh` | POST | Yes | Refresh a single feed source |
-| `/api/feed/batch-refresh` | POST | Yes | Refresh all feed sources |
-
-### Response Format
-
-Success:
-
-```json
-{
-  "success": true,
-  "data": {}
-}
-```
-
-Error:
-
-```json
-{
-  "success": false,
-  "error": "Invalid signature"
-}
-```
+Authentication, validation, and rate limiting for these endpoints are implemented in `sakurain-api`. Legacy danmaku write requests still include the client-side HMAC headers (`X-Timestamp`, `X-Nonce`, `X-Signature`) when `API_SECRET_KEY` is configured; see the `sakurain-api` README for the backend contract.
 
 ---
 
@@ -491,31 +414,10 @@ mood: "happy"
 
 ## Security
 
-### Authentication
-
-- HMAC-SHA256 signed requests with timestamp and nonce.
-- Nonce replay protection via `KV_SECRET` with 5-minute TTL.
-- Timestamp tolerance of 5 minutes to prevent replay attacks.
-
-### API Security
-
-- Rate limiting per IP via `RATE_LIMIT_KV`.
-- Input validation and length limits on all write endpoints.
-- CORS headers configured for cross-origin access.
-- Error responses return generic messages; stack traces and sensitive config are never exposed.
-
-### Headers
-
-Edge Route Handlers include security headers in responses:
-
-- `X-Frame-Options: DENY`
-- `X-Content-Type-Options: nosniff`
-- `Referrer-Policy: strict-origin-when-cross-origin`
-- `Content-Security-Policy` directives appropriate for the route
-
-### Known Limitations
-
-- `API_SECRET_KEY` is currently exposed to the browser because the client signs requests directly. Phase 3b will migrate to a server-side proxy or token-based flow to eliminate client-side key exposure.
+- Runtime APIs (comments, feeds, lyrics, kitchen data, danmaku, and ops) are hosted in `sakurain-api`; this repository contains only static assets and client code.
+- Legacy danmaku write requests use HMAC-SHA256 headers when signing is enabled. `API_SECRET_KEY` is necessarily exposed to the browser, so treat it as a public request-signing key rather than a server secret.
+- Comments, friend applications, and other public inputs are validated and rate-limited in `sakurain-api`.
+- Never commit `.env`, `.env.local`, service-account JSON, or credentials.
 
 ---
 
@@ -544,19 +446,19 @@ allowedDevOrigins: ["localhost", "127.0.0.1"]
 
 ### `npm run build` Hangs on Friend Link Checks
 
-**Cause**: `check-friends-connectivity.js` makes outbound HTTPS requests to every friend link.
+**Cause**: `check-friends.js` makes outbound HTTPS requests to every friend link.
 
-**Solution**: The script now uses multi-threaded workers and URL deduplication to speed up checks. On slow networks, use `npm run build:fast` for local iteration, or set `SKIP_FRIEND_CHECK=true` to skip the check. For CI/CD, ensure outbound HTTPS is allowed.
+**Solution**: The script uses multi-threaded workers and URL deduplication to speed up checks. On slow networks, use `npm run build:fast` for local iteration, or set `SKIP_FRIEND_CHECK=true` to skip the check. For CI/CD, ensure outbound HTTPS is allowed.
 
 ### Write API Returns `Invalid signature`
 
-**Cause**: `API_SECRET_KEY` mismatch between client and edge handler, or clock skew.
+**Cause**: `API_SECRET_KEY` does not match the signing configuration in `sakurain-api`, or the system clock is skewed.
 
 **Solution**:
 
-- Ensure `.env.local` and EdgeOne environment both define the same `API_SECRET_KEY`.
+- Use the same value as the backend deployment's `API_DANMAKU_SECRET` when signing is enabled.
 - Verify system clock is accurate.
-- Check that `X-Timestamp`, `X-Nonce`, and `X-Signature` headers are present.
+- Check that legacy danmaku requests carry `X-Timestamp`, `X-Nonce`, and `X-Signature` headers.
 
 
 

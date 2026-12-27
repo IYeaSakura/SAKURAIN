@@ -6,7 +6,6 @@ User-agent: *
 Allow: /
 
 Disallow: /api/
-Disallow: /edge-functions/
 Disallow: /settings/
 
 Sitemap: https://sakurain.net/sitemap.xml

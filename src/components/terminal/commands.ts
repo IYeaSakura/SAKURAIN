@@ -1596,12 +1596,14 @@ const commands: TerminalCommand[] = [
           return;
         }
         try {
-          const res = await fetch(`/api/comments?postId=${encodeURIComponent(postId)}`, {
-            headers: { Accept: 'application/json' },
-          });
+          const res = await fetch(
+            `${API_BASE}/api/comments?postId=${encodeURIComponent(postId)}`,
+            {
+              headers: { Accept: 'application/json' },
+            }
+          );
           if (!res.ok) throw new Error('service unavailable');
           const data = (await res.json()) as {
-            success: boolean;
             comments: TerminalComment[];
             total: number;
           };
@@ -1654,20 +1656,21 @@ const commands: TerminalCommand[] = [
           return;
         }
         try {
-          const res = await fetch(`/api/comments?postId=${encodeURIComponent(postId)}`, {
+          const res = await fetch(`${API_BASE}/api/comments`, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
-              ...(await generateAuthHeaders()),
+              Accept: 'application/json',
             },
             body: JSON.stringify({
+              postId,
               nickname: identity.nickname,
               email: identity.email,
               content: text,
               isMarkdown: false,
               parentId: null,
               replyTo: null,
-              verificationToken: `verified_${Date.now()}`,
+              elapsedMs: 5000,
             }),
           });
           if (!res.ok) throw new Error('post failed');

@@ -194,7 +194,7 @@ function normalizeCacheKey(url: string): string {
     const parsed = new URL(url, window.location.href);
     const pathname = parsed.pathname;
     const match = pathname.match(/\/(mp3|lyric|music-covers)\/.*$/);
-    // Proxy endpoints such as /api/lyric?name=... rely on the query string to
+    // Backend endpoints such as /api/lyric?name=... rely on the query string to
     // identify the resource; dropping it would collapse every lyric into one
     // cache entry.
     return match ? match[0] : `${pathname}${parsed.search}`;

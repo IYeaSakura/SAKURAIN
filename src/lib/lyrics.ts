@@ -5,6 +5,7 @@
  * removed so playlist.json stays small; the playlist only stores a mirror URL.
  */
 
+import { API_BASE } from '@/config/version';
 import { getCachedLyrics } from './asset-cache';
 
 export interface LyricLine {
@@ -62,11 +63,10 @@ function toLyricFilename(url: string): string | null {
 
 /**
  * The media mirror does not send CORS headers, so the browser reads it through
- * this same-origin EdgeOne function. On production this is an https URL and is
- * therefore also eligible for the persistent asset cache.
+ * sakurain-api's /api/lyric endpoint. The URL is https and therefore also
+ * eligible for the persistent asset cache.
  */
-function toProxyUrl(sourceUrl: string, filename: string): string {
-  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+function toBackendUrl(sourceUrl: string, filename: string): string {
   const params = new URLSearchParams({ name: filename });
   try {
     const target = new URL(sourceUrl, window.location.href);
@@ -74,18 +74,18 @@ function toProxyUrl(sourceUrl: string, filename: string): string {
   } catch {
     // Fall back to the filename-only form.
   }
-  return `${origin}/api/lyric?${params.toString()}`;
+  return `${API_BASE}/api/lyric?${params.toString()}`;
 }
 
-/** Same-origin static copy, kept as a fallback for the edge proxy. */
+/** Same-origin static copy, kept as a fallback when the backend is unreachable. */
 function toLocalUrl(filename: string): string {
   return `/music/lyric/${encodeURIComponent(filename)}`;
 }
 
 /**
  * Fetch and parse an LRC file. The mirror is the source of truth; it is read
- * through the same-origin proxy. The static site copy and the legacy absolute
- * URL are fallbacks for deployments without the edge function.
+ * through the backend lyric endpoint. The static site copy and the legacy
+ * absolute URL are fallbacks for deployments where the backend is unreachable.
  * Returns an empty array when every candidate is missing or unparsable.
  */
 export async function fetchLyrics(url: string | undefined | null): Promise<LyricLine[]> {
@@ -95,7 +95,7 @@ export async function fetchLyrics(url: string | undefined | null): Promise<Lyric
   const candidates: string[] = [];
 
   if (filename) {
-    candidates.push(toProxyUrl(url, filename));
+    candidates.push(toBackendUrl(url, filename));
     const localUrl = toLocalUrl(filename);
     if (!candidates.includes(localUrl)) candidates.push(localUrl);
   }

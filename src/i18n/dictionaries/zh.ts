@@ -427,7 +427,7 @@ export const zh: Dictionary = {
         framer: '交互动画与页面过渡',
         jetbrains: '等宽字体，代码与标签',
         pixelFonts: '像素字体，标题与强调',
-        edgeone: '边缘函数、CDN 与静态托管',
+        edgeone: 'CDN 与静态托管',
         cloudflare: 'DNS、Workers 与 R2 存储',
         githubActions: '自动化构建与发布',
         grayMatter: 'Markdown 前置元数据解析',

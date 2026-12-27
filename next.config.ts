@@ -4,8 +4,8 @@ import path from "path";
 
 const nextConfig: NextConfig = {
   // EdgeOne Pages deploys the static export directly; no SSR Node runtime is
-  // needed because all pages are generated at build time and dynamic APIs are
-  // implemented as EdgeOne Edge Functions in the ./edge-functions directory.
+  // needed because all pages are generated at build time. Dynamic APIs are
+  // served by the separate sakurain-api service.
   output: "export",
   // 生产构建输出到 dist（EdgeOne 的发布目录）；开发服务使用独立目录，
   // 避免 turbopack 把开发态 manifest 混进 dist 导致部署后资源 404。

@@ -92,7 +92,7 @@ try {
   // Audio and cover art are served from the external media mirror; the local
   // copies in public/music are only build-time material and must not bloat the
   // deploy package. LRC files are tiny and are kept as a same-origin fallback
-  // for clients that cannot reach the /api/lyric edge function.
+  // for clients that cannot reach the backend /api/lyric endpoint.
   const distMusicDir = path.join(distDir, 'music');
   for (const subDir of ['mp3', 'music-covers']) {
     const target = path.join(distMusicDir, subDir);

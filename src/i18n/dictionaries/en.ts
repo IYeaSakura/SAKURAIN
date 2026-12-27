@@ -432,7 +432,7 @@ export const en: Dictionary = {
         framer: 'Interaction animation and page transitions',
         jetbrains: 'Monospace font for code and labels',
         pixelFonts: 'Pixel fonts for headings and emphasis',
-        edgeone: 'Edge functions, CDN and static hosting',
+        edgeone: 'CDN and static hosting',
         cloudflare: 'DNS, Workers and R2 storage',
         githubActions: 'Automated build and release',
         grayMatter: 'Markdown front-matter parsing',
