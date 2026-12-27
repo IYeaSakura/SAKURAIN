@@ -17,7 +17,7 @@ import type { MomentData, MomentEntry, MomentImage } from '@/types';
 import { PageLoader } from '@/components/ui/page-loader';
 
 const AVATAR_SRC = '/image/about/head.jpg';
-const NICKNAME = 'Yuyang';
+const NICKNAME = 'Hosakii.Wayn';
 
 export function MomentsPage() {
   const animationEnabled = useAnimationEnabled();

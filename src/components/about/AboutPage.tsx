@@ -140,18 +140,9 @@ export default function AboutPage() {
         </button>
 
         <section className="ff-about-hero" aria-labelledby="about-name">
-          <img
-            className="ff-about-photo"
-            src="/image/about/head.jpg"
-            alt="Yuyang"
-            loading="lazy"
-            decoding="async"
-          />
           <div>
             <p className="ff-about-eyebrow">{t.about.role}</p>
-            <h1 id="about-name">
-              王宇阳 <span>Yuyang</span>
-            </h1>
+            <h1 id="about-name">Hosakii.Wayn</h1>
             <p className="ff-about-edu">{t.about.education}</p>
             <div className="ff-about-badges">
               {badges.map((badge) => (

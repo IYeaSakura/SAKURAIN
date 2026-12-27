@@ -422,7 +422,7 @@ allowedDevOrigins: ["localhost", "127.0.0.1"]
 
 ## 联系方式
 
-- **作者**: Yuyang.Wang
+- **作者**: Hosakii.Wayn
 - **网站**: [https://sakurain.net](https://sakurain.net)
 - **邮箱**: [Yae_SakuRain@outlook.com](mailto:Yae_SakuRain@outlook.com)
 - **GitHub**: [https://github.com/IYeaSakura](https://github.com/IYeaSakura)
@@ -430,5 +430,5 @@ allowedDevOrigins: ["localhost", "127.0.0.1"]
 ---
 
 <p align="center">
-  Made by Yuyang.Wang
+  Made by Hosakii.Wayn
 </p>

@@ -4042,19 +4042,9 @@ html:not([data-preset="terminal"]) footer::before {
   color: var(--text-primary);
 }
 .ff-about-hero {
-  display: grid;
-  grid-template-columns: 176px minmax(0, 1fr);
-  gap: clamp(1.5rem, 4vw, 3rem);
-  align-items: center;
+  display: block;
   padding-bottom: 3rem;
   border-bottom: 1px solid var(--ff-line);
-}
-.ff-about-photo {
-  width: 176px;
-  height: 176px;
-  object-fit: cover;
-  border: 1px solid var(--ff-line);
-  border-radius: 24px;
 }
 .ff-about-eyebrow {
   margin: 0 0 0.7rem;
@@ -4376,13 +4366,6 @@ html:not([data-preset="terminal"]) footer::before {
     border-top: 1px solid var(--ff-line);
     border-left: 0;
   }
-  .ff-about-hero {
-    grid-template-columns: 150px minmax(0, 1fr);
-  }
-  .ff-about-photo {
-    width: 150px;
-    height: 150px;
-  }
   .ff-honors {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.2rem;
@@ -4421,13 +4404,7 @@ html:not([data-preset="terminal"]) footer::before {
     justify-content: flex-start;
   }
   .ff-about-hero {
-    grid-template-columns: minmax(0, 1fr);
     gap: 1.3rem;
-  }
-  .ff-about-photo {
-    width: 132px;
-    height: 132px;
-    border-radius: 18px;
   }
   .ff-stack-row {
     grid-template-columns: minmax(0, 1fr);

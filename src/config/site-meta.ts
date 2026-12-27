@@ -7,7 +7,7 @@
  */
 export const SITE_META = {
   name: 'SAKURAIN',
-  author: 'Yuyang',
+  author: 'Hosakii.Wayn',
   handle: '@IYeaSakura',
   email: 'Yae_SakuRain@outlook.com',
   qq: '2059511644',

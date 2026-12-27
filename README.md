@@ -511,7 +511,7 @@ This project is built with the help of many open-source projects:
 
 ## Contact
 
-- **Author**: Yuyang.Wang
+- **Author**: Hosakii.Wayn
 - **Website**: [https://sakurain.net](https://sakurain.net)
 - **Email**: [Yae_SakuRain@outlook.com](mailto:Yae_SakuRain@outlook.com)
 - **GitHub**: [https://github.com/IYeaSakura](https://github.com/IYeaSakura)
@@ -519,5 +519,5 @@ This project is built with the help of many open-source projects:
 ---
 
 <p align="center">
-  Made by Yuyang.Wang
+  Made by Hosakii.Wayn
 </p>
