@@ -77,7 +77,12 @@ const SeriesCard = memo(({
         className="mt-auto flex items-center justify-between border-t pt-3 font-mono text-[11px]"
         style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
       >
-        <span>{tReplace(t.docs.chapterCount, { count: series.chapters.length })}</span>
+        <span>
+          {tReplace(
+            series.chapters.length === 1 ? t.docs.chapterCountOne : t.docs.chapterCount,
+            { count: series.chapters.length }
+          )}
+        </span>
         <span className="inline-flex items-center gap-1" style={{ color: 'var(--accent-primary)' }}>
           {t.docs.startLearning}
           <ChevronRight className="h-3 w-3" />
@@ -279,13 +284,18 @@ export function DocListView({ category, onBack, onSelectItem, iconMap }: DocList
             {seriesItems.length > 0 && (
               <span className="inline-flex items-center gap-1">
                 <BookMarked className="h-3 w-3" style={{ color: 'var(--accent-primary)' }} />
-                {tReplace(t.docs.seriesCount, { count: seriesItems.length })}
+                {tReplace(
+                  seriesItems.length === 1 ? t.docs.seriesCountOne : t.docs.seriesCount,
+                  { count: seriesItems.length }
+                )}
               </span>
             )}
             {docItems.length > 0 && (
               <span className="inline-flex items-center gap-1">
                 <FileText className="h-3 w-3" style={{ color: 'var(--accent-secondary)' }} />
-                {tReplace(t.docs.docCount, { count: docItems.length })}
+                {tReplace(docItems.length === 1 ? t.docs.docCountOne : t.docs.docCount, {
+                  count: docItems.length,
+                })}
               </span>
             )}
           </div>

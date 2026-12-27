@@ -728,7 +728,9 @@ export interface Dictionary {
     docCategories: string;
     exploreDocs: string;
     seriesCount: string;
+    seriesCountOne: string;
     docCount: string;
+    docCountOne: string;
     categoryLabel: string;
     docsLabel: string;
     seriesLabel: string;
@@ -752,6 +754,7 @@ export interface Dictionary {
     prevChapter: string;
     nextChapter: string;
     chapterCount: string;
+    chapterCountOne: string;
     renderError: string;
     unknownError: string;
     refreshPage: string;

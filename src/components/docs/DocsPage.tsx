@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { BookOpen, Briefcase, Code, Search, Rocket, GraduationCap, Folder, ChevronRight, BookMarked, FileText, Layers } from 'lucide-react';
 import type { LucideProps } from 'lucide-react';
 import { Footer } from '@/components/sections/Footer';
+import { ReadoutStrip } from '@/components/ui/ReadoutStrip';
 import { useAnimationEnabled, useTranslation } from '@/hooks';
 import { deploymentConfig } from '@/config/deployment-config';
 import { DocListView } from './components/DocListView';
@@ -231,17 +232,14 @@ function DocHomeView({ config, onSelectCategory, iconMap, siteData }: DocHomeVie
             <h1>{config.title}</h1>
             <p>{config.description}</p>
           </div>
-          <div className="ff-doc-counts">
-            <span>
-              <strong>{categoryCount}</strong> {t.docs.categoryLabel.toLowerCase()}
-            </span>
-            <span>
-              <strong>{docCount}</strong> {t.docs.docsLabel.toLowerCase()}
-            </span>
-            <span>
-              <strong>{seriesCount}</strong> {t.docs.seriesLabel.toLowerCase()}
-            </span>
-          </div>
+          <ReadoutStrip
+            className="ff-doc-readouts"
+            items={[
+              { value: categoryCount, label: t.docs.categoryLabel.toLowerCase() },
+              { value: docCount, label: t.docs.docsLabel.toLowerCase() },
+              { value: seriesCount, label: t.docs.seriesLabel.toLowerCase() },
+            ]}
+          />
         </header>
 
         <section>
@@ -275,9 +273,16 @@ function DocHomeView({ config, onSelectCategory, iconMap, siteData }: DocHomeVie
                       {category.name}
                     </span>
                     <span className="ff-doc-card-sub" style={{ display: 'block' }}>
-                      {seriesTotal > 0 && tReplace(t.docs.seriesCount, { count: seriesTotal })}
+                      {seriesTotal > 0 &&
+                        tReplace(
+                          seriesTotal === 1 ? t.docs.seriesCountOne : t.docs.seriesCount,
+                          { count: seriesTotal }
+                        )}
                       {seriesTotal > 0 && docTotal > 0 && ' · '}
-                      {docTotal > 0 && tReplace(t.docs.docCount, { count: docTotal })}
+                      {docTotal > 0 &&
+                        tReplace(docTotal === 1 ? t.docs.docCountOne : t.docs.docCount, {
+                          count: docTotal,
+                        })}
                     </span>
                   </span>
                   <ChevronRight className="ff-doc-card-arrow h-4 w-4" />

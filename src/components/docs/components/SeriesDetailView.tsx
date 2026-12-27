@@ -151,7 +151,12 @@ export function SeriesDetailView({ series, category, onBack, onSelectChapter }: 
           )}
 
           <div className="flex flex-wrap gap-2">
-            {metaChip(<Layers className="h-3 w-3" style={{ color: 'var(--accent-primary)' }} />, tReplace(t.docs.chapterCount, { count: totalChapters }))}
+            {metaChip(
+              <Layers className="h-3 w-3" style={{ color: 'var(--accent-primary)' }} />,
+              tReplace(totalChapters === 1 ? t.docs.chapterCountOne : t.docs.chapterCount, {
+                count: totalChapters,
+              })
+            )}
             {metaChip(<Clock className="h-3 w-3" style={{ color: 'var(--accent-primary)' }} />, tReplace(t.docs.estimatedTime, { time: estimatedTime }))}
             {metaChip(<BarChart3 className="h-3 w-3" style={{ color: 'var(--accent-secondary)' }} />, difficulty)}
           </div>

@@ -12,6 +12,7 @@ import { Footer } from '@/components/sections/Footer';
 import { useTranslation } from '@/hooks';
 import { getArticlePath } from '@/lib/api/articles';
 import { BlogTagCloud } from '@/components/BlogTagCloud';
+import { ReadoutStrip } from '@/components/ui/ReadoutStrip';
 import type { SiteData } from '@/types';
 import type { BlogPost, BlogTag } from './types';
 
@@ -136,10 +137,14 @@ export default function BlogPage({ posts, tags, description, footer }: BlogPageP
           <p className="ff-hero-kicker">Writing</p>
           <h1>{t.blog.title}</h1>
           <p>{description}</p>
-          <div className="ff-index-meta">
-            <span>{posts.length} {t.blog.stats.postsCount.toLowerCase()}</span>
-            <span>{tags.length} {t.blog.stats.tagsCount.toLowerCase()}</span>
-          </div>
+          <ReadoutStrip
+            className="ff-index-readouts"
+            ariaLabel={t.blog.stats.title}
+            items={[
+              { value: posts.length, label: t.blog.stats.postsCount.toLowerCase() },
+              { value: tags.length, label: t.blog.stats.tagsCount.toLowerCase() },
+            ]}
+          />
         </header>
 
         <div className="ff-index-tools">

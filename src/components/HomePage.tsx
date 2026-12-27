@@ -182,8 +182,8 @@ export default function HomePage({ notes }: HomePageProps) {
         </section>
 
         <div className="ff-home-grid">
-          <section className="ff-articles" aria-labelledby="home-articles-title">
-            <header className="ff-section-head">
+          <section className="ff-articles ff-component ff-component-main" aria-labelledby="home-articles-title">
+            <header className="ff-section-head ff-component-head">
               <h2 id="home-articles-title">{copy.articles}</h2>
               <Link className="ff-section-link" href="/blog">
                 {copy.allArticles}
@@ -233,8 +233,11 @@ export default function HomePage({ notes }: HomePageProps) {
             )}
           </section>
 
-          <aside className="ff-now" aria-labelledby="home-now-title">
-            <h2 id="home-now-title">{copy.now}</h2>
+          <aside className="ff-now ff-component ff-component-side" aria-labelledby="home-now-title">
+            <div className="ff-now-head">
+              <h2 id="home-now-title">{copy.now}</h2>
+              <span className="ff-now-status" title={zh ? '实时更新' : 'Live'} aria-hidden="true" />
+            </div>
             <LocalNow />
             <div className="ff-now-divider" />
             <MusicWidget />
