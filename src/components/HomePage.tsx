@@ -8,8 +8,11 @@
  * 星点沿轨道缓慢绕行；不再渲染地图、定位或成片星空贴图。
  */
 
-import { useEffect, useState } from 'react';
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type {
+  KeyboardEvent as ReactKeyboardEvent,
+  PointerEvent as ReactPointerEvent,
+} from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Terminal } from 'lucide-react';
 
@@ -93,6 +96,8 @@ export default function HomePage({ notes }: HomePageProps) {
   const [dataLoaded, setDataLoaded] = useState(false);
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [postsStatus, setPostsStatus] = useState<PostsStatus>('loading');
+  const [spinning, setSpinning] = useState(false);
+  const spinTimer = useRef<number | null>(null);
   const { t, locale } = useTranslation();
   const { navigateTo } = useNavigation();
   const { setPreset } = useStylePreset();
@@ -126,6 +131,33 @@ export default function HomePage({ notes }: HomePageProps) {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (spinTimer.current) window.clearTimeout(spinTimer.current);
+    };
+  }, []);
+
+  const triggerSpin = () => {
+    if (spinTimer.current) window.clearTimeout(spinTimer.current);
+    setSpinning(false);
+    spinTimer.current = window.setTimeout(() => {
+      setSpinning(true);
+      spinTimer.current = window.setTimeout(() => setSpinning(false), 820);
+    }, 20);
+  };
+
+  const handlePortholePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    // 桌面端由 :hover 触发；触摸/手写笔点击在这里触发。
+    if (event.pointerType === 'mouse') return;
+    triggerSpin();
+  };
+
+  const handlePortholeKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    triggerSpin();
+  };
 
   if (!dataLoaded) {
     return <PageLoader />;
@@ -187,7 +219,12 @@ export default function HomePage({ notes }: HomePageProps) {
             </div>
           </div>
 
-          <figure className="ff-art-figure" data-tilt-max="4.5" onPointerMove={handleTiltMove} onPointerLeave={resetTilt}>
+          <figure
+            className={`ff-art-figure${spinning ? ' is-spinning' : ''}`}
+            data-tilt-max="4.5"
+            onPointerMove={handleTiltMove}
+            onPointerLeave={resetTilt}
+          >
             <span className="ff-art-stars ff-art-stars-a" aria-hidden="true" />
             <span className="ff-art-stars ff-art-stars-b" aria-hidden="true" />
             <span className="ff-art-orbit ff-art-orbit-a" aria-hidden="true" />
@@ -196,7 +233,14 @@ export default function HomePage({ notes }: HomePageProps) {
             <span className="ff-art-spark ff-art-spark-a" aria-hidden="true" />
             <span className="ff-art-spark ff-art-spark-b" aria-hidden="true" />
             <div className="ff-art-tilt">
-              <div className="ff-art-porthole">
+              <div
+                className="ff-art-porthole"
+                role="button"
+                tabIndex={0}
+                aria-label={zh ? '旋转大肥鱼头像' : 'Spin the whale girl avatar'}
+                onPointerUp={handlePortholePointerUp}
+                onKeyDown={handlePortholeKeyDown}
+              >
                 <div className="ff-art-window">
                   <span className="ff-art-bubble ff-art-bubble-a" aria-hidden="true" />
                   <span className="ff-art-bubble ff-art-bubble-b" aria-hidden="true" />
