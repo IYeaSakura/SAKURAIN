@@ -3645,9 +3645,6 @@ html:not([data-preset="terminal"]) footer::before {
   letter-spacing: 0.02em;
 }
 .ff-index-tools {
-  position: sticky;
-  top: 86px;
-  z-index: 30;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -3655,8 +3652,6 @@ html:not([data-preset="terminal"]) footer::before {
   margin-bottom: 2.4rem;
   padding: 0.8rem 0;
   border-bottom: 1px solid var(--ff-line);
-  background: color-mix(in srgb, var(--bg-primary) 84%, transparent);
-  backdrop-filter: blur(14px);
 }
 .ff-search-field {
   position: relative;
@@ -3970,7 +3965,6 @@ html:not([data-preset="terminal"]) footer::before {
     justify-self: start;
   }
   .ff-index-tools {
-    top: 70px;
     flex-wrap: wrap;
   }
   .ff-search-field {
