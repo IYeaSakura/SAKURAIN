@@ -12,6 +12,11 @@ export interface BlogPost {
   wordCount?: number;
 }
 
+export interface BlogTag {
+  name: string;
+  count: number;
+}
+
 export interface BlogIndex {
   title: string;
   description: string;

@@ -11,7 +11,7 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
-import type { BlogPost } from "@/components/blog/types";
+import type { BlogPost, BlogTag } from "@/components/blog/types";
 
 /* ------------------------------------------------------------------ */
 /* 常量                                                                */
@@ -25,11 +25,6 @@ const CHINESE_CHARS_PER_MINUTE = 400;
 /* ------------------------------------------------------------------ */
 /* 类型                                                                */
 /* ------------------------------------------------------------------ */
-
-export interface BlogTag {
-  name: string;
-  count: number;
-}
 
 /** 按月分组的归档单元，month 形如 "2026-02" */
 export interface BlogArchiveMonth {

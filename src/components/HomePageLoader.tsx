@@ -3,7 +3,6 @@
 import dynamic from 'next/dynamic';
 import { PageLoader } from '@/components/ui/page-loader';
 import type { Note } from '@/lib/content/notes';
-import type { BlogPost } from '@/components/blog/types';
 
 /**
  * Phase 1：首页为重度客户端页面（特效/Context/浏览器 API 深度耦合），
@@ -17,9 +16,8 @@ const HomePage = dynamic(() => import('./HomePage'), {
 
 interface HomePageLoaderProps {
   notes: Note[];
-  posts: BlogPost[];
 }
 
-export default function HomePageLoader({ notes, posts }: HomePageLoaderProps) {
-  return <HomePage notes={notes} posts={posts} />;
+export default function HomePageLoader({ notes }: HomePageLoaderProps) {
+  return <HomePage notes={notes} />;
 }

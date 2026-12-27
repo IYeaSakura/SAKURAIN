@@ -33,9 +33,9 @@ import type { SiteData } from '@/types';
 import type { Note } from '@/lib/content/notes';
 import type { BlogPost } from '@/components/blog/types';
 import { PageLoader } from '@/components/ui/page-loader';
+import { fetchArticles } from '@/lib/api/articles';
 
 interface HomePageProps {
-  posts: BlogPost[];
   notes: Note[];
 }
 
@@ -48,34 +48,34 @@ function QuickLinksStrip() {
   const { setPreset } = useStylePreset();
 
   const links = [
-    { icon: BookOpen, label: t.home.readBlog, href: '/blog', color: 'var(--accent-primary)' },
-    { icon: Camera, label: t.home.viewMoments, href: '/moments', color: 'var(--accent-secondary)' },
-    { icon: Terminal, label: t.home.terminalMode, action: () => setPreset('terminal'), color: 'var(--accent-tertiary)' },
+    { icon: BookOpen, label: t.home.readBlog, href: '/blog', primary: true },
+    { icon: Camera, label: t.home.viewMoments, href: '/moments' },
+    { icon: Terminal, label: t.home.terminalMode, action: () => setPreset('terminal') },
   ];
 
   return (
     <motion.div
       initial={animationEnabled ? { opacity: 0, y: 16 } : undefined}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.1 }}
-      className="flex flex-wrap gap-2"
+      transition={{ duration: 0.55, delay: 0.18 }}
+      className="ff-hero-actions"
     >
-      {links.map((item) => (
-        <button
-          key={item.label}
-          onClick={() => (item.action ? item.action() : navigateTo(item.href))}
-          className="flex items-center gap-2 px-4 py-2 border-2 text-xs font-mono uppercase tracking-wider transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
-          style={{
-            background: 'var(--bg-secondary)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-primary)',
-            boxShadow: '3px 3px 0 var(--border-subtle)',
-          }}
-        >
-          <item.icon className="w-3.5 h-3.5" style={{ color: item.color }} />
-          {item.label}
-        </button>
-      ))}
+      {links.map((item) => {
+        const Icon = item.icon;
+        return (
+          <button
+            key={item.label}
+            onClick={() => {
+              if (item.action) item.action();
+              else if (item.href) navigateTo(item.href);
+            }}
+            className={item.primary ? 'ff-cta ff-cta-primary' : 'ff-cta'}
+          >
+            <Icon className="w-4 h-4" />
+            {item.label}
+          </button>
+        );
+      })}
     </motion.div>
   );
 }
@@ -130,9 +130,10 @@ function RecentPostsWidget({ posts }: { posts: BlogPost[] }) {
   );
 }
 
-export default function HomePage({ posts, notes }: HomePageProps) {
+export default function HomePage({ notes }: HomePageProps) {
   const [siteData, setSiteData] = useState<SiteData | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
+  const [posts, setPosts] = useState<BlogPost[]>([]);
   const { t } = useTranslation();
   const animationEnabled = useAnimationEnabled();
 
@@ -149,6 +150,20 @@ export default function HomePage({ posts, notes }: HomePageProps) {
       });
   }, []);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetchArticles()
+      .then((items) => {
+        if (!cancelled) setPosts(items);
+      })
+      .catch((error) => {
+        console.error('Failed to load blog posts:', error);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   if (!dataLoaded) {
     return <PageLoader />;
   }
@@ -156,31 +171,48 @@ export default function HomePage({ posts, notes }: HomePageProps) {
   return (
     <div className="relative min-h-screen flex flex-col">
       <main
-        className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-16 lg:pt-8 pb-6 sm:pb-8"
+        className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-24 sm:pt-28 lg:pt-24 pb-6 sm:pb-8"
       >
         {/* Hero / welcome */}
         <motion.section
-          initial={animationEnabled ? { opacity: 0, y: 12 } : undefined}
+          initial={animationEnabled ? { opacity: 0, y: 14 } : undefined}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="mb-6 sm:mb-8"
+          transition={{ duration: 0.6 }}
+          className="ff-hero"
         >
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-            <div>
-              <span className="kicker mb-2">System / Online</span>
-              <h1
-                className="hero-mark text-2xl sm:text-4xl font-bold uppercase tracking-tight mb-1"
-                style={{ color: 'var(--text-primary)' }}
-              >
-                SAKURAIN
-              </h1>
-              <p className="text-sm sm:text-base" style={{ color: 'var(--text-secondary)' }}>
-                {t.home.intro}
-              </p>
-            </div>
+          <div className="ff-hero-copy">
+            <span className="kicker ff-hero-kicker">SAKURAIN · PERSONAL LAB</span>
+            <h1 className="ff-hero-title">
+              Build small things.
+              <br />
+              <span className="ff-hero-gradient">Make them </span>
+              <em>feel alive.</em>
+            </h1>
+            <p className="ff-hero-lead">{t.home.tagline}</p>
+            <p className="ff-hero-note">
+              {t.home.intro} · a quiet corner for code, notes &amp; experiments
+            </p>
             <QuickLinksStrip />
           </div>
-          <hr className="section-rule mt-5" />
+
+          <div className="ff-hero-art">
+            <div className="ff-art-orbit ff-art-orbit-a" aria-hidden="true" />
+            <div className="ff-art-orbit ff-art-orbit-b" aria-hidden="true" />
+            <div className="ff-art-stage">
+              <img
+                src="/image/deepseek-fatfish.svg"
+                alt="DeepSeek 大肥鱼：蓝发鲸尾的原创二次元鲸鱼娘，网友二创形象"
+                width={560}
+                height={640}
+                loading="eager"
+                decoding="async"
+              />
+              <div className="ff-art-chip">
+                <strong>DeepSeek 大肥鱼</strong>
+                <small>fan-made · deep-sea edition</small>
+              </div>
+            </div>
+          </div>
         </motion.section>
 
         {/* Asymmetric dashboard */}

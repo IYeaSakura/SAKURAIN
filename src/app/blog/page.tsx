@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import fs from "fs";
 import path from "path";
-import BlogPage from "@/components/blog/BlogPage";
-import { getAllPosts, getAllTags } from "@/lib/content/blog";
+import BlogPageLoader from "@/components/blog/BlogPageLoader";
 import type { SiteData } from "@/types";
 
 export const metadata: Metadata = {
@@ -25,22 +24,11 @@ function getFooterData(): SiteData["footer"] | null {
   }
 }
 
-/**
- * Blog list —— true SSG.
- * Parses content/blog/*.md via the content pipeline at build time and
- * injects data into the client presentation component as props (no fetch /blog/*.json).
- */
+/** 博客列表 —— 静态壳，文章数据在浏览器里从 sakurain-api 实时读取。 */
 export default function Page() {
-  const posts = getAllPosts();
-  const tags = getAllTags();
   const footer = getFooterData();
 
   return (
-    <BlogPage
-      posts={posts}
-      tags={tags}
-      description={BLOG_DESCRIPTION}
-      footer={footer}
-    />
+    <BlogPageLoader description={BLOG_DESCRIPTION} footer={footer} />
   );
 }

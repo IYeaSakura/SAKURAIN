@@ -2453,3 +2453,468 @@ html[data-docs-reader='1'] .site-island {
   }
   .loader-shine { opacity: 0.2; }
 }
+
+/* ============================================================
+   ABYSSAL BLOOM · 2026-12 视觉改版
+   深海蓝 + 樱花粉 + 玻璃层。默认预设生效，终端预设保持原样。
+   ============================================================ */
+
+:root {
+  --font-display: 'Inter', 'SF Pro Display', 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  --ff-radius: 26px;
+  --ff-ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ff-line: color-mix(in srgb, var(--border-subtle) 78%, transparent);
+  --ff-shadow-card: 0 28px 70px -34px rgba(1, 6, 22, 0.62), inset 0 1px 0 color-mix(in srgb, white 12%, transparent);
+}
+
+html:not([data-preset="terminal"]) {
+  --font-primary: var(--font-display);
+  --apple-font-stack: var(--font-display);
+  /* 展示字体取代旧的像素字体，让各页标题与标签保持一致的新视觉 */
+  --font-pixel: var(--font-display);
+}
+
+/* 旧页面的硬边卡片统一成深海玻璃卡片，终端预设保持原样 */
+html:not([data-preset="terminal"]) [style*="box-shadow: 3px 3px 0 var(--border-subtle)"],
+html:not([data-preset="terminal"]) [style*="box-shadow: 4px 4px 0 var(--border-subtle)"],
+html:not([data-preset="terminal"]) [style*="box-shadow: 6px 6px 0 var(--border-subtle)"],
+html:not([data-preset="terminal"]) [style*="box-shadow: 8px 8px 0 var(--border-subtle)"],
+html:not([data-preset="terminal"]) [style*="box-shadow: 3px 3px 0 var(--accent-primary)"],
+html:not([data-preset="terminal"]) [style*="box-shadow: 4px 4px 0 var(--accent-primary)"],
+html:not([data-preset="terminal"]) [style*="box-shadow: 8px 8px 0 var(--accent-primary)"] {
+  border-color: var(--ff-line) !important;
+  border-radius: var(--ff-radius) !important;
+  box-shadow: var(--ff-shadow-card) !important;
+}
+
+/* 深海底色：三团极光叠在主题底色上，随主题切换自动适配 */
+html:not([data-preset="terminal"]) body {
+  background:
+    radial-gradient(1100px 760px at 8% -8%, color-mix(in srgb, var(--accent-primary) 20%, transparent), transparent 60%),
+    radial-gradient(1000px 700px at 96% 4%, color-mix(in srgb, var(--accent-secondary) 16%, transparent), transparent 58%),
+    radial-gradient(900px 700px at 48% 112%, color-mix(in srgb, var(--accent-tertiary) 14%, transparent), transparent 62%),
+    var(--bg-primary);
+  background-attachment: fixed;
+}
+
+/* 原来的方格换成细星尘，中心聚光、边缘淡出 */
+html:not([data-preset="terminal"]) body::before {
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text-primary) 22%, transparent) 1px, transparent 1.6px);
+  background-size: 34px 34px;
+  opacity: 0.55;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, black 10%, transparent 78%);
+}
+
+/* 卡片统一成玻璃质感；!important 用来压住组件里的内联硬边样式 */
+html:not([data-preset="terminal"]) .brutal-card,
+html:not([data-preset="terminal"]) .apple-bento {
+  border-radius: var(--ff-radius) !important;
+  border: 1px solid var(--ff-line) !important;
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--bg-card) 86%, transparent),
+    color-mix(in srgb, var(--bg-secondary) 70%, transparent)
+  ) !important;
+  box-shadow: var(--ff-shadow-card) !important;
+  backdrop-filter: blur(22px) saturate(1.15);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+  transition: transform 0.45s var(--ff-ease), border-color 0.35s ease, box-shadow 0.45s var(--ff-ease);
+}
+
+html:not([data-preset="terminal"]) .brutal-card:hover,
+html:not([data-preset="terminal"]) .apple-bento:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--accent-primary) 42%, var(--border-subtle)) !important;
+  box-shadow:
+    0 34px 80px -30px rgba(1, 6, 22, 0.7),
+    0 0 0 1px color-mix(in srgb, var(--accent-primary) 20%, transparent),
+    inset 0 1px 0 color-mix(in srgb, white 15%, transparent) !important;
+}
+
+html:not([data-preset="terminal"]) .kicker {
+  color: color-mix(in srgb, var(--text-muted) 78%, var(--accent-primary));
+  letter-spacing: 0.22em;
+  font-weight: 500;
+}
+
+html:not([data-preset="terminal"]) .kicker::before {
+  width: 6px;
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent-primary);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent-primary) 80%, transparent);
+}
+
+html:not([data-preset="terminal"]) .section-rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent-primary) 80%, transparent),
+    color-mix(in srgb, var(--accent-secondary) 50%, transparent) 40%,
+    transparent
+  );
+  opacity: 0.55;
+}
+
+html:not([data-preset="terminal"]) .hero-mark {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  text-shadow: none;
+}
+
+/* 顶部岛屿：同样的玻璃语言，内部小控件收成细边圆角 */
+html:not([data-preset="terminal"]) .island-shell {
+  border-radius: 26px;
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 26%, var(--border-subtle));
+  background: color-mix(in srgb, var(--bg-card) 72%, transparent);
+  box-shadow:
+    0 18px 50px -24px rgba(1, 6, 22, 0.65),
+    inset 0 1px 0 color-mix(in srgb, white 14%, transparent);
+  backdrop-filter: blur(26px) saturate(1.3);
+  -webkit-backdrop-filter: blur(26px) saturate(1.3);
+  font-family: var(--font-display);
+}
+
+html:not([data-preset="terminal"]) .island-shell .border-2 {
+  border-width: 1px !important;
+  border-radius: 14px;
+  border-color: color-mix(in srgb, var(--border-subtle) 72%, transparent) !important;
+}
+
+html:not([data-preset="terminal"]) footer {
+  background-color: transparent !important;
+}
+
+html:not([data-preset="terminal"]) footer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    60% 80% at 50% 100%,
+    color-mix(in srgb, var(--accent-primary) 14%, transparent),
+    transparent 70%
+  );
+}
+
+/* ============================================================
+   HOME HERO · 大肥鱼与深海樱花
+   ============================================================ */
+
+.ff-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(280px, 0.88fr);
+  gap: clamp(2rem, 4.5vw, 4.5rem);
+  align-items: center;
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.ff-hero::before {
+  content: '';
+  position: absolute;
+  inset: -16% -8%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 78% 34%, color-mix(in srgb, var(--accent-primary) 26%, transparent), transparent 44%),
+    radial-gradient(circle at 8% 82%, color-mix(in srgb, var(--accent-secondary) 20%, transparent), transparent 42%);
+  filter: blur(8px);
+  opacity: 0.85;
+}
+
+.ff-hero-copy {
+  min-width: 0;
+}
+
+.ff-hero-kicker {
+  margin-bottom: 1.35rem;
+}
+
+.ff-hero-title {
+  margin: 0 0 1.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.7rem, 6.1vw, 5.5rem);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.068em;
+  color: var(--text-primary);
+  text-wrap: balance;
+}
+
+.ff-hero-gradient {
+  display: inline;
+  background: linear-gradient(
+    100deg,
+    var(--accent-primary) 0%,
+    var(--accent-tertiary) 46%,
+    var(--accent-secondary) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.ff-hero-title em {
+  font-family: Georgia, 'Times New Roman', 'Songti SC', serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  color: var(--accent-secondary);
+}
+
+.ff-hero-lead {
+  max-width: 34rem;
+  margin: 0;
+  font-size: clamp(1rem, 1.15vw, 1.16rem);
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.ff-hero-note {
+  margin: 0.7rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.ff-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.9rem;
+}
+
+.ff-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 2.8rem;
+  padding: 0.72rem 1.25rem;
+  border: 1px solid var(--ff-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-card) 62%, transparent);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  transition: transform 0.3s var(--ff-ease), border-color 0.3s ease, background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.ff-cta:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent-primary) 55%, var(--border-subtle));
+  background: color-mix(in srgb, var(--bg-card) 82%, transparent);
+}
+
+.ff-cta-primary {
+  border-color: transparent;
+  background: linear-gradient(110deg, var(--accent-primary), var(--accent-tertiary) 58%, var(--accent-secondary));
+  color: var(--bg-primary);
+  box-shadow: 0 16px 38px -16px color-mix(in srgb, var(--accent-primary) 75%, transparent);
+}
+
+.ff-cta-primary:hover {
+  border-color: transparent;
+  background: linear-gradient(110deg, var(--accent-primary), var(--accent-tertiary) 50%, var(--accent-secondary));
+  box-shadow: 0 20px 46px -16px color-mix(in srgb, var(--accent-primary) 85%, transparent);
+}
+
+.ff-hero-art {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 470px;
+}
+
+.ff-art-orbit {
+  position: absolute;
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 42%, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.ff-art-orbit-a {
+  width: 112%;
+  aspect-ratio: 1;
+  opacity: 0.32;
+  animation: ff-spin 38s linear infinite;
+}
+
+.ff-art-orbit-a::before,
+.ff-art-orbit-b::before {
+  content: '';
+  position: absolute;
+  top: 8%;
+  left: 18%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  box-shadow: 0 0 26px var(--accent-primary);
+}
+
+.ff-art-orbit-b {
+  width: 86%;
+  aspect-ratio: 1;
+  border-color: color-mix(in srgb, var(--accent-secondary) 42%, transparent);
+  opacity: 0.4;
+  animation: ff-spin 52s linear infinite reverse;
+}
+
+.ff-art-orbit-b::before {
+  top: auto;
+  bottom: 12%;
+  left: auto;
+  right: 18%;
+  background: var(--accent-secondary);
+  box-shadow: 0 0 26px var(--accent-secondary);
+}
+
+.ff-art-stage {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 392px);
+  aspect-ratio: 7 / 8;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, var(--border-subtle));
+  border-radius: 42px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent-primary) 28%, transparent), transparent 56%),
+    linear-gradient(160deg, color-mix(in srgb, var(--bg-card) 88%, transparent), color-mix(in srgb, var(--bg-secondary) 72%, transparent));
+  box-shadow:
+    0 40px 90px -34px rgba(41, 96, 255, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(22px) saturate(1.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.2);
+}
+
+.ff-art-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(2, 7, 20, 0.5), transparent 44%);
+}
+
+.ff-art-stage img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 26px 30px rgba(1, 6, 22, 0.42));
+  animation: ff-float 7s ease-in-out infinite;
+}
+
+.ff-art-chip {
+  position: absolute;
+  left: 6%;
+  bottom: 5.5%;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+  background: rgba(5, 10, 23, 0.52);
+  color: #f4f8ff;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ff-art-chip strong {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.ff-art-chip small {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #b9c9ec;
+}
+
+@keyframes ff-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes ff-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1023px) {
+  .ff-hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.4rem;
+  }
+
+  .ff-hero-art {
+    min-height: 0;
+  }
+
+  .ff-art-stage {
+    width: min(70vw, 340px);
+  }
+}
+
+@media (max-width: 640px) {
+  .ff-hero {
+    margin-bottom: 2.7rem;
+  }
+
+  .ff-hero-title {
+    font-size: clamp(2.6rem, 13vw, 3.7rem);
+  }
+
+  .ff-hero-actions {
+    margin-top: 1.4rem;
+  }
+
+  .ff-art-stage {
+    width: min(76vw, 300px);
+    border-radius: 32px;
+  }
+
+  .ff-hero > .ff-hero-art {
+    margin-top: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-art-stage img,
+  .ff-art-orbit-a,
+  .ff-art-orbit-b {
+    animation: none !important;
+  }
+}

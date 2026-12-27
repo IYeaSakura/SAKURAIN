@@ -19,6 +19,7 @@ import { ArticleSidebar } from './components/ArticleSidebar';
 import { FloatingToolbar } from './components/FloatingToolbar';
 import { CommentSection } from '@/components/comments/CommentSection';
 import { formatDateDetail, getReadingTime, getWordCount } from './utils';
+import { getArticlePath } from '@/lib/api/articles';
 import type { BlogPost } from './types';
 
 interface BlogPostPageProps {
@@ -72,7 +73,7 @@ function BlogPostContent({ post, allPosts }: BlogPostPageProps) {
   };
 
   const handleNavigate = (targetSlug: string) => {
-    navigate(`/blog/${targetSlug}`);
+    navigate(getArticlePath(targetSlug));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

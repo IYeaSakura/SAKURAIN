@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import HomePageLoader from "@/components/HomePageLoader";
 import { getAllNotes } from "@/lib/content/notes";
-import { getAllPosts } from "@/lib/content/blog";
 
 /**
  * Home page —— Server Component shell.
@@ -17,6 +16,5 @@ export const metadata: Metadata = {
 
 export default function Page() {
   const notes = getAllNotes();
-  const posts = getAllPosts();
-  return <HomePageLoader notes={notes} posts={posts} />;
+  return <HomePageLoader notes={notes} />;
 }

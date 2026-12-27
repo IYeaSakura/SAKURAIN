@@ -13,6 +13,7 @@ import { Calendar, Clock, ArrowRight, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type { BlogPost } from '../types';
 import { formatDateCard, getReadingTime } from '../utils';
+import { getArticlePath } from '@/lib/api/articles';
 import { useAnimationEnabled, useTranslation } from '@/hooks';
 
 interface BlogCardProps {
@@ -39,7 +40,7 @@ export const BlogCard = memo(function BlogCard({
 
   const handleClick = () => {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    navigate(`/blog/${post.slug}`);
+    navigate(getArticlePath(post.slug));
   };
 
   return (

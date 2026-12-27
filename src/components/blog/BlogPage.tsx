@@ -19,7 +19,7 @@ import { BlogCard } from './components/BlogCard';
 import { BlogListItem } from './components/BlogListItem';
 import { BlogTagCloud } from '@/components/BlogTagCloud';
 import type { BlogPost } from './types';
-import type { BlogTag } from '@/lib/content/blog';
+import type { BlogTag } from './types';
 
 interface BlogPageProps {
   /** 全部文章（服务端内容管线注入，按日期倒序，不含正文） */

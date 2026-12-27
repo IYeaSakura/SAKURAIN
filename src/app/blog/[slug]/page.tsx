@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import BlogPostPage from "@/components/blog/BlogPostPage";
+import LegacyBlogRedirect from "@/components/blog/LegacyBlogRedirect";
 import { getAllPosts, getPostBySlug } from "@/lib/content/blog";
 
 interface PageProps {
@@ -39,20 +38,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-/**
- * 博客详情 —— 真正 SSG。
- * 服务端读取 md 原文，以 props 传给客户端渲染组件（不再 fetch .md）。
- */
+/** 旧的 /blog/<slug> 链接保留，统一跳到运行时文章页。 */
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
-  const post = getPostBySlug(slug);
-
-  if (!post) {
-    notFound();
-  }
-
-  // 列表数据用于上一篇/下一篇与相关文章（不含正文）
-  const allPosts = getAllPosts();
-
-  return <BlogPostPage post={post} allPosts={allPosts} />;
+  return <LegacyBlogRedirect slug={slug} />;
 }
