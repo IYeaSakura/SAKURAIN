@@ -137,7 +137,6 @@ interface ApiStatusPayload {
 }
 
 interface FriendsConfig {
-  builtinCheck?: { enabled?: boolean };
   api?: {
     enabled?: boolean;
     baseUrl?: string;

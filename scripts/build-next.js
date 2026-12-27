@@ -6,7 +6,7 @@ import fs from 'fs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
-const isCI = Boolean(process.env.CI || process.env.SKIP_FRIEND_CHECK);
+const isCI = Boolean(process.env.CI);
 
 /**
  * Cross-platform wrapper for `next build` that bumps the V8 heap limit.
@@ -25,7 +25,7 @@ if (!existingOptions.includes('--max-old-space-size')) {
 // shim on Windows, so pointing at the package's declared bin avoids cross-platform
 // spawn issues.
 const nextBin = path.resolve(__dirname, '../node_modules/next/dist/bin/next');
-const result = spawnSync(process.execPath, [nextBin, 'build'], {
+const result = spawnSync(process.execPath, [nextBin, 'build', '--turbopack'], {
   stdio: 'inherit',
   env: process.env,
 });

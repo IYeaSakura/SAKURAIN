@@ -43,7 +43,7 @@
 - **SSG 优先**: 构建期预渲染约 57 个页面；动态 API 由独立的 `sakurain-api` 服务提供。
 - **后端 API**: 评论、弹幕、朋友圈订阅、菜谱数据、歌词与友链由 `sakurain-api`（`https://api.sakurain.net`）提供；本仓库不包含 EdgeOne Functions。
 - **静态导出**: `next.config.ts` 使用 `output: "export"` 与 `distDir: "dist"`；EdgeOne Pages 直接部署 `dist/` 目录，彻底规避 SSR Node 函数包体积限制。
-- **Turbopack 开发**: 按需编译，冷启动快，路由首次访问后即可即时响应。
+- **Turbopack 构建与开发**: 开发时按需编译、冷启动快；生产构建耗时约降到 Webpack 的一半。
 - **Mounted 门控模式**: 通过 `MobileContext` 与 `useMobileMounted` 统一防止水合不匹配。
 
 ---
@@ -86,7 +86,7 @@ SAKURAIN-TECH/
 │   └── types/                        # 类型声明
 ├── content/                          # 托管内容单一可信源（博客、随笔、文档、数据、配置、简历）
 ├── public/                           # 静态资源（图片、音乐、字体、地图数据、生成内容）
-├── scripts/                          # 构建与辅助脚本（播放列表、语言统计、内容同步、友链检查、主题、构建、维护页、站点地图）
+├── scripts/                          # 构建与辅助脚本（内容同步、主题、构建、维护页、播放列表、语言统计、站点地图）
 ├── edgeone.json                      # EdgeOne Pages 部署配置
 ├── next.config.ts                    # Next.js 配置
 ├── package.json                      # npm 脚本与依赖
@@ -156,8 +156,9 @@ Next.js 开发服务器在 `http://localhost:3000` 启动，默认启用 Turbopa
 | 命令 | 说明 |
 |------|------|
 | `npm run dev` | 使用 Turbopack 启动 Next.js 开发服务器 |
-| `npm run build` | 执行所有构建脚本，然后执行 `next build` |
+| `npm run build` | 同步内容、生成主题、执行 `next build` 并应用维护页 |
 | `npm run build:fast` | 仅执行 `next build`，跳过所有构建脚本 |
+| `npm run generate-language-stats` | 重算首页使用的语言统计 |
 | `npm run submit-sitemap` | 将生成的站点地图提交给搜索引擎 |
 | `npm run start` | 启动生产预览服务器 |
 | `npm run lint` | 运行 ESLint |
@@ -187,16 +188,23 @@ Next.js 开发服务器在 `http://localhost:3000` 启动，默认启用 Turbopa
 npm run build
 ```
 
-构建流程按顺序执行以下步骤，前一步成功才会继续下一步：
+构建流程刻意保持精简，以缩短 EdgeOne Pages 的构建时间。按顺序执行以下四步，前一步成功才会继续下一步：
 
-1. **`generate-playlist.js`**：扫描 `public/music/`，生成 `content/data/playlist.json`。
-2. **`calculate-language-stats.js`**：重算首页使用的语言统计。
-3. **`sync-content-to-public.js`**：将托管内容（`content/data/*`、`content/docs/*`、`content/config/*`、`content/resume/*`）复制到 `public/`，并根据 `content/docs-index.json` 生成 `public/data/docs.json`。
-4. **`check-friends.js`**：检查友链连通性，更新 `public/data/friends.json` 的在线/离线状态并去重 URL。
-5. **`generate-color-themes.js`**：重新生成主题 CSS 与配置。
-6. **`build-next.js`**：包装 `next build`，将静态页面与 RSS/Atom/JSON 订阅源导出到 `dist/`，并复制 EdgeOne Pages 需要的元数据。
-7. **`apply-maintenance.js`**：当 `maintenance.json` 启用时写入维护页。
-8. **`submit-sitemap.js`**：将生成的站点地图提交给搜索引擎。
+1. **`sync-content-to-public.js`**：将托管内容（`content/data/*`、`content/docs/*`、`content/config/*`、`content/resume/*`）复制到 `public/`，并根据 `content/docs-index.json` 生成 `public/data/docs.json`。
+2. **`generate-color-themes.js`**：重新生成主题 CSS 与配置。
+3. **`build-next.js`**：包装 `next build`，将静态页面与 RSS/Atom/JSON 订阅源导出到 `dist/`，并复制 EdgeOne Pages 需要的元数据。
+4. **`apply-maintenance.js`**：当 `maintenance.json` 启用时写入维护页。
+
+`build-next.js` 使用 `next build --turbopack`，不再走 Webpack 构建。本项目实测 Turbopack 构建约 60–70 秒，Webpack 约 105 秒，页面实际加载的压缩脚本体积仅增加约 5%。
+
+音乐扫描、语言统计、站点地图提交和友链探测都不再属于生产构建，输入变化时手动执行：
+
+- `npm run generate-playlist`：按 `public/music/` 刷新 `content/data/playlist.json`。
+- `npm run generate-language-stats`：刷新 `content/data/language-stats.json`。
+- `npm run submit-sitemap`：构建后提交站点地图（需配置对应 API 密钥）。
+- `npm run generate-music-site`：生成独立的 `dist-music/` 镜像。
+
+友链状态在运行时由 `sakurain-api` 提供，构建期不再探测友链；生产构建不会发起外网请求。
 
 由于项目使用 `output: "export"`，不生成 SSR Node 函数包。动态 API 由单独部署的 `sakurain-api` 提供，不属于 Next.js 构建产物。
 
@@ -210,15 +218,10 @@ npm run build:fast
 
 | 阶段 | 说明 |
 |------|------|
-| 1. 播放列表生成 | 扫描 `public/music/` 并写入 `content/data/playlist.json` |
-| 2. 语言统计 | 重算语言统计 |
-| 3. 内容同步 | 将 `content/` 复制到 `public/` |
-| 4. 友链检查 | 检查友链连通性并去重 |
-| 5. 主题生成 | 重新生成主题 CSS 与配置 |
-| 6. 编译 | TypeScript 编译与打包优化 |
-| 7. 静态生成 | 约 57 个页面导出为静态 HTML 到 `dist/` |
-| 8. 维护页 | `maintenance.json` 启用时覆盖 HTML 为维护页 |
-| 9. 站点地图提交 | 提交 sitemap 给搜索引擎 |
+| 1. 内容同步 | 将 `content/` 复制到 `public/` |
+| 2. 主题生成 | 重新生成主题 CSS 与配置 |
+| 3. 编译与导出 | `next build` 编译并导出约 57 个静态页面到 `dist/` |
+| 4. 维护页 | `maintenance.json` 启用时覆盖 HTML 为维护页 |
 
 ### EdgeOne Pages 部署
 
@@ -256,7 +259,7 @@ npm run build:fast
 ### 优化策略
 
 - **SSG 优先渲染**: 构建期预渲染约 57 个页面，降低内容页运行时服务器负载。
-- **Turbopack 开发**: 开发环境冷启动快、按需编译。
+- **Turbopack 构建与开发**: 开发环境冷启动快、按需编译，生产构建也明显更快。
 - **优化包导入**: `next.config.ts` 中为 `lucide-react`、`framer-motion` 配置 `optimizePackageImports`，减少打包体积。
 - **自托管字体**: JetBrains Mono、VT323、Press Start 2P 等字体本地化，避免境外网络阻塞。
 - **图片优化**: 尽量使用 Next.js Image 组件；大型音频文件作为静态资源提供。
@@ -338,7 +341,7 @@ mood: "happy"
 
 ### 构建失败：`Cannot find module '../chunks/ssr/[turbopack]_runtime.js'`
 
-**原因**: Turbopack dev 缓存与 webpack 生产构建共用 `.next/`，导致缓存污染。
+**原因**: Turbopack 缓存过期，或旧的构建产物混在一起。
 
 **解决**:
 
@@ -356,12 +359,6 @@ npm run build
 ```ts
 allowedDevOrigins: ["localhost", "127.0.0.1"]
 ```
-
-### `npm run build` 卡在友链检查
-
-**原因**: `check-friends.js` 会向每个友链发起 HTTPS 请求。
-
-**解决**: 脚本已使用多线程与 URL 去重；网络较慢时可使用 `npm run build:fast` 跳过。CI/CD 环境需确保允许出站 HTTPS。
 
 ### 写 API 返回 `Invalid signature`
 

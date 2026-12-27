@@ -24,6 +24,12 @@ const nextConfig: NextConfig = {
     webpackBuildWorker: true,
   },
 
+  turbopack: {
+    resolveAlias: {
+      "@spz-loader/core": "./src/lib/stubs/spz-loader-stub.js",
+    },
+  },
+
   webpack: (config) => {
     // Replace @spz-loader/core with a stub. The real package contains
     // Emscripten output with octal escape sequences inside template strings,

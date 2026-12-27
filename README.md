@@ -28,7 +28,7 @@ A personal brand portal built with Next.js 15 App Router, deployed on Tencent Cl
 - **Notes**: Short-form timestamped notes with mood tags and automatic archive indexes.
 - **Docs**: Multi-level documentation courses and rules served through a catch-all SSG route.
 - **Feeds**: Built-in RSS 2.0, Atom, and JSON Feed routes at `/feed.xml`, `/atom.xml`, and `/feed.json`.
-- **Sitemap & Robots**: Auto-generated `sitemap.xml` and a static `public/robots.txt` gentleman's-agreement file. The build can push URLs to Bing (primary), Baidu, and Google Search Console via `scripts/submit-sitemap.js`.
+- **Sitemap & Robots**: Auto-generated `sitemap.xml` and a static `public/robots.txt` gentleman's-agreement file. `scripts/submit-sitemap.js` can push URLs to Bing (primary), Baidu, and Google Search Console manually when configured.
 
 ### Interactive Experiences
 
@@ -43,7 +43,7 @@ A personal brand portal built with Next.js 15 App Router, deployed on Tencent Cl
 - **SSG-First**: ~57 pages prerendered at build time; dynamic APIs are served by the separate `sakurain-api` service.
 - **Backend APIs**: Comments, danmaku, friends-circle feeds, kitchen data, lyrics, and friend links are served by `sakurain-api` (`https://api.sakurain.net`). This repository ships no EdgeOne Functions.
 - **Static Export**: `next.config.ts` uses `output: "export"` with `distDir: "dist"`; EdgeOne Pages deploys the `dist/` directory directly, eliminating the SSR Node function package entirely.
-- **Turbopack Dev**: Fast cold-start dev server with on-demand route compilation.
+- **Turbopack Build & Dev**: Fast cold-start dev server and a production build that completes in about half the time of Webpack on EdgeOne.
 - **Mounted Gate Pattern**: Unified hydration-mismatch prevention via `MobileContext` and `useMobileMounted`.
 
 ---
@@ -141,9 +141,11 @@ SAKURAIN-TECH/
 │   └── cesium/                       # Generated Cesium runtime assets (gitignored)
 ├── scripts/                          # Build and auxiliary scripts
 │   ├── generate-playlist.js          # Scan music files and build playlist.json (use --static-site for dist-music)
+│   ├── calculate-language-stats.js    # Refresh the home-page language statistics
 │   ├── sync-content-to-public.js     # Copy managed content from content/ to public/
-│   ├── check-friends-connectivity.js # Multi-threaded friend-link health checker
+│   ├── generate-color-themes.js      # Regenerate theme CSS from color-themes.json
 │   ├── build-next.js                 # Wrapped next build for EdgeOne Pages
+│   ├── apply-maintenance.js          # Apply the maintenance gate when enabled
 │   └── submit-sitemap.js             # Multi-engine sitemap submission
 ├── edgeone.json                      # EdgeOne Pages deployment config
 ├── next.config.ts                    # Next.js configuration
@@ -224,8 +226,9 @@ The Next.js dev server starts at `http://localhost:3000` with Turbopack enabled.
 | Command | Description |
 |---------|-------------|
 | `npm run dev` | Start Next.js dev server with Turbopack |
-| `npm run build` | Run all build scripts, then `next build` |
+| `npm run build` | Sync content, regenerate themes, run `next build`, apply maintenance |
 | `npm run build:fast` | Run `next build` only, skipping all build scripts |
+| `npm run generate-language-stats` | Recompute the home-page language statistics |
 | `npm run submit-sitemap` | Submit the generated sitemap to configured search engines |
 | `npm run generate-playlist` | Scan `public/music/` and generate `content/data/playlist.json` (no `dist-music`) |
 | `npm run generate-music-site` | Manually generate the standalone media mirror at `dist-music/` |
@@ -256,16 +259,23 @@ To test against a local backend, run `sakurain-api` separately and point `API_BA
 npm run build
 ```
 
-The build workflow runs the following steps in order. Each step must succeed before the next one starts:
+The build workflow is deliberately small so EdgeOne Pages builds stay fast. It runs four steps in order; each must succeed before the next one starts:
 
-1. **`generate-playlist.js`**: Scans `public/music/` and generates `content/data/playlist.json`. It does not create `dist-music`; use `npm run generate-music-site` manually when you need that standalone media mirror.
-2. **`calculate-language-stats.js`**: Recomputes the language statistics used by the home page.
-3. **`sync-content-to-public.js`**: Copies managed content (`content/data/*`, `content/docs/*`, `content/config/*`, `content/resume/*`) into `public/`, and generates `public/data/docs.json` from `content/docs-index.json`.
-4. **`check-friends.js`**: Multi-threaded friend-link health checker that updates `public/data/friends.json` with online/offline/maintenance status while deduplicating URLs.
-5. **`generate-color-themes.js`**: Regenerates the color-theme CSS and configuration files.
-6. **`build-next.js`**: Wraps `next build` with extra heap memory, exports static pages and feeds to `dist/`, and copies required metadata files for EdgeOne Pages.
-7. **`apply-maintenance.js`**: Applies the maintenance gate when `maintenance.json` is enabled.
-8. **`submit-sitemap.js`**: Pushes the generated sitemap to Bing (primary), Baidu, and/or Google Search Console based on `SEARCH_ENGINE_SUBMIT`.
+1. **`sync-content-to-public.js`**: Copies managed content (`content/data/*`, `content/docs/*`, `content/config/*`, `content/resume/*`) into `public/`, and generates `public/data/docs.json` from `content/docs-index.json`.
+2. **`generate-color-themes.js`**: Regenerates the color-theme CSS and configuration files.
+3. **`build-next.js`**: Wraps `next build` with extra heap memory, exports static pages and feeds to `dist/`, and copies required metadata files for EdgeOne Pages.
+4. **`apply-maintenance.js`**: Applies the maintenance gate when `maintenance.json` is enabled.
+
+`build-next.js` runs `next build --turbopack` rather than the Webpack build. On this project the Turbopack build takes roughly 60–70 seconds instead of 105 seconds, and the actual compressed script payload per page is only about 5% larger.
+
+Music scanning, language statistics, sitemap submission, and friend-link probing are not part of the production build. Run them manually when their inputs change:
+
+- `npm run generate-playlist` — refresh `content/data/playlist.json` from `public/music/`.
+- `npm run generate-language-stats` — refresh `content/data/language-stats.json`.
+- `npm run submit-sitemap` — push the sitemap after a build, when the relevant API keys are configured.
+- `npm run generate-music-site` — build the standalone `dist-music/` mirror.
+
+Friend-link status is served by `sakurain-api` at runtime; the site no longer probes friend links during builds. The production build performs no outbound network requests.
 
 Because the project uses `output: "export"`, there is no SSR Node function package. Dynamic APIs are served by the separately deployed `sakurain-api` service and are not part of the Next.js build output.
 
@@ -279,15 +289,10 @@ npm run build:fast
 
 | Stage | Description |
 |-------|-------------|
-| 1. Playlist Generation | Scan `public/music/` and write `content/data/playlist.json` |
-| 2. Language Stats | Recompute language statistics |
-| 3. Content Sync | Copy `content/` to `public/` |
-| 4. Friends Check | Multi-threaded friend-link connectivity check with URL deduplication |
-| 5. Color Themes | Regenerate theme CSS and config |
-| 6. Compile | TypeScript compilation and bundle optimization |
-| 7. Static Generation | ~57 pages exported as static HTML to `dist/` |
-| 8. Maintenance Gate | If `maintenance.json` is enabled, overwrite every HTML page with the maintenance notice |
-| 9. Sitemap Submit | Push URLs to Bing/Baidu or sitemap to Google Search Console |
+| 1. Content Sync | Copy `content/` to `public/` |
+| 2. Color Themes | Regenerate theme CSS and config |
+| 3. Compile & Export | `next build` compiles and exports ~57 static pages to `dist/` |
+| 4. Maintenance Gate | If `maintenance.json` is enabled, overwrite every HTML page with the maintenance notice |
 
 ### EdgeOne Pages Deployment
 
@@ -343,7 +348,7 @@ Authentication, validation, and rate limiting for these endpoints are implemente
 ### Optimization Strategies
 
 - **SSG-First Rendering**: ~57 pages are prerendered at build time, eliminating runtime server load for content pages.
-- **Turbopack Development**: Fast cold-start and on-demand compilation during development.
+- **Turbopack Build & Development**: Fast cold-start and on-demand compilation in development, plus a significantly faster production build.
 - **Optimize Package Imports**: `next.config.ts` configures `optimizePackageImports` for `lucide-react` and `framer-motion` to reduce bundle size.
 - **Self-Hosted Fonts**: JetBrains Mono, VT323, and Press Start 2P fonts are self-hosted to eliminate external network blocking.
 - **Image Optimization**: Next.js Image component is used where possible; large audio files are served as static assets.
@@ -425,7 +430,7 @@ mood: "happy"
 
 ### Build Failure: `Cannot find module '../chunks/ssr/[turbopack]_runtime.js'`
 
-**Cause**: Turbopack dev cache and webpack production build share `.next/`, causing cache pollution.
+**Cause**: Stale Turbopack build cache or mixed old build outputs.
 
 **Solution**:
 
@@ -443,12 +448,6 @@ npm run build
 ```ts
 allowedDevOrigins: ["localhost", "127.0.0.1"]
 ```
-
-### `npm run build` Hangs on Friend Link Checks
-
-**Cause**: `check-friends.js` makes outbound HTTPS requests to every friend link.
-
-**Solution**: The script uses multi-threaded workers and URL deduplication to speed up checks. On slow networks, use `npm run build:fast` for local iteration, or set `SKIP_FRIEND_CHECK=true` to skip the check. For CI/CD, ensure outbound HTTPS is allowed.
 
 ### Write API Returns `Invalid signature`
 

@@ -2788,7 +2788,7 @@ html:not([data-preset="terminal"]) footer::before {
   position: relative;
   z-index: 1;
   width: min(100%, 392px);
-  aspect-ratio: 7 / 8;
+  aspect-ratio: 1 / 1;
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--accent-primary) 30%, var(--border-subtle));
   border-radius: 42px;

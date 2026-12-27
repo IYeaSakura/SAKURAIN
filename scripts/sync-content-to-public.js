@@ -92,7 +92,7 @@ function copyDir(source, target) {
 
 /**
  * Preserve auto-generated friend link check info when syncing the source file.
- * This lets check-friends-connectivity.js avoid re-probing every URL on every build.
+ * Runtime status comes from sakurain-api; the static copy is only a fallback.
  */
 function mergeFriendsCheckInfo(contentPath, publicPath) {
   const source = JSON.parse(fs.readFileSync(contentPath, 'utf-8'));

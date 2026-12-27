@@ -440,7 +440,7 @@ export const en: Dictionary = {
         lucide: 'Lightweight vector icons',
       },
       footerNote:
-        'Source code is hosted on GitHub. The build pipeline is: sync-content → check-friends → next build → submit-sitemap. All content source files live in the content/ directory and are synced to public/ at build time.',
+        'Source code is hosted on GitHub. The build pipeline is: sync-content → color-themes → next build → maintenance. All content source files live in the content/ directory and are synced to public/ at build time.',
     },
   },
   notFound: {

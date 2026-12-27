@@ -200,9 +200,9 @@ export default function HomePage({ notes }: HomePageProps) {
             <div className="ff-art-orbit ff-art-orbit-b" aria-hidden="true" />
             <div className="ff-art-stage">
               <img
-                src="/image/deepseek-fatfish.svg"
-                alt="DeepSeek 大肥鱼：蓝发鲸尾的原创二次元鲸鱼娘，网友二创形象"
-                width={560}
+                src="/image/deepseek-fatfish.webp"
+                alt="DeepSeek 大肥鱼：蓝发鲸尾的二次元鲸鱼娘，端着白米饭的网友二创形象"
+                width={640}
                 height={640}
                 loading="eager"
                 decoding="async"

@@ -1,14 +1,14 @@
 {
   "name": "sakurain-tech",
   "private": true,
-  "version": "26.1227.2",
+  "version": "26.1227.3",
   "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "node scripts/generate-playlist.js && node scripts/calculate-language-stats.js && node scripts/sync-content-to-public.js && node scripts/check-friends.js && node scripts/generate-color-themes.js && node scripts/build-next.js && node scripts/apply-maintenance.js && node scripts/submit-sitemap.js",
-    "build:fast": "next build",
-    "build:offline": "node scripts/build-offline.js",
+    "build": "node scripts/sync-content-to-public.js && node scripts/generate-color-themes.js && node scripts/build-next.js && node scripts/apply-maintenance.js",
+    "build:fast": "next build --turbopack",
     "generate-playlist": "node scripts/generate-playlist.js",
+    "generate-language-stats": "node scripts/calculate-language-stats.js",
     "generate-music-site": "node scripts/generate-playlist.js --static-site",
     "submit-sitemap": "node scripts/submit-sitemap.js",
     "start": "next start",

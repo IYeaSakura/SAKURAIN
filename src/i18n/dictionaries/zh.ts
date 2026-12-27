@@ -435,7 +435,7 @@ export const zh: Dictionary = {
         lucide: '轻量矢量图标',
       },
       footerNote:
-        '站点源码托管于 GitHub，构建流程为：sync-content → check-friends → next build → submit-sitemap。所有内容源文件保存在 content/ 目录，构建期同步到 public/。',
+        '站点源码托管于 GitHub，构建流程为：sync-content → color-themes → next build → maintenance。所有内容源文件保存在 content/ 目录，构建期同步到 public/。',
     },
   },
   notFound: {
