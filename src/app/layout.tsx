@@ -12,6 +12,7 @@ import "./globals.css";
 import "@/styles/color-themes.generated.css";
 import "@/styles/orrery-theme.css";
 import "@/styles/deep-sea-themes.css";
+import "@/styles/deep-sea-pages.css";
 import "./fonts/google-fonts.css";
 
 export const metadata: Metadata = {

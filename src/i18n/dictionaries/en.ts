@@ -347,20 +347,20 @@ export const en: Dictionary = {
   },
   about: {
     title: 'About',
-    subtitle: 'Full-stack developer · Algorithmic game theory · AI research',
-    role: 'Full-stack Dev · Algorithmic Game Theory · AI Research',
+    subtitle: 'Full-stack developer · Strategic interaction algorithms · AI research',
+    role: 'Full-stack Dev · Strategic Interaction Algorithms · AI Research',
     education: "Software Engineering · Bachelor's degree · CPC Member",
     techStack: 'Tech Stack',
     honors: 'Honors',
     contactTitle: "Let's build something",
     contactDesc:
-      'Interested in algorithmic game theory, full-stack development or AI projects? Feel free to reach out.',
+      'Interested in strategic interaction algorithms, full-stack development or AI projects? Feel free to reach out.',
     qq: 'QQ',
     qqQrLabel: 'QQ QR code — scan to add friend',
     qqQrClose: 'Close QQ QR code',
     backToHome: 'Back to Home',
     badges: {
-      gameTheoryChampion: 'Game Theory Champion',
+      gameTheoryChampion: 'Strategic Play Algorithm Champion',
       fullStack: 'Full-Stack Engineer',
       aiEngineering: 'AI Engineering',
       undergraduate: "Bachelor's degree",
@@ -380,16 +380,16 @@ export const en: Dictionary = {
     githubHeatmapHigh: 'More',
     achievements: {
       gameTheory2024: {
-        title: '2024 China University Computer Game Tournament',
+        title: '2024 China University Computer Strategic Play Tournament',
         subtitle: 'National Champion',
         description:
-          'Won the national championship through algorithm design and a high-performance game engine.',
+          'Won the national championship through algorithm design and a high-performance match engine.',
       },
       gameTheory2025: {
-        title: '2025 Computer Game Tournament',
+        title: '2025 Computer Strategic Play Tournament',
         subtitle: 'National Runner-up',
         description:
-          'Maintained top-tier competitiveness in national algorithmic game theory competitions for two consecutive years.',
+          'Maintained top-tier competitiveness in national strategic play competitions for two consecutive years.',
       },
       challengeCup2024: {
         title: '2024 Challenge Cup',

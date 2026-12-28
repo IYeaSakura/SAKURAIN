@@ -1585,7 +1585,7 @@ export default function FeedPage() {
 
   if (loading && allItems.length === 0) {
     return (
-      <div className="relative min-h-screen">
+      <div className="ff-feed relative min-h-screen">
         <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-32 lg:pt-36">
           <LoadingProgress loaded={loadingProgress.loaded} total={loadingProgress.total} />
         </main>
@@ -1594,7 +1594,7 @@ export default function FeedPage() {
   }
 
   return (
-    <div className="relative min-h-screen">
+    <div className="ff-feed relative min-h-screen">
       <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-32 lg:pt-36 pb-12">
         {/* Top toolbar */}
         <motion.div

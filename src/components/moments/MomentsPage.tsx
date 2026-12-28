@@ -100,6 +100,20 @@ export function MomentsPage() {
           <p className="text-sm sm:text-base" style={{ color: 'var(--text-secondary)' }}>
             {data.description}
           </p>
+          <div className="ff-moments-readout" style={{ display: 'none' }}>
+            <span>
+              <em>Entries</em>
+              <strong>{String(entries.length).padStart(2, '0')}</strong>
+            </span>
+            <span>
+              <em>Photos</em>
+              <strong>{String(allPhotos.length).padStart(2, '0')}</strong>
+            </span>
+            <span>
+              <em>Latest</em>
+              <strong>{entries[0]?.date.slice(0, 10) ?? '—'}</strong>
+            </span>
+          </div>
         </motion.header>
 
         {/* Moments feed */}

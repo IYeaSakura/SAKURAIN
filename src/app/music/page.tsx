@@ -103,7 +103,7 @@ function LyricsPanel({ lyrics, currentTime }: { lyrics: LyricLine[] | undefined;
   }, [activeIndex]);
 
   return (
-    <div className={`${styles.lyricsPanel} h-full flex flex-col`}>
+    <div className={`${styles.lyricsPanel} ff-lyrics-panel h-full flex flex-col`}>
       <div
         className="flex items-center justify-between p-3 border-b-2"
         style={{ borderColor: 'var(--border-subtle)' }}
@@ -316,7 +316,7 @@ export default function MusicPage() {
   }
 
   return (
-    <div className="h-dvh-safe overflow-hidden flex flex-col overscroll-none">
+    <div className="ff-player h-dvh-safe overflow-hidden flex flex-col overscroll-none">
       {/* Top header */}
       <header className="flex-none pt-20 lg:pt-24 px-4 sm:px-6 pb-2">
         <motion.div
@@ -363,7 +363,7 @@ export default function MusicPage() {
             transition={{ duration: 0.4, delay: 0.05 }}
             className="flex-none lg:flex-1 h-[38%] sm:h-[42%] lg:h-auto flex items-center justify-center"
           >
-            <div className={`${styles.coverStage} h-full aspect-square max-h-full`}>
+            <div className={`${styles.coverStage} ff-cover-stage h-full aspect-square max-h-full`}>
               <TrackArt key={currentSong.id} song={currentSong} isPlaying={isPlaying} className="w-full h-full" />
             </div>
           </motion.section>

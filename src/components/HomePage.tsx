@@ -241,7 +241,7 @@ export default function HomePage() {
     titleB: zh ? '记一点生活。' : 'and a little life.',
     lead: zh
       ? '算法博弈论、量化系统、Web 工程，还有一些没用的好玩东西。'
-      : 'Algorithmic game theory, quant systems and web engineering — plus a few useless, delightful things.',
+      : 'Algorithmic theory of strategic interaction, quant systems and web engineering — plus a few useless, delightful things.',
     reading: zh ? '阅读博客' : 'Read the blog',
     moments: zh ? '看看动态' : 'Moments',
     terminal: zh ? '终端模式' : 'Terminal',

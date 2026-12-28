@@ -10,7 +10,7 @@ import HomePageLoader from "@/components/HomePageLoader";
 export const metadata: Metadata = {
   title: "SAKURAIN | 2026",
   description:
-    "SAKURAIN's personal blog: algorithmic game theory, quantitative systems, data analysis, and Web engineering.",
+    "SAKURAIN's personal blog: strategic interaction algorithms, quantitative systems, data analysis, and Web engineering.",
 };
 
 export default function Page() {
