@@ -8,15 +8,13 @@
 import { useEffect, useState } from 'react';
 import KitchenPage from '@/components/kitchen/KitchenPage';
 import { fetchRecipes, type Recipe, type RecipeList } from '@/lib/api/kitchen';
+import { fetchSiteData } from '@/lib/api/site';
 import { InlineLoader } from '@/components/ui/page-loader';
 import type { SiteData } from '@/types';
 
-interface KitchenScreenProps {
-  footer: SiteData['footer'] | null;
-}
-
-export function KitchenScreen({ footer }: KitchenScreenProps) {
+export function KitchenScreen() {
   const [data, setData] = useState<RecipeList | null>(null);
+  const [footer, setFooter] = useState<SiteData['footer'] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -30,6 +28,20 @@ export function KitchenScreen({ footer }: KitchenScreenProps) {
       });
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteData((fresh) => {
+      if (active) setFooter(fresh.footer);
+    })
+      .then((result) => {
+        if (active) setFooter(result.footer);
+      })
+      .catch(console.error);
+    return () => {
+      active = false;
     };
   }, []);
 

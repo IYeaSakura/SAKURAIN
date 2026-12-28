@@ -4,8 +4,7 @@
  * Moments page —— WeChat Moments-style gallery timeline.
  *
  * Moments are grouped into a single-column feed where each entry has an avatar,
- * nickname, caption, image grid and location. Tapping any image opens the
- * lightbox viewer.
+ * nickname, caption and image grid. Tapping any image opens the lightbox viewer.
  */
 
 import { useEffect, useMemo, useState } from 'react';
@@ -15,10 +14,10 @@ import { ArrowLeft, Camera, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAnimationEnabled, useNavigation, useTranslation } from '@/hooks';
 import type { MomentData, MomentEntry, MomentImage } from '@/types';
 import { PageLoader } from '@/components/ui/page-loader';
-import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 import { CachedImage } from '@/components/ui/CachedImage';
+import { fetchMoments } from '@/lib/api/moments';
 
-const AVATAR_SRC = '/image/about/head.jpg';
+const AVATAR_SRC = '/image/whale-girl-05902477.webp';
 const NICKNAME = 'Hosakii.Wayn';
 
 export function MomentsPage() {
@@ -29,10 +28,7 @@ export function MomentsPage() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    cachedJson<MomentData>('/data/moments.json', {
-      ttl: CACHE_TTL.staticData,
-      onUpdate: setData,
-    })
+    fetchMoments(setData)
       .then(setData)
       .catch(console.error);
   }, []);
@@ -246,10 +242,19 @@ function MomentEntry({
     >
       {/* Avatar */}
       <div
-        className="shrink-0 w-12 h-12 overflow-hidden rounded-sm"
-        style={{ border: PIXEL_BORDER }}
+        className="shrink-0 w-12 h-12 overflow-hidden rounded-full"
+        style={{
+          background: 'radial-gradient(circle at 50% 38%, #16233d 0%, #070d1c 62%, #040812 100%)',
+          border: '1px solid color-mix(in srgb, var(--accent-primary) 48%, transparent)',
+          boxShadow: '0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 0 14px rgba(1, 5, 18, 0.45)',
+        }}
       >
-        <CachedImage eager src={AVATAR_SRC} alt={NICKNAME} className="w-full h-full object-cover" />
+        <CachedImage
+          eager
+          src={AVATAR_SRC}
+          alt={NICKNAME}
+          className="w-full h-full object-cover object-[50%_42%]"
+        />
       </div>
 
       {/* Content */}

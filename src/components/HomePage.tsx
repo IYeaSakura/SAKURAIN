@@ -22,15 +22,11 @@ import { MusicWidget } from '@/components/home/MusicWidget';
 import { OrbitField } from '@/components/home/OrbitField';
 import { useStylePreset, useNavigation, useTranslation } from '@/hooks';
 import type { SiteData } from '@/types';
-import type { Note } from '@/lib/content/notes';
 import type { BlogPost } from '@/components/blog/types';
 import { PageLoader } from '@/components/ui/page-loader';
 import { fetchArticles, getArticlePath } from '@/lib/api/articles';
-import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
-
-interface HomePageProps {
-  notes: Note[];
-}
+import { fetchNotes } from '@/lib/api/notes';
+import { fetchSiteData } from '@/lib/api/site';
 
 /** 桌面端与移动端统一的旋转时长（与 globals.css 中的 ff-art-spin 保持一致）。 */
 const SPIN_DURATION_MS = 800;
@@ -96,9 +92,10 @@ function LocalNow() {
   );
 }
 
-export default function HomePage({ notes }: HomePageProps) {
+export default function HomePage() {
   const [siteData, setSiteData] = useState<SiteData | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
+  const [notesCount, setNotesCount] = useState(0);
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [postsStatus, setPostsStatus] = useState<PostsStatus>('loading');
   const [spinning, setSpinning] = useState(false);
@@ -108,10 +105,7 @@ export default function HomePage({ notes }: HomePageProps) {
   const { setPreset } = useStylePreset();
 
   useEffect(() => {
-    cachedJson<SiteData>('/data/site-data.json', {
-      ttl: CACHE_TTL.staticData,
-      onUpdate: (fresh) => setSiteData(fresh),
-    })
+    fetchSiteData((fresh) => setSiteData(fresh))
       .then((data) => {
         setSiteData(data);
         setDataLoaded(true);
@@ -120,6 +114,22 @@ export default function HomePage({ notes }: HomePageProps) {
         console.error('Failed to load site data:', error);
         setDataLoaded(true);
       });
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchNotes((fresh) => {
+      if (!cancelled) setNotesCount(fresh.notes.length);
+    })
+      .then((payload) => {
+        if (!cancelled) setNotesCount(payload.notes.length);
+      })
+      .catch((error) => {
+        console.error('Failed to load notes count:', error);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -204,8 +214,8 @@ export default function HomePage({ notes }: HomePageProps) {
     titleA: zh ? '在代码与算法之间，' : 'Code, algorithms,',
     titleB: zh ? '记一点生活。' : 'and a little life.',
     lead: zh
-      ? '游戏算法、量化系统、Web 工程，还有一些没用的好玩东西。'
-      : 'Game algorithms, quant systems and web engineering — plus a few useless, delightful things.',
+      ? '算法博弈论、量化系统、Web 工程，还有一些没用的好玩东西。'
+      : 'Algorithmic game theory, quant systems and web engineering — plus a few useless, delightful things.',
     reading: zh ? '阅读博客' : 'Read the blog',
     moments: zh ? '看看动态' : 'Moments',
     terminal: zh ? '终端模式' : 'Terminal',
@@ -374,7 +384,7 @@ export default function HomePage({ notes }: HomePageProps) {
               <li>
                 <Link href="/dev-log">
                   <span>{copy.devLog}</span>
-                  <span>{notes.length}</span>
+                  <span>{notesCount}</span>
                 </Link>
               </li>
               <li>

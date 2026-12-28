@@ -5,14 +5,15 @@
  * 开头是身份，接着是技术栈、赛事经历和联系方式；不再用像素卡片和轮播堆信息。
  */
 
-import { useEffect, useState } from 'react';
-import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
+import { useEffect, useRef, useState } from 'react';
+import { fetchSiteData } from '@/lib/api/site';
 import {
+  X as CloseIcon,
   ChevronLeft,
   Mail,
 } from 'lucide-react';
-import { useNavigation, useTranslation } from '@/hooks';
-import { QQ_TEMP_CHAT_URL, SITE_META } from '@/config/site-meta';
+import { useNavigation, useTheme, useTranslation } from '@/hooks';
+import { SITE_META } from '@/config/site-meta';
 import { Footer } from '@/components/sections/Footer';
 import { GithubIcon } from '@/components/ui/GithubIcon';
 import type { SiteData } from '@/types';
@@ -110,21 +111,55 @@ function HonorImage({ slide }: { slide: AchievementSlide }) {
 
 export default function AboutPage() {
   const [footerData, setFooterData] = useState<SiteData['footer'] | null>(null);
+  const [qqOpen, setQqOpen] = useState(false);
+  const qqCloseRef = useRef<HTMLButtonElement>(null);
+  const qqTriggerRef = useRef<HTMLElement | null>(null);
   const { navigateTo } = useNavigation();
   const { t } = useTranslation();
+  const { theme } = useTheme();
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 
   useEffect(() => {
-    cachedJson<SiteData>('/data/site-data.json', {
-      ttl: CACHE_TTL.staticData,
-      onUpdate: (fresh) => setFooterData(fresh.footer),
-    })
+    fetchSiteData((fresh) => setFooterData(fresh.footer))
       .then((data) => setFooterData(data.footer))
       .catch(console.error);
   }, []);
+
+  useEffect(() => {
+    if (!qqOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    qqCloseRef.current?.focus({ preventScroll: true });
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setQqOpen(false);
+        return;
+      }
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        qqCloseRef.current?.focus({ preventScroll: true });
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (qqTriggerRef.current?.isConnected) {
+        qqTriggerRef.current.focus({ preventScroll: true });
+      }
+    };
+  }, [qqOpen]);
+
+  const openQq = () => {
+    qqTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setQqOpen(true);
+  };
 
   const achievements = getAchievementSlides(t);
   const badges = [
@@ -159,12 +194,16 @@ export default function AboutPage() {
               </a>
               <a href={SITE_META.x} target="_blank" rel="noopener noreferrer">
                 <XIcon className="w-4 h-4" />
-                X
+                X.com
               </a>
               <a href={`mailto:${SITE_META.email}`}>
                 <Mail className="w-4 h-4" />
                 Email
               </a>
+              <button type="button" onClick={openQq}>
+                <QqIcon className="w-4 h-4" />
+                {t.about.qq}
+              </button>
             </div>
           </div>
         </section>
@@ -211,21 +250,51 @@ export default function AboutPage() {
             </a>
             <a href={SITE_META.x} target="_blank" rel="noopener noreferrer">
               <XIcon className="w-4 h-4" />
-              X
+              X.com
             </a>
             <a href={`mailto:${SITE_META.email}`}>
               <Mail className="w-4 h-4" />
               Email
             </a>
-            <a href={QQ_TEMP_CHAT_URL} target="_blank" rel="noopener noreferrer">
+            <button type="button" onClick={openQq}>
               <QqIcon className="w-4 h-4" />
               {t.about.qq}
-            </a>
+            </button>
           </div>
         </section>
       </main>
 
       {footerData && <Footer data={footerData} />}
+
+      {qqOpen && (
+        <div
+          className="ff-modal-backdrop ff-qq-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setQqOpen(false);
+          }}
+        >
+          <div className="ff-qq-modal" role="dialog" aria-modal="true" aria-label={t.about.qqQrLabel}>
+            <button
+              ref={qqCloseRef}
+              type="button"
+              className="ff-qq-close"
+              aria-label={t.about.qqQrClose}
+              onClick={() => setQqOpen(false)}
+            >
+              <CloseIcon className="h-4 w-4" />
+            </button>
+            <img
+              className="ff-qq-image"
+              src={theme === 'light' ? '/image/about/qq-light.webp' : '/image/about/qq-dark.webp'}
+              alt={t.about.qqQrLabel}
+              width={900}
+              height={1632}
+              decoding="async"
+              draggable={false}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

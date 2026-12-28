@@ -5,16 +5,17 @@ import Link from 'next/link';
 import BlogPage from './BlogPage';
 import { PageLoader } from '@/components/ui/page-loader';
 import { buildBlogTags, fetchArticles } from '@/lib/api/articles';
+import { fetchSiteData } from '@/lib/api/site';
 import type { BlogPost } from './types';
 import type { SiteData } from '@/types';
 
 interface BlogPageLoaderProps {
   description: string;
-  footer: SiteData['footer'] | null;
 }
 
-export default function BlogPageLoader({ description, footer }: BlogPageLoaderProps) {
+export default function BlogPageLoader({ description }: BlogPageLoaderProps) {
   const [posts, setPosts] = useState<BlogPost[] | null>(null);
+  const [footer, setFooter] = useState<SiteData['footer'] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
@@ -33,6 +34,20 @@ export default function BlogPageLoader({ description, footer }: BlogPageLoaderPr
       cancelled = true;
     };
   }, [retryCount]);
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteData((fresh) => {
+      if (active) setFooter(fresh.footer);
+    })
+      .then((data) => {
+        if (active) setFooter(data.footer);
+      })
+      .catch(console.error);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   if (posts === null) {
     if (error) {

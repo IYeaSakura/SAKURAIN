@@ -332,15 +332,17 @@ export const en: Dictionary = {
   },
   about: {
     title: 'About',
-    subtitle: 'Full-stack developer · Game algorithm · AI research',
-    role: 'Full-stack Dev · Game Algorithm · AI Research',
+    subtitle: 'Full-stack developer · Algorithmic game theory · AI research',
+    role: 'Full-stack Dev · Algorithmic Game Theory · AI Research',
     education: "Software Engineering · Bachelor's degree · CPC Member",
     techStack: 'Tech Stack',
     honors: 'Honors',
     contactTitle: "Let's build something",
     contactDesc:
-      'Interested in game algorithms, full-stack development or AI projects? Feel free to reach out.',
+      'Interested in algorithmic game theory, full-stack development or AI projects? Feel free to reach out.',
     qq: 'QQ',
+    qqQrLabel: 'QQ QR code — scan to add friend',
+    qqQrClose: 'Close QQ QR code',
     backToHome: 'Back to Home',
     badges: {
       gameTheoryChampion: 'Game Theory Champion',
@@ -372,7 +374,7 @@ export const en: Dictionary = {
         title: '2025 Computer Game Tournament',
         subtitle: 'National Runner-up',
         description:
-          'Maintained top-tier competitiveness in national game algorithm competitions for two consecutive years.',
+          'Maintained top-tier competitiveness in national algorithmic game theory competitions for two consecutive years.',
       },
       challengeCup2024: {
         title: '2024 Challenge Cup',

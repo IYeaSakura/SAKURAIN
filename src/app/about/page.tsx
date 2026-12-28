@@ -9,7 +9,7 @@ import AboutPageLoader from '@/components/about/AboutPageLoader';
 export const metadata: Metadata = {
   title: 'About | SAKURAIN',
   description:
-    'About Hosakii.Wayn: full-stack development, game algorithms, and AI research, including tech stack, project data, and honors.',
+    'About Hosakii.Wayn: full-stack development, algorithmic game theory, and AI research, including tech stack, project data, and honors.',
 };
 
 export default function Page() {

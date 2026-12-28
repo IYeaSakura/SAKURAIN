@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import { getAllNotes, getNotesArchive } from "@/lib/content/notes";
 import NotesPage from "@/components/notes/NotesPage";
 
 /**
- * Dev Log —— true SSG.
- * Reads content/notes/posts/*.md via the server content pipeline at build time
- * and injects data into the client presentation component as props, with no runtime fetch.
+ * Dev Log —— 运行时从 sakurain-api 读取日志，静态导出只保留页面骨架。
  */
 export const metadata: Metadata = {
   title: "Dev Log — SAKURAIN",
@@ -13,8 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  const notes = getAllNotes();
-  const archive = getNotesArchive();
-
-  return <NotesPage notes={notes} months={archive.months} />;
+  return <NotesPage />;
 }

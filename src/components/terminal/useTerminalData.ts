@@ -1,16 +1,23 @@
 /**
  * useTerminalData — load the JSON indexes needed by terminal mode.
  *
- * Fetches /data/blog.json, /data/notes.json, /data/docs.json and
- * /data/site-data.json once on mount. These are static files generated at
- * build time, so the terminal can browse content without SSR.
+ * 博客索引仍读构建期静态文件；开发日志、文档和站点信息优先走后端接口，
+ * 与网页端使用同一套缓存和静态回退逻辑。
  */
 
 'use client';
 
 import { useEffect, useState } from 'react';
-import type { TerminalData } from './types';
+import type {
+  TerminalData,
+  TerminalDocsIndex,
+  TerminalNotesIndex,
+  TerminalSiteData,
+} from './types';
 import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
+import { fetchDocsTree } from '@/lib/api/docs';
+import { fetchNotes } from '@/lib/api/notes';
+import { fetchSiteData } from '@/lib/api/site';
 
 export function useTerminalData(): TerminalData {
   const [data, setData] = useState<TerminalData>({
@@ -26,23 +33,75 @@ export function useTerminalData(): TerminalData {
 
     const load = async () => {
       try {
-        const [blog, notes, docs, site] = await Promise.all([
+        const [blog, notesPayload, docsTree, site] = await Promise.all([
           cachedJson<TerminalData['blog']>('/data/blog.json', {
             ttl: CACHE_TTL.staticData,
           }).catch(() => null),
-          cachedJson<TerminalData['notes']>('/data/notes.json', {
-            ttl: CACHE_TTL.staticData,
-          }).catch(() => null),
-          cachedJson<TerminalData['docs']>('/data/docs.json', {
-            ttl: CACHE_TTL.staticData,
-          }).catch(() => null),
-          cachedJson<TerminalData['site']>('/data/site-data.json', {
-            ttl: CACHE_TTL.staticData,
-          }).catch(() => null),
+          fetchNotes().catch(() => null),
+          fetchDocsTree().catch(() => null),
+          fetchSiteData().catch(() => null),
         ]);
 
         if (mounted) {
-          setData({ blog, notes, docs, site, loading: false });
+          const notes: TerminalNotesIndex | null = notesPayload
+            ? {
+                title: notesPayload.title,
+                description: notesPayload.description,
+                notes: notesPayload.notes.map((note) => ({
+                  ...note,
+                  mood: note.difficulty,
+                })),
+              }
+            : null;
+          const docs: TerminalDocsIndex | null = docsTree
+            ? {
+                title: docsTree.title,
+                description: docsTree.description,
+                categories: docsTree.categories.map((category) => ({
+                  id: category.id,
+                  title: category.name,
+                  description: '',
+                  items: category.items.map((item) =>
+                    item.type === 'series'
+                      ? {
+                          id: item.id,
+                          type: 'series' as const,
+                          title: item.title,
+                          description: item.description,
+                          icon: item.icon,
+                          chapters: item.chapters.map((chapter) => ({
+                            id: chapter.id,
+                            title: chapter.title,
+                            description: chapter.description,
+                            path: chapter.path,
+                            order: chapter.order,
+                          })),
+                        }
+                      : {
+                          id: item.id,
+                          type: 'article' as const,
+                          title: item.title,
+                          description: item.description,
+                          path: item.path,
+                          icon: item.icon,
+                        }
+                  ),
+                })),
+              }
+            : null;
+          const siteIndex: TerminalSiteData | null = site
+            ? {
+                meta: {
+                  title: site.meta.title,
+                  description: site.meta.description,
+                },
+                navigation: {
+                  logo: site.navigation.logo,
+                  links: site.navigation.links,
+                },
+              }
+            : null;
+          setData({ blog, notes, docs, site: siteIndex, loading: false });
         }
       } catch (error) {
         console.error('[Terminal] failed to load content indexes:', error);

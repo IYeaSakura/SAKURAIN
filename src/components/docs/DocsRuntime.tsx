@@ -1,0 +1,292 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import Link from 'next/link';
+import DocsPage from './DocsPage';
+import { PageLoader } from '@/components/ui/page-loader';
+import { fetchDocsContent, fetchDocsTree } from '@/lib/api/docs';
+import { fetchSiteData } from '@/lib/api/site';
+import type { DocsConfig } from './types';
+import type { SiteData } from '@/types';
+
+interface Selection {
+  categoryId?: string;
+  itemId?: string;
+  chapterId?: string;
+}
+
+function parseSelection(pathname: string, search: URLSearchParams): Selection {
+  const segments = pathname
+    .split('/')
+    .filter(Boolean)
+    .map((segment) => decodeURIComponent(segment));
+  if (segments[0] !== 'docs') return {};
+  if (segments[1] === 'read') {
+    return {
+      categoryId: search.get('category') ?? undefined,
+      itemId: search.get('item') ?? undefined,
+      chapterId: search.get('chapter') ?? undefined,
+    };
+  }
+  return {
+    categoryId: segments[1],
+    itemId: segments[2],
+    chapterId: segments[3],
+  };
+}
+
+/**
+ * Docs 运行时外壳：目录和正文都从后端接口读取。
+ *
+ * - `/docs` 与 `/docs/read?...` 直接访问；
+ * - EdgeOne 把 `/docs/:category[/:item[/:chapter]]` 重写到 `/docs/read`，
+ *   浏览器地址仍保持原来的文档路径，这里再从 pathname 还原层级。
+ */
+export default function DocsRuntime() {
+  const pathname = usePathname() || '';
+  const searchParams = useSearchParams();
+  const searchKey = searchParams?.toString() ?? '';
+  const selection = useMemo(
+    () => parseSelection(pathname, new URLSearchParams(searchKey)),
+    [pathname, searchKey]
+  );
+  const { categoryId, itemId, chapterId } = selection;
+
+  const [config, setConfig] = useState<DocsConfig | null>(null);
+  const [siteData, setSiteData] = useState<SiteData | null>(null);
+  const [treeLoading, setTreeLoading] = useState(true);
+  const [treeError, setTreeError] = useState(false);
+  const [content, setContent] = useState<string | null>(null);
+  const [contentLoading, setContentLoading] = useState(false);
+  const [contentError, setContentError] = useState(false);
+  const [notFound, setNotFound] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all([
+      fetchDocsTree((fresh) => {
+        if (alive) setConfig(fresh);
+      }),
+      fetchSiteData((fresh) => {
+        if (alive) setSiteData(fresh);
+      }),
+    ])
+      .then(([tree, site]) => {
+        if (!alive) return;
+        setConfig(tree);
+        setSiteData(site);
+        setTreeLoading(false);
+      })
+      .catch((error) => {
+        console.error('Failed to load docs:', error);
+        if (!alive) return;
+        setTreeError(true);
+        setTreeLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!config) return;
+    setNotFound(false);
+    setContentError(false);
+
+    if (!categoryId) {
+      setContent(null);
+      return;
+    }
+
+    const category = config.categories.find((entry) => entry.id === categoryId);
+    if (!category) {
+      setNotFound(true);
+      setContent(null);
+      return;
+    }
+    if (!itemId) {
+      setContent(null);
+      return;
+    }
+
+    const item = category.items.find((entry) => entry.id === itemId);
+    if (!item) {
+      setNotFound(true);
+      setContent(null);
+      return;
+    }
+
+    if (item.type === 'series') {
+      if (!chapterId) {
+        setContent(null);
+        return;
+      }
+      if (!item.chapters.some((entry) => entry.id === chapterId)) {
+        setNotFound(true);
+        setContent(null);
+        return;
+      }
+    } else if (chapterId) {
+      setNotFound(true);
+      setContent(null);
+      return;
+    }
+
+    let alive = true;
+    setContentLoading(true);
+    setContent(null);
+    fetchDocsContent(categoryId, itemId, chapterId)
+      .then((markdown) => {
+        if (!alive) return;
+        setContent(markdown);
+        setContentLoading(false);
+      })
+      .catch((error) => {
+        console.error('Failed to load doc content:', error);
+        if (!alive) return;
+        setContentError(true);
+        setContentLoading(false);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [config, categoryId, itemId, chapterId]);
+
+  useEffect(() => {
+    if (!config) return;
+    const base = `${config.title} — SAKURAIN`;
+    const category = categoryId
+      ? config.categories.find((entry) => entry.id === categoryId)
+      : null;
+    const item =
+      category && itemId ? category.items.find((entry) => entry.id === itemId) : null;
+    if (!category) {
+      document.title = base;
+      return;
+    }
+    if (!item) {
+      document.title = `${category.name} — Documentation — SAKURAIN`;
+      return;
+    }
+    if (item.type === 'series' && chapterId) {
+      const chapter = item.chapters.find((entry) => entry.id === chapterId);
+      document.title = chapter
+        ? `${chapter.title} — ${item.title} — SAKURAIN`
+        : base;
+      return;
+    }
+    document.title = `${item.title} — ${category.name} — SAKURAIN`;
+  }, [config, categoryId, itemId, chapterId]);
+
+  if (treeLoading) {
+    return <PageLoader variant="page" />;
+  }
+
+  if (treeError || !config) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div
+          className="p-6 border-2 text-center"
+          style={{
+            background: 'var(--bg-secondary)',
+            borderColor: 'var(--border-subtle)',
+            boxShadow: '4px 4px 0 var(--border-subtle)',
+          }}
+        >
+          <p className="text-sm font-mono mb-4" style={{ color: 'var(--text-secondary)' }}>
+            Documentation could not be loaded.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 text-xs font-bold uppercase border-2"
+            style={{
+              background: 'var(--accent-primary)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--bg-primary)',
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (notFound) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div
+          className="p-6 border-2 text-center"
+          style={{
+            background: 'var(--bg-secondary)',
+            borderColor: 'var(--border-subtle)',
+            boxShadow: '4px 4px 0 var(--border-subtle)',
+          }}
+        >
+          <p className="text-sm font-mono mb-4" style={{ color: 'var(--text-secondary)' }}>
+            Document not found.
+          </p>
+          <Link
+            href="/docs"
+            className="inline-block px-4 py-2 text-xs font-bold uppercase border-2"
+            style={{
+              background: 'var(--accent-primary)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--bg-primary)',
+            }}
+          >
+            Back to docs
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (contentError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div
+          className="p-6 border-2 text-center"
+          style={{
+            background: 'var(--bg-secondary)',
+            borderColor: 'var(--border-subtle)',
+            boxShadow: '4px 4px 0 var(--border-subtle)',
+          }}
+        >
+          <p className="text-sm font-mono mb-4" style={{ color: 'var(--text-secondary)' }}>
+            Document could not be loaded.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 text-xs font-bold uppercase border-2"
+            style={{
+              background: 'var(--accent-primary)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--bg-primary)',
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (contentLoading) {
+    return <PageLoader variant="article" />;
+  }
+
+  return (
+    <DocsPage
+      config={config}
+      siteData={siteData}
+      categoryId={categoryId}
+      itemId={itemId}
+      chapterId={chapterId}
+      content={content}
+    />
+  );
+}

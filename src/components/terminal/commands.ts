@@ -7,6 +7,7 @@
  */
 
 import { API_BASE } from '@/config/version';
+import { fetchDocsContent } from '@/lib/api/docs';
 import type {
   TerminalCommand,
   CommandContext,
@@ -267,11 +268,10 @@ async function readFileContent(ctx: CommandContext, p: string): Promise<string |
   }
 
   if (parts[0] === 'docs') {
-    const route = pathToRoute(normalized);
-    const publicPath = route.replace(/^\//, '') + '.md';
+    const ids = parts.slice(1).map((part) => part.replace(/\.md$/, ''));
+    if (ids.length < 2) return null;
     try {
-      const res = await fetch(`/${publicPath}`);
-      if (res.ok) return res.text();
+      return await fetchDocsContent(ids[0], ids[1], ids[2]);
     } catch {
       return null;
     }

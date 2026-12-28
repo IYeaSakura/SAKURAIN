@@ -14,14 +14,29 @@ import { Sparkles } from 'lucide-react';
 import { GlobeShowcase } from './GlobeShowcase';
 import { Footer } from '@/components/sections/Footer';
 import { RouteLoader } from '@/components/RouteLoader';
-import { useConfig, useTranslation } from '@/hooks';
+import { useTranslation } from '@/hooks';
 import { CommentSection } from '@/components/comments/CommentSection';
+import { fetchSiteData } from '@/lib/api/site';
 import type { SiteData } from '@/types';
 
 export default function EarthOnlinePage() {
   const [isLoading, setIsLoading] = useState(true);
+  const [siteData, setSiteData] = useState<SiteData | null>(null);
   const { t } = useTranslation();
-  const { data: siteData } = useConfig<SiteData>('/data/site-data.json');
+
+  useEffect(() => {
+    let active = true;
+    fetchSiteData((fresh) => {
+      if (active) setSiteData(fresh);
+    })
+      .then((data) => {
+        if (active) setSiteData(data);
+      })
+      .catch(console.error);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     // Simulate loading completion

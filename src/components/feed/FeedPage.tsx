@@ -2,6 +2,7 @@
 
 import { API_BASE } from '@/config/version';
 import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
+import { fetchSiteData } from '@/lib/api/site';
 import { memo, useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -1306,7 +1307,7 @@ export default function FeedPage() {
         cachedJson<{ friends?: Friend[] }>('/data/friends.json', {
           ttl: CACHE_TTL.staticData,
         }),
-        cachedJson<SiteData>('/data/site-data.json', { ttl: CACHE_TTL.staticData }),
+        fetchSiteData(),
       ]);
 
       const eligibleFriends = friendsData.friends?.filter(

@@ -4531,7 +4531,9 @@ html[data-theme="light"] .ff-art-lens::before {
   margin-top: 1.3rem;
 }
 .ff-about-actions a,
-.ff-about-links a {
+.ff-about-actions button,
+.ff-about-links a,
+.ff-about-links button {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -4541,8 +4543,118 @@ html[data-theme="light"] .ff-art-lens::before {
   transition: color 0.18s ease;
 }
 .ff-about-actions a:hover,
-.ff-about-links a:hover {
+.ff-about-actions button:hover,
+.ff-about-links a:hover,
+.ff-about-links button:hover {
   color: var(--accent-primary);
+}
+.ff-about-actions button,
+.ff-about-links button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+.ff-about-actions a:focus-visible,
+.ff-about-actions button:focus-visible,
+.ff-about-links a:focus-visible,
+.ff-about-links button:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+/* QQ 二维码：深色/浅色各一张，跟随站点主题切换。 */
+.ff-qq-backdrop {
+  z-index: 9990;
+  padding: 1rem;
+  animation: ff-qq-backdrop-in 0.2s ease both;
+}
+.ff-qq-modal {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  max-height: 100%;
+  animation: ff-qq-modal-in 0.28s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+.ff-qq-image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(430px, 90vw);
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  border-radius: 22px;
+  box-shadow:
+    0 30px 90px -35px rgba(0, 0, 0, 0.78),
+    0 0 0 1px color-mix(in srgb, white 8%, transparent);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.ff-qq-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  padding: 0;
+  border: 1px solid var(--ff-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-primary) 82%, transparent);
+  color: var(--text-primary);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+.ff-qq-close:hover {
+  border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
+  background: var(--bg-secondary);
+  transform: scale(1.04);
+}
+.ff-qq-close:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+@keyframes ff-qq-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ff-qq-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ff-qq-backdrop,
+  .ff-qq-modal {
+    animation: none;
+  }
+  .ff-qq-close {
+    transition: none;
+  }
 }
 .ff-about-section {
   padding: 2.7rem 0;

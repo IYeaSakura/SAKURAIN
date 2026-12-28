@@ -348,6 +348,8 @@ export interface Dictionary {
     contactTitle: string;
     contactDesc: string;
     qq: string;
+    qqQrLabel: string;
+    qqQrClose: string;
     backToHome: string;
     badges: {
       gameTheoryChampion: string;

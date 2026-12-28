@@ -20,6 +20,3 @@ export const SITE_META = {
   policeUrl: 'https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=34130202000598',
   logo: '/image/logo.webp',
 } as const;
-
-/** QQ 临时会话链接，参数固定，别各处手拼 */
-export const QQ_TEMP_CHAT_URL = `https://wpa.qq.com/msgrd?v=3&uin=${SITE_META.qq}&site=qq&menu=yes`;

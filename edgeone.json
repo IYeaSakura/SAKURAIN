@@ -26,6 +26,18 @@
     {
       "source": "/kitchen/:slug",
       "destination": "/kitchen/recipe"
+    },
+    {
+      "source": "/docs/:category",
+      "destination": "/docs/read"
+    },
+    {
+      "source": "/docs/:category/:item",
+      "destination": "/docs/read"
+    },
+    {
+      "source": "/docs/:category/:item/:chapter",
+      "destination": "/docs/read"
     }
   ],
   "caches": [

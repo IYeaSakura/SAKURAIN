@@ -10,6 +10,7 @@
 
 import { API_BASE } from '@/config/version';
 import { CACHE_TTL, cachedJson, cachedResource } from '@/lib/client-cache';
+import { fetchSiteData } from '@/lib/api/site';
 import { CachedImage } from '@/components/ui/CachedImage';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -2136,7 +2137,7 @@ export default function FriendsPage() {
     setError(null);
     Promise.all([
       cachedJson<FriendsData>('/data/friends.json', { ttl: CACHE_TTL.staticData }),
-      cachedJson<SiteData>('/data/site-data.json', { ttl: CACHE_TTL.staticData }),
+      fetchSiteData(),
       cachedJson<FriendsConfig>('/config/friends.json', {
         ttl: CACHE_TTL.staticData,
       }).catch(() => null),

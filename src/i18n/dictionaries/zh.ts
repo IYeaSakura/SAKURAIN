@@ -339,6 +339,8 @@ export const zh: Dictionary = {
     contactTitle: '一起搞点事情',
     contactDesc: '对博弈算法、全栈开发或 AI 项目感兴趣？随时联系我。',
     qq: 'QQ',
+    qqQrLabel: 'QQ 二维码，扫码添加好友',
+    qqQrClose: '关闭 QQ 二维码',
     backToHome: '返回首页',
     badges: {
       gameTheoryChampion: '博弈算法冠军',

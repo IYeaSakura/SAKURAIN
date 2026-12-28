@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import HomePageLoader from "@/components/HomePageLoader";
-import { getAllNotes } from "@/lib/content/notes";
 
 /**
  * Home page —— Server Component shell.
@@ -11,10 +10,9 @@ import { getAllNotes } from "@/lib/content/notes";
 export const metadata: Metadata = {
   title: "SAKURAIN | 2026",
   description:
-    "SAKURAIN's personal blog: game algorithms, quantitative systems, data analysis, and Web engineering.",
+    "SAKURAIN's personal blog: algorithmic game theory, quantitative systems, data analysis, and Web engineering.",
 };
 
 export default function Page() {
-  const notes = getAllNotes();
-  return <HomePageLoader notes={notes} />;
+  return <HomePageLoader />;
 }

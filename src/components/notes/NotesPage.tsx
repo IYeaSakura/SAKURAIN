@@ -9,7 +9,6 @@
  */
 
 import { useState, useEffect, useMemo } from 'react';
-import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 import { motion } from 'framer-motion';
 import { Heart, MessageCircle, Smile, Meh, Frown, Calendar, BarChart3, Clock, Sparkles } from 'lucide-react';
 import type { NoteDifficulty } from '@/lib/content/notes';
@@ -17,6 +16,9 @@ import { Footer } from '@/components/sections/Footer';
 import { useAnimationEnabled, useTranslation } from '@/hooks';
 import type { Note } from '@/lib/content/notes';
 import type { SiteData } from '@/types';
+import { PageLoader } from '@/components/ui/page-loader';
+import { fetchNotes } from '@/lib/api/notes';
+import { fetchSiteData } from '@/lib/api/site';
 
 const DIFFICULTY_ICONS: Record<NoteDifficulty, typeof Heart> = {
   easy: Smile,
@@ -32,29 +34,50 @@ const DIFFICULTY_COLORS: Record<NoteDifficulty, string> = {
 
 const NOTES_PER_LOAD = 12;
 
-interface NotesPageProps {
-  /** All notes injected at build time, sorted newest first */
-  notes: Note[];
-  /** Descending month list used by the month filter */
-  months: string[];
-}
-
-export default function NotesPage({ notes, months }: NotesPageProps) {
+export default function NotesPage() {
   const animationEnabled = useAnimationEnabled();
   const { t, tReplace } = useTranslation();
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState<NoteDifficulty | null>(null);
   const [loadedCount, setLoadedCount] = useState(NOTES_PER_LOAD);
   const [footerData, setFooterData] = useState<SiteData['footer'] | null>(null);
 
   useEffect(() => {
-    cachedJson<SiteData>('/data/site-data.json', {
-      ttl: CACHE_TTL.staticData,
-      onUpdate: (fresh) => setFooterData(fresh.footer),
+    let alive = true;
+    fetchNotes((fresh) => {
+      if (alive) setNotes(fresh.notes);
     })
-      .then((data) => setFooterData(data.footer))
+      .then((fresh) => {
+        if (!alive) return;
+        setNotes(fresh.notes);
+        setLoading(false);
+      })
+      .catch((error) => {
+        console.error('Failed to load notes:', error);
+        if (alive) {
+          setLoadFailed(true);
+          setLoading(false);
+        }
+      });
+    fetchSiteData((fresh) => {
+      if (alive) setFooterData(fresh.footer);
+    })
+      .then((data) => {
+        if (alive) setFooterData(data.footer);
+      })
       .catch(console.error);
+    return () => {
+      alive = false;
+    };
   }, []);
+
+  const months = useMemo(() => {
+    const unique = new Set(notes.map((note) => note.yearMonth));
+    return Array.from(unique).sort((a, b) => (a < b ? 1 : -1));
+  }, [notes]);
 
   const filteredNotes = useMemo(() => {
     let result = notes;
@@ -123,6 +146,41 @@ export default function NotesPage({ notes, months }: NotesPageProps) {
   );
 
   const loadMoreNotes = () => setLoadedCount((prev) => prev + NOTES_PER_LOAD);
+
+  if (loading) {
+    return <PageLoader variant="article" />;
+  }
+
+  if (loadFailed) {
+    return (
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div
+          className="p-6 border-2 text-center"
+          style={{
+            background: 'var(--bg-secondary)',
+            borderColor: 'var(--border-subtle)',
+            boxShadow: '4px 4px 0 var(--border-subtle)',
+          }}
+        >
+          <p className="text-sm font-mono mb-4" style={{ color: 'var(--text-secondary)' }}>
+            {t.common.error}
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="px-4 py-2 text-xs font-bold uppercase border-2"
+            style={{
+              background: 'var(--accent-primary)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--bg-primary)',
+            }}
+          >
+            {t.common.retry}
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen">
