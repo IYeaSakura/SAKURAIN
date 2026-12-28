@@ -20,6 +20,7 @@ import { ArrowRight, ArrowUpRight, Terminal } from 'lucide-react';
 import { Footer } from '@/components/sections/Footer';
 import { MusicWidget } from '@/components/home/MusicWidget';
 import { OrbitField } from '@/components/home/OrbitField';
+import OrreryDial from '@/components/home/OrreryDial';
 import { useStylePreset, useNavigation, useTranslation } from '@/hooks';
 import type { SiteData } from '@/types';
 import type { BlogPost } from '@/components/blog/types';
@@ -32,6 +33,22 @@ import { fetchSiteData } from '@/lib/api/site';
 const SPIN_DURATION_MS = 800;
 
 type PostsStatus = 'loading' | 'ready' | 'error';
+
+function countNotesByMonth(
+  notes: Array<{ yearMonth?: string }>,
+  year: number
+): number[] {
+  const counts = Array<number>(12).fill(0);
+  const prefix = `${year}-`;
+  for (const note of notes) {
+    if (!(note.yearMonth ?? '').startsWith(prefix)) continue;
+    const match = /^\d{4}-(\d{2})$/.exec(note.yearMonth ?? '');
+    if (!match) continue;
+    const month = Number(match[1]);
+    if (month >= 1 && month <= 12) counts[month - 1] += 1;
+  }
+  return counts;
+}
 
 function handleTiltMove(event: ReactPointerEvent<HTMLElement>) {
   if (event.pointerType !== 'mouse') return;
@@ -93,16 +110,18 @@ function LocalNow() {
 }
 
 export default function HomePage() {
+  const currentYear = new Date().getFullYear();
   const [siteData, setSiteData] = useState<SiteData | null>(null);
   const [dataLoaded, setDataLoaded] = useState(false);
   const [notesCount, setNotesCount] = useState(0);
+  const [monthCounts, setMonthCounts] = useState<number[]>(() => Array<number>(12).fill(0));
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [postsStatus, setPostsStatus] = useState<PostsStatus>('loading');
   const [spinning, setSpinning] = useState(false);
   const spinTimer = useRef<number | null>(null);
   const { t, locale } = useTranslation();
   const { navigateTo } = useNavigation();
-  const { setPreset } = useStylePreset();
+  const { preset, setPreset } = useStylePreset();
 
   useEffect(() => {
     fetchSiteData((fresh) => setSiteData(fresh))
@@ -119,10 +138,16 @@ export default function HomePage() {
   useEffect(() => {
     let cancelled = false;
     fetchNotes((fresh) => {
-      if (!cancelled) setNotesCount(fresh.notes.length);
+      if (!cancelled) {
+        setNotesCount(fresh.notes.length);
+        setMonthCounts(countNotesByMonth(fresh.notes, currentYear));
+      }
     })
       .then((payload) => {
-        if (!cancelled) setNotesCount(payload.notes.length);
+        if (!cancelled) {
+          setNotesCount(payload.notes.length);
+          setMonthCounts(countNotesByMonth(payload.notes, currentYear));
+        }
       })
       .catch((error) => {
         console.error('Failed to load notes count:', error);
@@ -277,6 +302,7 @@ export default function HomePage() {
             <OrbitField />
             <span className="ff-art-spark ff-art-spark-a" aria-hidden="true" />
             <span className="ff-art-spark ff-art-spark-b" aria-hidden="true" />
+            {preset.id === 'orrery' && <OrreryDial counts={monthCounts} />}
             <div className="ff-art-tilt">
               <div
                 className="ff-art-porthole"
@@ -315,6 +341,14 @@ export default function HomePage() {
             onPointerLeave={resetTilt}
             aria-labelledby="home-articles-title"
           >
+            {preset.id === 'orrery' && (
+              <>
+                <span className="obs-corner obs-corner-tl" aria-hidden="true" />
+                <span className="obs-corner obs-corner-tr" aria-hidden="true" />
+                <span className="obs-corner obs-corner-br" aria-hidden="true" />
+                <span className="obs-corner obs-corner-bl" aria-hidden="true" />
+              </>
+            )}
             <header className="ff-section-head ff-component-head">
               <h2 id="home-articles-title">{copy.articles}</h2>
               <Link className="ff-section-link" href="/blog">

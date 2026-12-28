@@ -184,7 +184,7 @@ export default function NotesPage() {
 
   return (
     <div className="min-h-screen">
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-28 lg:pt-36 pb-12">
+      <main className="ff-notes max-w-4xl mx-auto px-4 sm:px-6 pt-28 lg:pt-36 pb-12">
         {/* Header */}
         <motion.section
           initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}

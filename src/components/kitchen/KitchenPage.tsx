@@ -131,7 +131,7 @@ export default function KitchenPage({ recipes, tags, footer }: KitchenPageProps)
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="ff-kitchen min-h-screen">
       <main className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-24 pt-28 sm:px-6 lg:px-8">
         <motion.header
           initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}

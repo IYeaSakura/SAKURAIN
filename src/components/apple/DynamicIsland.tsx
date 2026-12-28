@@ -83,7 +83,7 @@ export function DynamicIsland() {
   const animationEnabled = useAnimationEnabled();
   const player = useMusicPlayer();
   const { open: openSearch } = useGlobalSearch();
-  const { preset, cyclePreset } = useStylePreset();
+  const { preset, setPreset } = useStylePreset();
   const { theme, toggleTheme } = useTheme();
   const { navigateTo } = useNavigation();
   const { t, locale, toggleLocale } = useTranslation();
@@ -236,8 +236,8 @@ export function DynamicIsland() {
 
   const handleTerminalToggle = useCallback(() => {
     setExpanded(false);
-    cyclePreset();
-  }, [cyclePreset]);
+    setPreset(preset.id === 'terminal' ? 'default' : 'terminal');
+  }, [preset.id, setPreset]);
 
   const handleThemeToggle = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {

@@ -22,6 +22,7 @@ import {
   DEFAULT_STYLE_PRESET,
   STYLE_PRESETS,
   STYLE_PRESET_STORAGE_KEY,
+  isStylePresetId,
   type StylePreset,
   type StylePresetId,
 } from '@/config/style-presets';
@@ -55,13 +56,11 @@ export function StylePresetProvider({
   // Initialize from the data-preset attribute set by the inline hydration script.
   useEffect(() => {
     const attr = document.documentElement.getAttribute('data-preset');
-    if (attr === 'default' || attr === 'terminal') {
+    if (isStylePresetId(attr)) {
       setPresetId(attr);
     } else {
-      const stored = localStorage.getItem(
-        STYLE_PRESET_STORAGE_KEY
-      ) as StylePresetId | null;
-      if (stored === 'default' || stored === 'terminal') {
+      const stored = localStorage.getItem(STYLE_PRESET_STORAGE_KEY);
+      if (isStylePresetId(stored)) {
         setPresetId(stored);
         applyPresetToDocument(stored);
       }

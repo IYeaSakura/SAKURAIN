@@ -225,7 +225,7 @@ function DocHomeView({ config, onSelectCategory, iconMap, siteData }: DocHomeVie
 
   return (
     <div className="min-h-screen">
-      <main className="mx-auto w-full max-w-6xl px-5 pb-16 pt-32 sm:px-6 lg:pt-36">
+      <main className="ff-docs mx-auto w-full max-w-6xl px-5 pb-16 pt-32 sm:px-6 lg:pt-36">
         <header className="ff-doc-intro">
           <div>
             <p className="ff-hero-kicker">Documentation</p>

@@ -2253,7 +2253,7 @@ export default function FriendsPage() {
   };
 
   return (
-    <div className="relative min-h-screen">
+    <div className="ff-friends relative min-h-screen">
       {/* Main Content */}
       <main className="relative z-10">
         {/* Hero Section */}

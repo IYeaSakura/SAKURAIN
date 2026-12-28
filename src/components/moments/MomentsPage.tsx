@@ -71,7 +71,7 @@ export function MomentsPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="ff-moments min-h-screen">
       <div className="max-w-2xl mx-auto px-4 sm:px-6 py-24 lg:py-28">
         {/* Header */}
         <motion.header

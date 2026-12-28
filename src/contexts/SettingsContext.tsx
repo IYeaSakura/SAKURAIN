@@ -22,6 +22,7 @@ import {
   useState,
 } from 'react';
 import {
+  COLOR_THEMES,
   type ColorThemeId,
   DEFAULT_COLOR_THEME,
 } from '@/config/color-themes';
@@ -43,6 +44,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
 };
 
 interface SettingsContextValue extends UserSettings {
+  hydrated: boolean;
   setColorTheme: (id: ColorThemeId) => void;
   setBorderIntensity: (value: number) => void;
   setShadowIntensity: (value: number) => void;
@@ -55,9 +57,7 @@ const SettingsContext = createContext<SettingsContextValue | null>(null);
 function isValidColorTheme(id: unknown): id is ColorThemeId {
   return (
     typeof id === 'string' &&
-    ['tech-blue', 'brutalist', 'terminal-green', 'cyber-neon', 'pixel-purple', 'amber-retro'].includes(
-      id
-    )
+    COLOR_THEMES.some((theme) => theme.id === id)
   );
 }
 
@@ -110,6 +110,14 @@ function applyIntensity(borderIntensity: number, shadowIntensity: number) {
   document.documentElement.style.setProperty('--shadow-weight', String(shadowIntensity));
 }
 
+function applyReducedMotion(reducedMotion: boolean) {
+  if (typeof document === 'undefined') return;
+  document.documentElement.setAttribute(
+    'data-reduced-motion',
+    reducedMotion ? 'true' : 'false'
+  );
+}
+
 export function SettingsProvider({
   children,
 }: {
@@ -125,6 +133,7 @@ export function SettingsProvider({
     setSettingsState(restored);
     applyColorTokens(restored.colorTheme);
     applyIntensity(restored.borderIntensity, restored.shadowIntensity);
+    applyReducedMotion(restored.reducedMotion);
     setHydrated(true);
   }, []);
 
@@ -136,6 +145,7 @@ export function SettingsProvider({
     localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(next));
     applyColorTokens(next.colorTheme);
     applyIntensity(next.borderIntensity, next.shadowIntensity);
+    applyReducedMotion(next.reducedMotion);
   }, []);
 
   const setColorTheme = useCallback(
@@ -173,6 +183,7 @@ export function SettingsProvider({
   const value = useMemo<SettingsContextValue>(
     () => ({
       ...settings,
+      hydrated,
       setColorTheme,
       setBorderIntensity,
       setShadowIntensity,
@@ -181,6 +192,7 @@ export function SettingsProvider({
     }),
     [
       settings,
+      hydrated,
       setColorTheme,
       setBorderIntensity,
       setShadowIntensity,

@@ -79,9 +79,18 @@ export const zh: Dictionary = {
   settings: {
     title: '设置',
     description:
-      '自定义配色、边框强度与交互偏好。所有更改会立即生效并保存在本地。',
+      '自定义样式主题、配色、边框强度与交互偏好。所有更改会立即生效并保存在本地。',
     backHome: '返回首页',
+    styleTheme: '样式主题',
+    styleThemeHint: '选择整套视觉语言。星盘主题默认关闭，可随时切回原样式。',
+    styleDefaultName: '默认',
+    styleDefaultDesc: '现在的 SAKURAIN 界面：深海蓝、电光青与樱花粉。',
+    styleTerminalName: '终端 IDE',
+    styleTerminalDesc: '单色开发者控制台，磷光绿点缀。',
+    styleOrreryName: '星盘',
+    styleOrreryDesc: '墨蓝、黄铜刻度与朱砂的星图；悬停或拖动月环查看日志。',
     colorTheme: '配色主题',
+    colorThemeHint: '配色会跟随样式主题；原有六套配色保留在默认与终端样式中。',
     styleIntensity: '样式强度',
     borderWidth: '边框粗细',
     shadowIntensity: '阴影强度',
@@ -94,6 +103,8 @@ export const zh: Dictionary = {
     secondary: '次色',
     tertiary: '辅助色',
     language: '语言',
+    orreryDialHint: '拖动月环 · 查看每月日志',
+    orreryDialAria: '星盘月历，左右方向键切换月份',
   },
   music: {
     nowPlaying: '正在播放',

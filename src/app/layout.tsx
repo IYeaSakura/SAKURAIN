@@ -1,12 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import ClientEffects from "@/components/ClientEffects";
 import { SearchProvider, GlobalSearch } from "@/components/search";
+import { ThemePresetSync } from "@/components/ThemePresetSync";
 import { StylePresetProvider } from "@/contexts/StylePresetContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { COLOR_THEME_IDS } from "@/config/color-themes";
+import { STYLE_PRESET_IDS } from "@/config/style-presets";
 import "./globals.css";
 // 配色变量按 data-color-theme + data-theme 静态匹配，切主题时不再由 JS 写变量
 import "@/styles/color-themes.generated.css";
+import "@/styles/orrery-theme.css";
 import "./fonts/google-fonts.css";
 
 export const metadata: Metadata = {
@@ -48,18 +52,21 @@ const LOCALE_HYDRATION_SCRIPT = `
 const THEME_HYDRATION_SCRIPT = `
 (function () {
   try {
-    const preset = localStorage.getItem('sakurain-style-preset') || 'default';
-    if (preset === 'default' || preset === 'terminal') {
-      document.documentElement.setAttribute('data-preset', preset);
-    }
+    const validPresets = ${JSON.stringify(STYLE_PRESET_IDS)};
+    const rawPreset = localStorage.getItem('sakurain-style-preset') || 'default';
+    const preset = validPresets.indexOf(rawPreset) >= 0 ? rawPreset : 'default';
+    document.documentElement.setAttribute('data-preset', preset);
     const theme = localStorage.getItem('sakurain-theme') || 'dark';
     if (theme === 'light' || theme === 'dark') {
       document.documentElement.setAttribute('data-theme', theme);
     }
     const settingsRaw = localStorage.getItem('sakurain-settings');
     const settings = settingsRaw ? JSON.parse(settingsRaw) : {};
-    const validThemes = ['tech-blue', 'brutalist', 'terminal-green', 'cyber-neon', 'pixel-purple', 'amber-retro'];
-    const colorTheme = validThemes.indexOf(settings.colorTheme) >= 0 ? settings.colorTheme : 'tech-blue';
+    const validThemes = ${JSON.stringify(COLOR_THEME_IDS)};
+    let colorTheme = validThemes.indexOf(settings.colorTheme) >= 0 ? settings.colorTheme : 'tech-blue';
+    const orreryColor = colorTheme.indexOf('orrery-') === 0;
+    if (preset === 'orrery' && !orreryColor) colorTheme = 'orrery-gold';
+    if (preset !== 'orrery' && orreryColor) colorTheme = 'tech-blue';
     document.documentElement.setAttribute('data-color-theme', colorTheme);
     // 配色变量不在这里写：src/styles/color-themes.generated.css 按
     // [data-color-theme][data-theme] 静态匹配，属性一设好颜色就对。
@@ -69,6 +76,7 @@ const THEME_HYDRATION_SCRIPT = `
     const shadowIntensity = typeof settings.shadowIntensity === 'number' ? settings.shadowIntensity : 1;
     document.documentElement.style.setProperty('--border-weight', String(borderIntensity));
     document.documentElement.style.setProperty('--shadow-weight', String(shadowIntensity));
+    document.documentElement.setAttribute('data-reduced-motion', settings.reducedMotion === true ? 'true' : 'false');
   } catch (e) {
     // Ignore storage access errors (e.g. private browsing).
   }
@@ -119,6 +127,7 @@ export default function RootLayout({
         <LanguageProvider>
           <SettingsProvider>
             <StylePresetProvider>
+              <ThemePresetSync />
               <SearchProvider>
                 <ClientEffects>{children}</ClientEffects>
                 <GlobalSearch />

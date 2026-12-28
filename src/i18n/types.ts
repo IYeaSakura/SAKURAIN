@@ -90,7 +90,16 @@ export interface Dictionary {
     title: string;
     description: string;
     backHome: string;
+    styleTheme: string;
+    styleThemeHint: string;
+    styleDefaultName: string;
+    styleDefaultDesc: string;
+    styleTerminalName: string;
+    styleTerminalDesc: string;
+    styleOrreryName: string;
+    styleOrreryDesc: string;
     colorTheme: string;
+    colorThemeHint: string;
     styleIntensity: string;
     borderWidth: string;
     shadowIntensity: string;
@@ -103,6 +112,8 @@ export interface Dictionary {
     secondary: string;
     tertiary: string;
     language: string;
+    orreryDialHint: string;
+    orreryDialAria: string;
   };
   music: {
     nowPlaying: string;

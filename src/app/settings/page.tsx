@@ -19,10 +19,18 @@ import {
   Check,
   ArrowLeft,
   Globe,
+  Compass,
+  LayoutDashboard,
+  Terminal,
 } from 'lucide-react';
-import { useSettings, useTranslation } from '@/hooks';
+import { useSettings, useStylePreset, useTranslation } from '@/hooks';
 import { useNavigation, useAnimationEnabled } from '@/hooks';
-import { COLOR_THEMES } from '@/config/color-themes';
+import { getColorThemesForPreset, type ColorTheme } from '@/config/color-themes';
+import {
+  STYLE_PRESETS,
+  type StylePreset,
+  type StylePresetId,
+} from '@/config/style-presets';
 import { Footer } from '@/components/sections/Footer';
 
 function IntensitySlider({
@@ -77,7 +85,7 @@ function ThemeCard({
   isActive,
   onClick,
 }: {
-  theme: (typeof COLOR_THEMES)[number];
+  theme: ColorTheme;
   isActive: boolean;
   onClick: () => void;
 }) {
@@ -122,6 +130,72 @@ function ThemeCard({
       <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
         {theme.description}
       </p>
+    </button>
+  );
+}
+
+function StyleCard({
+  preset,
+  name,
+  description,
+  icon: Icon,
+  isActive,
+  onClick,
+}: {
+  preset: StylePreset;
+  name: string;
+  description: string;
+  icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+  isActive: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="relative text-left p-4 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
+      style={{
+        background: isActive ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
+        border: `2px solid ${isActive ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
+        boxShadow: isActive
+          ? '4px 4px 0 var(--accent-primary)'
+          : '4px 4px 0 var(--border-subtle)',
+      }}
+      aria-pressed={isActive}
+    >
+      <div className="flex items-start justify-between mb-3">
+        <div
+          className="w-8 h-8 border-2 flex items-center justify-center"
+          style={{
+            background: isActive ? 'var(--accent-primary)' : 'var(--bg-tertiary)',
+            borderColor: 'var(--border-subtle)',
+            color: isActive ? 'var(--accent-primary-ink)' : 'var(--text-primary)',
+          }}
+        >
+          <Icon className="w-4 h-4" />
+        </div>
+        {isActive && (
+          <div
+            className="w-5 h-5 flex items-center justify-center"
+            style={{
+              background: 'var(--accent-primary)',
+              border: '2px solid var(--border-subtle)',
+            }}
+          >
+            <Check className="w-3 h-3" style={{ color: 'var(--accent-primary-ink)' }} />
+          </div>
+        )}
+      </div>
+      <h3
+        className="text-sm font-bold mb-1"
+        style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}
+      >
+        {name}
+      </h3>
+      <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+        {description}
+      </p>
+      <span className="sr-only">{preset.shortName}</span>
     </button>
   );
 }
@@ -207,10 +281,47 @@ export default function SettingsPage() {
     setReducedMotion,
     resetSettings,
   } = useSettings();
+  const { preset, setPreset } = useStylePreset();
   const { navigateTo } = useNavigation();
   const { t, locale, toggleLocale } = useTranslation();
   const animationEnabled = useAnimationEnabled();
   const [mounted, setMounted] = useState(false);
+  const paletteOptions = getColorThemesForPreset(preset.id);
+  const presetCopy: Record<StylePresetId, { name: string; description: string }> = {
+    default: {
+      name: t.settings.styleDefaultName,
+      description: t.settings.styleDefaultDesc,
+    },
+    terminal: {
+      name: t.settings.styleTerminalName,
+      description: t.settings.styleTerminalDesc,
+    },
+    orrery: {
+      name: t.settings.styleOrreryName,
+      description: t.settings.styleOrreryDesc,
+    },
+  };
+  const presetIcons: Record<
+    StylePresetId,
+    React.ComponentType<{ className?: string; style?: React.CSSProperties }>
+  > = {
+    default: LayoutDashboard,
+    terminal: Terminal,
+    orrery: Compass,
+  };
+
+  const handleStyleSelect = (id: StylePresetId) => {
+    setPreset(id);
+    const allowed = getColorThemesForPreset(id);
+    if (!allowed.some((theme) => theme.id === colorTheme)) {
+      setColorTheme(allowed[0].id);
+    }
+  };
+
+  const handleReset = () => {
+    setPreset('default');
+    resetSettings();
+  };
 
   useEffect(() => {
     setMounted(true);
@@ -232,7 +343,7 @@ export default function SettingsPage() {
 
   return (
     <div className="relative min-h-screen">
-      <main className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-32 lg:pt-40 pb-12">
+      <main className="ff-settings relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-32 lg:pt-40 pb-12">
         {/* Header */}
         <motion.section
           initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
@@ -259,6 +370,52 @@ export default function SettingsPage() {
           </p>
         </motion.section>
 
+        {/* Style selection */}
+        <motion.section
+          initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.05 }}
+          className="mb-8"
+        >
+          <div
+            className="p-5"
+            style={{
+              background: 'var(--bg-secondary)',
+              border: '2px solid var(--border-subtle)',
+              boxShadow: '4px 4px 0 var(--border-subtle)',
+            }}
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <Compass className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
+              <h2
+                className="text-sm font-bold uppercase tracking-wider"
+                style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}
+              >
+                {t.settings.styleTheme}
+              </h2>
+            </div>
+            <p
+              className="text-xs leading-relaxed mb-5"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              {t.settings.styleThemeHint}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {STYLE_PRESETS.map((item) => (
+                <StyleCard
+                  key={item.id}
+                  preset={item}
+                  name={presetCopy[item.id].name}
+                  description={presetCopy[item.id].description}
+                  icon={presetIcons[item.id]}
+                  isActive={preset.id === item.id}
+                  onClick={() => handleStyleSelect(item.id)}
+                />
+              ))}
+            </div>
+          </div>
+        </motion.section>
+
         {/* Theme selection */}
         <motion.section
           initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
@@ -274,7 +431,7 @@ export default function SettingsPage() {
               boxShadow: '4px 4px 0 var(--border-subtle)',
             }}
           >
-            <div className="flex items-center gap-2 mb-5">
+            <div className="flex items-center gap-2 mb-2">
               <Palette className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
               <h2
                 className="text-sm font-bold uppercase tracking-wider"
@@ -283,8 +440,14 @@ export default function SettingsPage() {
                 {t.settings.colorTheme}
               </h2>
             </div>
+            <p
+              className="text-xs leading-relaxed mb-5"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              {t.settings.colorThemeHint}
+            </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {COLOR_THEMES.map((theme) => (
+              {paletteOptions.map((theme) => (
                 <ThemeCard
                   key={theme.id}
                   theme={theme}
@@ -445,7 +608,7 @@ export default function SettingsPage() {
               style={{ borderTop: '2px solid var(--border-subtle)' }}
             >
               <button
-                onClick={resetSettings}
+                onClick={handleReset}
                 className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider border-2 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
                 style={{
                   background: 'var(--bg-tertiary)',

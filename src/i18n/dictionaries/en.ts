@@ -80,9 +80,18 @@ export const en: Dictionary = {
   settings: {
     title: 'Settings',
     description:
-      'Customize color theme, border/shadow intensity and interaction preferences. Changes apply immediately and are saved locally.',
+      'Customize style theme, color theme, border/shadow intensity and interaction preferences. Changes apply immediately and are saved locally.',
     backHome: 'Back to Home',
+    styleTheme: 'Style Theme',
+    styleThemeHint: 'Pick a complete visual language. Stellar Orrery is off by default and can be switched back at any time.',
+    styleDefaultName: 'Default',
+    styleDefaultDesc: 'The current SAKURAIN look: deep navy, electric cyan and sakura pink.',
+    styleTerminalName: 'Terminal IDE',
+    styleTerminalDesc: 'A monochrome developer console with phosphor green accents.',
+    styleOrreryName: 'Stellar Orrery',
+    styleOrreryDesc: 'An ink-blue star dial in brass and vermilion; hover or drag the month ring to read the dev log.',
     colorTheme: 'Color Theme',
+    colorThemeHint: 'Palettes follow the style theme; the original six palettes remain available under Default and Terminal.',
     styleIntensity: 'Style Intensity',
     borderWidth: 'Border Width',
     shadowIntensity: 'Shadow Intensity',
@@ -95,6 +104,8 @@ export const en: Dictionary = {
     secondary: 'Secondary',
     tertiary: 'Tertiary',
     language: 'Language',
+    orreryDialHint: 'Drag the month ring · monthly dev log',
+    orreryDialAria: 'Star dial calendar. Use left and right arrows to change months.',
   },
   music: {
     nowPlaying: 'Now Playing',
