@@ -20,6 +20,7 @@ import { ArrowRight, ArrowUpRight, Terminal } from 'lucide-react';
 import { Footer } from '@/components/sections/Footer';
 import { MusicWidget } from '@/components/home/MusicWidget';
 import { OrbitField } from '@/components/home/OrbitField';
+import { StarHarborRing } from '@/components/home/StarHarborRing';
 import OrreryDial from '@/components/home/OrreryDial';
 import { useStylePreset, useNavigation, useTranslation } from '@/hooks';
 import type { SiteData } from '@/types';
@@ -330,6 +331,7 @@ export default function HomePage() {
               </div>
               <span className="ff-art-lens" aria-hidden="true" />
             </div>
+            {preset.id === 'star-harbor' && <StarHarborRing />}
           </figure>
         </section>
 

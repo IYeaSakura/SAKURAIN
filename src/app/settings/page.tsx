@@ -22,6 +22,8 @@ import {
   Compass,
   LayoutDashboard,
   Terminal,
+  Telescope,
+  Sunset,
 } from 'lucide-react';
 import { useSettings, useStylePreset, useTranslation } from '@/hooks';
 import { useNavigation, useAnimationEnabled } from '@/hooks';
@@ -292,6 +294,14 @@ export default function SettingsPage() {
       name: t.settings.styleDefaultName,
       description: t.settings.styleDefaultDesc,
     },
+    'star-harbor': {
+      name: t.settings.styleStarHarborName,
+      description: t.settings.styleStarHarborDesc,
+    },
+    'dusk-blossom': {
+      name: t.settings.styleDuskBlossomName,
+      description: t.settings.styleDuskBlossomDesc,
+    },
     terminal: {
       name: t.settings.styleTerminalName,
       description: t.settings.styleTerminalDesc,
@@ -306,6 +316,8 @@ export default function SettingsPage() {
     React.ComponentType<{ className?: string; style?: React.CSSProperties }>
   > = {
     default: LayoutDashboard,
+    'star-harbor': Telescope,
+    'dusk-blossom': Sunset,
     terminal: Terminal,
     orrery: Compass,
   };

@@ -549,9 +549,9 @@ export function DynamicIsland() {
                   className="flex items-center justify-center gap-2 p-2 border-2 text-[var(--text-secondary)] transition-all hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-ink)]"
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
-                  {preset.id === 'default' ? <Terminal className="w-4 h-4" /> : <Layout className="w-4 h-4" />}
+                  {preset.id !== 'terminal' ? <Terminal className="w-4 h-4" /> : <Layout className="w-4 h-4" />}
                   <span className="text-[10px] font-bold uppercase" style={{ fontFamily: 'var(--font-mono)' }}>
-                    {preset.id === 'default' ? t.nav.terminal : t.common.settingsTitle}
+                    {preset.id !== 'terminal' ? t.nav.terminal : t.common.settingsTitle}
                   </span>
                 </button>
               </div>

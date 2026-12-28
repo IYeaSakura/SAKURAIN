@@ -7,23 +7,42 @@
  * switches the entire UI into an IDE/editor aesthetic.
  */
 
-export type StylePresetId = 'default' | 'terminal' | 'orrery';
+export type StylePresetId =
+  | 'default'
+  | 'star-harbor'
+  | 'dusk-blossom'
+  | 'terminal'
+  | 'orrery';
 
 export interface StylePreset {
   id: StylePresetId;
   name: string;
   shortName: string;
   description: string;
-  icon: 'layout' | 'terminal' | 'compass';
+  icon: 'layout' | 'terminal' | 'compass' | 'sparkles' | 'telescope' | 'sunset';
 }
 
 export const STYLE_PRESETS: StylePreset[] = [
   {
     id: 'default',
-    name: 'Default',
-    shortName: 'DFT',
-    description: 'The current SAKURAIN visual style.',
+    name: 'Aurora Depths',
+    shortName: 'AUR',
+    description: 'The deep-sea look, refined with aurora light, frosted edges and serif article titles.',
     icon: 'layout',
+  },
+  {
+    id: 'star-harbor',
+    name: 'Star Harbor',
+    shortName: 'STR',
+    description: 'Aurora Depths with a starfield, a graduated orbital ring and celestial coordinates.',
+    icon: 'telescope',
+  },
+  {
+    id: 'dusk-blossom',
+    name: 'Dusk Blossom',
+    shortName: 'DSK',
+    description: 'A warm plum night, rose glow and peach accents over the same deep-sea layout.',
+    icon: 'sunset',
   },
   {
     id: 'terminal',

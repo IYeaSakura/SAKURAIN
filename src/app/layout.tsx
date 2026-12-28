@@ -11,6 +11,7 @@ import "./globals.css";
 // 配色变量按 data-color-theme + data-theme 静态匹配，切主题时不再由 JS 写变量
 import "@/styles/color-themes.generated.css";
 import "@/styles/orrery-theme.css";
+import "@/styles/deep-sea-themes.css";
 import "./fonts/google-fonts.css";
 
 export const metadata: Metadata = {

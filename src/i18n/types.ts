@@ -94,6 +94,10 @@ export interface Dictionary {
     styleThemeHint: string;
     styleDefaultName: string;
     styleDefaultDesc: string;
+    styleStarHarborName: string;
+    styleStarHarborDesc: string;
+    styleDuskBlossomName: string;
+    styleDuskBlossomDesc: string;
     styleTerminalName: string;
     styleTerminalDesc: string;
     styleOrreryName: string;
