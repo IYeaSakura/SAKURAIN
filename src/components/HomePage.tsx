@@ -282,7 +282,7 @@ export default function HomePage({ notes }: HomePageProps) {
                   <span className="ff-art-bubble ff-art-bubble-b" aria-hidden="true" />
                   <span className="ff-art-bubble ff-art-bubble-c" aria-hidden="true" />
                   <img
-                    src="/image/whale-girl.webp"
+                    src="/image/whale-girl-05902477.webp"
                     alt="蓝发鲸尾、端着白米饭的二次元鲸鱼娘"
                     width={640}
                     height={640}
