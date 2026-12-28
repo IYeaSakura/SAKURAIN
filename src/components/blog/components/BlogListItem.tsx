@@ -8,6 +8,7 @@
  */
 
 import { useState, memo } from 'react';
+import { CachedImage } from '@/components/ui/CachedImage';
 import { motion } from 'framer-motion';
 import { Calendar, Clock, ArrowRight, Sparkles } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -64,7 +65,7 @@ export const BlogListItem = memo(function BlogListItem({ post, index }: BlogList
                 borderColor: isHovered ? 'var(--accent-primary)' : 'var(--border-subtle)',
               }}
             >
-              <img
+              <CachedImage
                 src={post.cover}
               alt={post.title}
               loading="lazy"

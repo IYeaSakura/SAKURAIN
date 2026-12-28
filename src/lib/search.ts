@@ -6,6 +6,8 @@
  * required, keeping the bundle small.
  */
 
+import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
+
 export type SearchDocumentType =
   | 'post'
   | 'note'
@@ -94,15 +96,12 @@ export async function loadSearchIndex(): Promise<SearchIndex> {
   if (cachedIndex) return cachedIndex;
   if (cachedPromise) return cachedPromise;
 
-  cachedPromise = fetch('/data/search-index.json')
-    .then((res) => {
-      if (!res.ok) throw new Error(`Failed to load search index: ${res.status}`);
-      return res.json() as Promise<SearchIndex>;
-    })
-    .then((index) => {
-      cachedIndex = index;
-      return index;
-    });
+  cachedPromise = cachedJson<SearchIndex>('/data/search-index.json', {
+    ttl: CACHE_TTL.staticData,
+  }).then((index) => {
+    cachedIndex = index;
+    return index;
+  });
 
   return cachedPromise;
 }

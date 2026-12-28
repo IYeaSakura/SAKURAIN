@@ -293,23 +293,6 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #fafafa;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #d1d5db;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
-}
 
 /* Selection color */
 ::selection {
@@ -1279,29 +1262,41 @@ strong, b {
 }
 
 /* ============================================
-   CUSTOM SCROLLBAR - Minecraft Style
+   CUSTOM SCROLLBAR - Theme Unified
+   窄条、圆角、透明轨道，颜色跟随当前主题配色。
    ============================================ */
 ::-webkit-scrollbar {
-  width: 12px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-secondary);
-  border-left: 2px solid color-mix(in srgb, var(--bg-tertiary) 60%, black);
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--accent-primary);
-  border: 2px solid;
-  border-color:
-    color-mix(in srgb, var(--accent-primary) 120%, white)
-    color-mix(in srgb, var(--accent-primary) 80%, black)
-    color-mix(in srgb, var(--accent-primary) 80%, black)
-    color-mix(in srgb, var(--accent-primary) 120%, white);
+  background: color-mix(in srgb, var(--text-muted) 32%, transparent);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--accent-primary) 110%, white);
+  background: color-mix(in srgb, var(--accent-primary) 62%, transparent);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Firefox 等不识别 ::-webkit-scrollbar 的浏览器走标准属性；
+   放在 @supports 里，避免 Chromium 用标准属性覆盖上面的细滚动条。 */
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text-muted) 45%, transparent) transparent;
+  }
 }
 
 /* Selection */
@@ -1671,6 +1666,11 @@ strong, b {
     animation-iteration-count: 1 !important;
   }
 
+  /* 头像旋转要完整转完一圈，不能被移动端的全局动画收敛缩短。 */
+  .ff-art-figure.is-spinning .ff-art-window {
+    animation-duration: 0.8s !important;
+  }
+
   /* Simplify backdrop-filter */
   .glass,
   .glass-enhanced {
@@ -1913,22 +1913,14 @@ strong, b {
   color: #000;
 }
 
-[data-preset="terminal"] ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-[data-preset="terminal"] ::-webkit-scrollbar-track {
-  background: var(--bg-secondary);
-}
-
 [data-preset="terminal"] ::-webkit-scrollbar-thumb {
-  background: var(--border-subtle);
-  border: 1px solid var(--bg-secondary);
+  background: color-mix(in srgb, var(--border-subtle) 80%, transparent);
+  background-clip: padding-box;
 }
 
 [data-preset="terminal"] ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-primary);
+  background: color-mix(in srgb, var(--accent-primary) 70%, transparent);
+  background-clip: padding-box;
 }
 
 [data-preset="terminal"] :focus-visible {
@@ -3610,7 +3602,8 @@ html[data-theme="light"] .ff-art-lens::before {
 }
 
 .ff-art-figure.is-spinning .ff-art-window {
-  animation: ff-art-spin 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation: ff-art-spin 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -3623,9 +3616,6 @@ html[data-theme="light"] .ff-art-lens::before {
   }
   .ff-art-tilt {
     transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  }
-  .ff-art-porthole:hover .ff-art-window {
-    animation: ff-art-spin 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .ff-art-figure:hover .ff-art-tilt {
     transition-duration: 0.18s;
@@ -5014,7 +5004,6 @@ html[data-theme="light"] .ff-art-lens::before {
   .ff-art-spark::after {
     animation: none !important;
   }
-  .ff-art-porthole:hover .ff-art-window,
   .ff-art-figure.is-spinning .ff-art-window {
     animation: none !important;
   }

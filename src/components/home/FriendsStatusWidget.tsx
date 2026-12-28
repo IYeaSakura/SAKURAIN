@@ -11,6 +11,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { Heart } from 'lucide-react';
 import { useTranslation, useAnimationEnabled, useNavigation } from '@/hooks';
+import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 
 interface FriendData {
   categories: { id: string; name: string }[];
@@ -24,9 +25,11 @@ export function FriendsStatusWidget() {
   const [data, setData] = useState<FriendData | null>(null);
 
   useEffect(() => {
-    fetch('/data/friends.json')
-      .then((res) => res.json())
-      .then((json: FriendData) => setData(json))
+    cachedJson<FriendData>('/data/friends.json', {
+      ttl: CACHE_TTL.staticData,
+      onUpdate: (json) => setData(json),
+    })
+      .then((json) => setData(json))
       .catch((error) => console.error('Failed to load friends data:', error));
   }, []);
 

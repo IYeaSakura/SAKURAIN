@@ -15,6 +15,8 @@ import { ArrowLeft, Camera, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useAnimationEnabled, useNavigation, useTranslation } from '@/hooks';
 import type { MomentData, MomentEntry, MomentImage } from '@/types';
 import { PageLoader } from '@/components/ui/page-loader';
+import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
+import { CachedImage } from '@/components/ui/CachedImage';
 
 const AVATAR_SRC = '/image/about/head.jpg';
 const NICKNAME = 'Hosakii.Wayn';
@@ -27,8 +29,10 @@ export function MomentsPage() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    fetch('/data/moments.json')
-      .then((res) => res.json())
+    cachedJson<MomentData>('/data/moments.json', {
+      ttl: CACHE_TTL.staticData,
+      onUpdate: setData,
+    })
       .then(setData)
       .catch(console.error);
   }, []);
@@ -200,7 +204,7 @@ export function MomentsPage() {
               className="max-w-5xl w-full"
               onClick={(e) => e.stopPropagation()}
             >
-              <img
+              <CachedImage
                 src={allPhotos[lightboxIndex].src}
                 alt=""
                 className="w-full max-h-[80vh] object-contain border-2"
@@ -245,7 +249,7 @@ function MomentEntry({
         className="shrink-0 w-12 h-12 overflow-hidden rounded-sm"
         style={{ border: PIXEL_BORDER }}
       >
-        <img src={AVATAR_SRC} alt={NICKNAME} className="w-full h-full object-cover" />
+        <CachedImage eager src={AVATAR_SRC} alt={NICKNAME} className="w-full h-full object-cover" />
       </div>
 
       {/* Content */}
@@ -293,7 +297,7 @@ function PhotoGrid({
         style={{ border: PIXEL_BORDER }}
         onClick={() => onOpen(getGlobalIndex(photos[0]))}
       >
-        <img
+        <CachedImage
           src={photos[0].src}
           alt=""
           loading="lazy"
@@ -314,7 +318,7 @@ function PhotoGrid({
             style={{ border: PIXEL_BORDER }}
             onClick={() => onOpen(getGlobalIndex(photo))}
           >
-            <img
+            <CachedImage
               src={photo.src}
               alt=""
               loading="lazy"
@@ -337,7 +341,7 @@ function PhotoGrid({
             style={{ border: PIXEL_BORDER }}
             onClick={() => onOpen(getGlobalIndex(photo))}
           >
-            <img
+            <CachedImage
               src={photo.src}
               alt=""
               loading="lazy"
@@ -360,7 +364,7 @@ function PhotoGrid({
           style={{ border: PIXEL_BORDER }}
           onClick={() => onOpen(getGlobalIndex(photo))}
         >
-          <img
+          <CachedImage
             src={photo.src}
             alt=""
             loading="lazy"

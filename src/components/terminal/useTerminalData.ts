@@ -10,6 +10,7 @@
 
 import { useEffect, useState } from 'react';
 import type { TerminalData } from './types';
+import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 
 export function useTerminalData(): TerminalData {
   const [data, setData] = useState<TerminalData>({
@@ -25,18 +26,19 @@ export function useTerminalData(): TerminalData {
 
     const load = async () => {
       try {
-        const [blogRes, notesRes, docsRes, siteRes] = await Promise.all([
-          fetch('/data/blog.json'),
-          fetch('/data/notes.json'),
-          fetch('/data/docs.json'),
-          fetch('/data/site-data.json'),
-        ]);
-
         const [blog, notes, docs, site] = await Promise.all([
-          blogRes.ok ? blogRes.json() : null,
-          notesRes.ok ? notesRes.json() : null,
-          docsRes.ok ? docsRes.json() : null,
-          siteRes.ok ? siteRes.json() : null,
+          cachedJson<TerminalData['blog']>('/data/blog.json', {
+            ttl: CACHE_TTL.staticData,
+          }).catch(() => null),
+          cachedJson<TerminalData['notes']>('/data/notes.json', {
+            ttl: CACHE_TTL.staticData,
+          }).catch(() => null),
+          cachedJson<TerminalData['docs']>('/data/docs.json', {
+            ttl: CACHE_TTL.staticData,
+          }).catch(() => null),
+          cachedJson<TerminalData['site']>('/data/site-data.json', {
+            ttl: CACHE_TTL.staticData,
+          }).catch(() => null),
         ]);
 
         if (mounted) {

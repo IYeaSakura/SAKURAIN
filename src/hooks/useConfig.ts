@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 
 interface ConfigState<T> {
   data: T | null;
@@ -7,27 +8,9 @@ interface ConfigState<T> {
 }
 
 // 同一份静态 JSON 常被不同组件重复请求（site-data / playlist 等）。
-// 以 URL 为键缓存进行中的 Promise 与结果，失败时移除缓存以便下次重试。
-const configCache = new Map<string, Promise<unknown>>();
-
+// 交给统一缓存层：内存去重、localStorage 跨刷新复用，过期后后台重验证。
 function loadConfig<T>(url: string): Promise<T> {
-  const cached = configCache.get(url);
-  if (cached) return cached as Promise<T>;
-
-  const pending = fetch(url)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error(`Failed to fetch ${url}: ${response.statusText}`);
-      }
-      return response.json() as Promise<T>;
-    })
-    .catch((error: unknown) => {
-      configCache.delete(url);
-      throw error;
-    });
-
-  configCache.set(url, pending);
-  return pending;
+  return cachedJson<T>(url, { ttl: CACHE_TTL.staticData, persist: true });
 }
 
 export function useConfig<T>(url: string): ConfigState<T> {

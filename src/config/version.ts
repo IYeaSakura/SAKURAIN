@@ -13,3 +13,4 @@ export const APP_VERSION = '26.1228.1';
 
 /** 后端接口地址，页脚读版本号、友链页拉状态都用它 */
 export const API_BASE = 'https://api.sakurain.net';
+

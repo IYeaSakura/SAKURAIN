@@ -9,6 +9,7 @@
  */
 
 import { useState, useEffect, useMemo } from 'react';
+import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 import { motion } from 'framer-motion';
 import { Heart, MessageCircle, Smile, Meh, Frown, Calendar, BarChart3, Clock, Sparkles } from 'lucide-react';
 import type { NoteDifficulty } from '@/lib/content/notes';
@@ -47,9 +48,11 @@ export default function NotesPage({ notes, months }: NotesPageProps) {
   const [footerData, setFooterData] = useState<SiteData['footer'] | null>(null);
 
   useEffect(() => {
-    fetch('/data/site-data.json')
-      .then((res) => res.json())
-      .then((data: SiteData) => setFooterData(data.footer))
+    cachedJson<SiteData>('/data/site-data.json', {
+      ttl: CACHE_TTL.staticData,
+      onUpdate: (fresh) => setFooterData(fresh.footer),
+    })
+      .then((data) => setFooterData(data.footer))
       .catch(console.error);
   }, []);
 

@@ -6,6 +6,7 @@
  */
 
 import { useEffect, useState } from 'react';
+import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 import {
   ChevronLeft,
   Mail,
@@ -117,9 +118,11 @@ export default function AboutPage() {
   }, []);
 
   useEffect(() => {
-    fetch('/data/site-data.json')
-      .then((res) => res.json())
-      .then((data: SiteData) => setFooterData(data.footer))
+    cachedJson<SiteData>('/data/site-data.json', {
+      ttl: CACHE_TTL.staticData,
+      onUpdate: (fresh) => setFooterData(fresh.footer),
+    })
+      .then((data) => setFooterData(data.footer))
       .catch(console.error);
   }, []);
 

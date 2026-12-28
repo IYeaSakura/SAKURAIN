@@ -1,6 +1,7 @@
 'use client';
 
 import { API_BASE } from '@/config/version';
+import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 import { memo, useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -1301,15 +1302,12 @@ export default function FeedPage() {
         setSourceStatus([]);
       }
 
-      const [friendsRes, siteRes] = await Promise.all([
-        fetch('/data/friends.json', { signal }),
-        fetch('/data/site-data.json', { signal }),
+      const [friendsData, siteData] = await Promise.all([
+        cachedJson<{ friends?: Friend[] }>('/data/friends.json', {
+          ttl: CACHE_TTL.staticData,
+        }),
+        cachedJson<SiteData>('/data/site-data.json', { ttl: CACHE_TTL.staticData }),
       ]);
-
-      if (!friendsRes.ok) throw new Error('Failed to load friends data');
-
-      const friendsData = await friendsRes.json();
-      const siteData = await siteRes.json();
 
       const eligibleFriends = friendsData.friends?.filter(
         (f: Friend) => f.feed && f.feed.trim() !== ''

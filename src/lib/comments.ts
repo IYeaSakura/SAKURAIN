@@ -5,6 +5,7 @@
  */
 
 import { API_BASE } from '@/config/version';
+import { CACHE_TTL, cachedJson, invalidateCache, isValidArray } from '@/lib/client-cache';
 
 export interface CommentItem {
   id: number;
@@ -74,16 +75,21 @@ async function parseError(res: Response): Promise<ApiError> {
 export async function fetchComments(
   postId: string,
   cursor?: number | null,
-  limit = 20
+  limit = 20,
+  onUpdate?: (data: CommentListResult) => void
 ): Promise<CommentListResult> {
   const params = new URLSearchParams({ postId, limit: String(limit) });
   if (cursor) params.set('cursor', String(cursor));
-  const res = await fetch(`${API_BASE}/api/comments?${params.toString()}`, { cache: 'no-store' });
-  if (!res.ok) {
-    const err = await parseError(res);
-    throw Object.assign(new Error(err.message || 'load failed'), err);
-  }
-  return res.json();
+  const url = `${API_BASE}/api/comments?${params.toString()}`;
+  return cachedJson<CommentListResult>(url, {
+    ttl: CACHE_TTL.comments,
+    persist: true,
+    validate: (value): value is CommentListResult =>
+      !!value &&
+      typeof value === 'object' &&
+      isValidArray<CommentItem>((value as CommentListResult).comments),
+    onUpdate,
+  });
 }
 
 export async function createComment(payload: {
@@ -106,6 +112,7 @@ export async function createComment(payload: {
     const err = await parseError(res);
     throw Object.assign(new Error(err.message || 'submit failed'), err);
   }
+  invalidateCache(`${API_BASE}/api/comments?`, { prefix: true });
   return res.json();
 }
 
@@ -118,6 +125,7 @@ export async function deleteComment(id: number, token: string): Promise<void> {
     const err = await parseError(res);
     throw Object.assign(new Error(err.message || 'delete failed'), err);
   }
+  invalidateCache(`${API_BASE}/api/comments?`, { prefix: true });
 }
 
 /* ------------------------------------------------------------------ 校验与展示 */

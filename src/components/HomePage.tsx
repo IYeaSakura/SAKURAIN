@@ -10,6 +10,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type {
+  AnimationEvent as ReactAnimationEvent,
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
 } from 'react';
@@ -25,10 +26,14 @@ import type { Note } from '@/lib/content/notes';
 import type { BlogPost } from '@/components/blog/types';
 import { PageLoader } from '@/components/ui/page-loader';
 import { fetchArticles, getArticlePath } from '@/lib/api/articles';
+import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 
 interface HomePageProps {
   notes: Note[];
 }
+
+/** 桌面端与移动端统一的旋转时长（与 globals.css 中的 ff-art-spin 保持一致）。 */
+const SPIN_DURATION_MS = 800;
 
 type PostsStatus = 'loading' | 'ready' | 'error';
 
@@ -103,9 +108,11 @@ export default function HomePage({ notes }: HomePageProps) {
   const { setPreset } = useStylePreset();
 
   useEffect(() => {
-    fetch('/data/site-data.json')
-      .then((res) => res.json())
-      .then((data: SiteData) => {
+    cachedJson<SiteData>('/data/site-data.json', {
+      ttl: CACHE_TTL.staticData,
+      onUpdate: (fresh) => setSiteData(fresh),
+    })
+      .then((data) => {
         setSiteData(data);
         setDataLoaded(true);
       })
@@ -117,7 +124,12 @@ export default function HomePage({ notes }: HomePageProps) {
 
   useEffect(() => {
     let cancelled = false;
-    fetchArticles()
+    fetchArticles((fresh) => {
+      if (!cancelled) {
+        setPosts(fresh);
+        setPostsStatus('ready');
+      }
+    })
       .then((items) => {
         if (cancelled) return;
         setPosts(items);
@@ -139,18 +151,41 @@ export default function HomePage({ notes }: HomePageProps) {
   }, []);
 
   const triggerSpin = () => {
-    if (spinTimer.current) window.clearTimeout(spinTimer.current);
-    setSpinning(false);
+    // 旋转中忽略一切再次触发，保证完整转完一圈不被重置或重播。
+    if (spinTimer.current !== null) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    setSpinning(true);
     spinTimer.current = window.setTimeout(() => {
-      setSpinning(true);
-      spinTimer.current = window.setTimeout(() => setSpinning(false), 820);
-    }, 20);
+      setSpinning(false);
+      spinTimer.current = null;
+    }, SPIN_DURATION_MS + 40);
+  };
+
+  const handlePortholePointerEnter = (event: ReactPointerEvent<HTMLDivElement>) => {
+    // 桌面端鼠标移入触发；触摸设备不走 pointerenter。
+    if (event.pointerType !== 'mouse') return;
+    triggerSpin();
   };
 
   const handlePortholePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    // 桌面端由 :hover 触发；触摸/手写笔点击在这里触发。
+    // 触摸/手写笔点击触发；与桌面端共用同一转速。
     if (event.pointerType === 'mouse') return;
     triggerSpin();
+  };
+
+  const handleSpinAnimationEnd = (event: ReactAnimationEvent<HTMLDivElement>) => {
+    // 圆窗内还有气泡等子动画，只认头像旋转本身。
+    if (event.animationName !== 'ff-art-spin') return;
+    if (spinTimer.current !== null) {
+      window.clearTimeout(spinTimer.current);
+      spinTimer.current = null;
+    }
+    setSpinning(false);
   };
 
   const handlePortholeKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -238,10 +273,11 @@ export default function HomePage({ notes }: HomePageProps) {
                 role="button"
                 tabIndex={0}
                 aria-label={zh ? '旋转大肥鱼头像' : 'Spin the whale girl avatar'}
+                onPointerEnter={handlePortholePointerEnter}
                 onPointerUp={handlePortholePointerUp}
                 onKeyDown={handlePortholeKeyDown}
               >
-                <div className="ff-art-window">
+                <div className="ff-art-window" onAnimationEnd={handleSpinAnimationEnd}>
                   <span className="ff-art-bubble ff-art-bubble-a" aria-hidden="true" />
                   <span className="ff-art-bubble ff-art-bubble-b" aria-hidden="true" />
                   <span className="ff-art-bubble ff-art-bubble-c" aria-hidden="true" />

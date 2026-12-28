@@ -9,6 +9,8 @@
  */
 
 import { API_BASE } from '@/config/version';
+import { CACHE_TTL, cachedJson, cachedResource } from '@/lib/client-cache';
+import { CachedImage } from '@/components/ui/CachedImage';
 import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -200,7 +202,7 @@ function FriendIcon({
   }
 
   return (
-    <img
+    <CachedImage
       src={sources[index]}
       alt={friend.name}
       loading="lazy"
@@ -240,28 +242,45 @@ async function loadFriendStatuses(
 
   const baseUrl = (api?.baseUrl || DEFAULT_STATUS_API).replace(/\/$/, '');
   const path = api?.statusPath || '/api/friends/status';
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), api?.timeoutMs ?? 6000);
+  const url = `${baseUrl}${path}`;
+  const timeoutMs = api?.timeoutMs ?? 6000;
 
   try {
-    const response = await fetch(`${baseUrl}${path}`, {
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-    });
-    if (!response.ok) return null;
-    const payload = (await response.json()) as ApiStatusPayload;
-    if (!Array.isArray(payload.items) || payload.items.length === 0) return null;
-    return {
-      items: payload.items,
-      meta: {
-        updatedAt: payload.lastRun?.finished_at ?? payload.generatedAt,
-        intervalHours: payload.intervalHours ?? 3,
+    return await cachedResource<{ items: ApiStatusItem[]; meta: StatusMeta }>(
+      `friends:status:${url}`,
+      async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const response = await fetch(url, {
+            signal: controller.signal,
+            headers: { Accept: 'application/json' },
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const payload = (await response.json()) as ApiStatusPayload;
+          if (!Array.isArray(payload.items) || payload.items.length === 0) {
+            throw new Error('empty status payload');
+          }
+          return {
+            items: payload.items,
+            meta: {
+              updatedAt: payload.lastRun?.finished_at ?? payload.generatedAt,
+              intervalHours: payload.intervalHours ?? 3,
+            },
+          };
+        } finally {
+          clearTimeout(timer);
+        }
       },
-    };
+      {
+        ttl: CACHE_TTL.friendsStatus,
+        persist: true,
+        validate: (value): value is { items: ApiStatusItem[]; meta: StatusMeta } =>
+          !!value && Array.isArray((value as { items?: unknown }).items),
+      }
+    );
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -275,24 +294,43 @@ async function loadFriendsDocument(config: FriendsConfig | null): Promise<Friend
 
   const baseUrl = (api?.baseUrl || DEFAULT_STATUS_API).replace(/\/$/, '');
   const path = api?.listPath || '/api/friends/list';
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), api?.timeoutMs ?? 6000);
+  const url = `${baseUrl}${path}`;
+  const timeoutMs = api?.timeoutMs ?? 6000;
 
   try {
-    const response = await fetch(`${baseUrl}${path}`, {
-      signal: controller.signal,
-      headers: { Accept: 'application/json' },
-    });
-    if (!response.ok) return null;
-    const payload = (await response.json()) as FriendsData;
-    if (!Array.isArray(payload.friends) || !Array.isArray(payload.categories)) return null;
-    // 后台还没导入数据时继续用本地静态清单，避免页面空白。
-    if (payload.friends.length === 0) return null;
-    return payload;
+    return await cachedResource<FriendsData>(
+      `friends:list:${url}`,
+      async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          const response = await fetch(url, {
+            signal: controller.signal,
+            headers: { Accept: 'application/json' },
+          });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const payload = (await response.json()) as FriendsData;
+          if (!Array.isArray(payload.friends) || !Array.isArray(payload.categories)) {
+            throw new Error('invalid friends payload');
+          }
+          // 后台还没导入数据时继续用本地静态清单，避免页面空白。
+          if (payload.friends.length === 0) throw new Error('empty friends list');
+          return payload;
+        } finally {
+          clearTimeout(timer);
+        }
+      },
+      {
+        ttl: CACHE_TTL.friendsStatus,
+        persist: true,
+        validate: (value): value is FriendsData =>
+          !!value &&
+          Array.isArray((value as FriendsData).friends) &&
+          Array.isArray((value as FriendsData).categories),
+      }
+    );
   } catch {
     return null;
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -2097,14 +2135,11 @@ export default function FriendsPage() {
     setLoading(true);
     setError(null);
     Promise.all([
-      fetch('/data/friends.json').then((res) => {
-        if (!res.ok) throw new Error('Network response was not ok');
-        return res.json();
-      }),
-      fetch('/data/site-data.json').then((res) => res.json()),
-      fetch('/config/friends.json')
-        .then((res) => (res.ok ? (res.json() as Promise<FriendsConfig>) : null))
-        .catch(() => null),
+      cachedJson<FriendsData>('/data/friends.json', { ttl: CACHE_TTL.staticData }),
+      cachedJson<SiteData>('/data/site-data.json', { ttl: CACHE_TTL.staticData }),
+      cachedJson<FriendsConfig>('/config/friends.json', {
+        ttl: CACHE_TTL.staticData,
+      }).catch(() => null),
     ])
       .then(async ([staticData, siteData, config]: [FriendsData, SiteData, FriendsConfig | null]) => {
         setFooterData(siteData.footer);

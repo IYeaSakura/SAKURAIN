@@ -3,6 +3,7 @@
  */
 
 import { API_BASE } from '@/config/version';
+import { CACHE_TTL, cachedJson, cachedResource, isValidArray } from '@/lib/client-cache';
 import type { BlogPost, BlogTag } from '@/components/blog/types';
 
 interface ArticleListResponse {
@@ -10,20 +11,40 @@ interface ArticleListResponse {
   total: number;
 }
 
-export async function fetchArticles(): Promise<BlogPost[]> {
-  const res = await fetch(`${API_BASE}/api/articles`, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`文章列表加载失败（HTTP ${res.status}）`);
-  const data = (await res.json()) as ArticleListResponse;
+export async function fetchArticles(
+  onUpdate?: (posts: BlogPost[]) => void
+): Promise<BlogPost[]> {
+  const data = await cachedJson<ArticleListResponse>(`${API_BASE}/api/articles`, {
+    ttl: CACHE_TTL.apiList,
+    persist: true,
+    validate: (value): value is ArticleListResponse =>
+      !!value &&
+      typeof value === 'object' &&
+      isValidArray<BlogPost>((value as ArticleListResponse).articles),
+    onUpdate: onUpdate
+      ? (fresh) => onUpdate(Array.isArray(fresh.articles) ? fresh.articles : [])
+      : undefined,
+  });
   return Array.isArray(data.articles) ? data.articles : [];
 }
 
 export async function fetchArticle(slug: string): Promise<BlogPost | null> {
-  const res = await fetch(`${API_BASE}/api/articles/${encodeURIComponent(slug)}`, {
-    cache: 'no-store',
-  });
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`文章加载失败（HTTP ${res.status}）`);
-  return res.json();
+  const url = `${API_BASE}/api/articles/${encodeURIComponent(slug)}`;
+  return cachedResource<BlogPost | null>(
+    url,
+    async () => {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`文章加载失败（HTTP ${res.status}）`);
+      return (await res.json()) as BlogPost;
+    },
+    {
+      ttl: CACHE_TTL.apiDetail,
+      persist: true,
+      validate: (value): value is BlogPost | null =>
+        value === null || (typeof value === 'object' && value !== null),
+    }
+  );
 }
 
 export function buildBlogTags(posts: BlogPost[]): BlogTag[] {
