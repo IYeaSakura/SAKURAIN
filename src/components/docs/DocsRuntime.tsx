@@ -7,6 +7,7 @@ import DocsPage from './DocsPage';
 import { PageLoader } from '@/components/ui/page-loader';
 import { fetchDocsContent, fetchDocsTree } from '@/lib/api/docs';
 import { fetchSiteData } from '@/lib/api/site';
+import { useTranslation } from '@/hooks';
 import type { DocsConfig } from './types';
 import type { SiteData } from '@/types';
 
@@ -53,6 +54,7 @@ export default function DocsRuntime() {
   );
   const { categoryId, itemId, chapterId } = selection;
 
+  const { t, locale } = useTranslation();
   const [config, setConfig] = useState<DocsConfig | null>(null);
   const [siteData, setSiteData] = useState<SiteData | null>(null);
   const [treeLoading, setTreeLoading] = useState(true);
@@ -153,9 +155,20 @@ export default function DocsRuntime() {
     };
   }, [config, categoryId, itemId, chapterId]);
 
+  // 后端只存一份中文标题，英文界面用 i18n 文案，避免中英混排
+  const displayConfig = useMemo<DocsConfig | null>(() => {
+    if (!config) return null;
+    if (locale === 'zh') return config;
+    return {
+      ...config,
+      title: config.titleEn || t.docs.title,
+      description: config.descriptionEn || t.docs.description,
+    };
+  }, [config, locale, t.docs.title, t.docs.description]);
+
   useEffect(() => {
     if (!config) return;
-    const base = `${config.title} — SAKURAIN`;
+    const base = `${displayConfig?.title ?? config.title} — SAKURAIN`;
     const category = categoryId
       ? config.categories.find((entry) => entry.id === categoryId)
       : null;
@@ -177,7 +190,7 @@ export default function DocsRuntime() {
       return;
     }
     document.title = `${item.title} — ${category.name} — SAKURAIN`;
-  }, [config, categoryId, itemId, chapterId]);
+  }, [config, displayConfig, categoryId, itemId, chapterId]);
 
   if (treeLoading) {
     return <PageLoader variant="page" />;
@@ -281,7 +294,7 @@ export default function DocsRuntime() {
 
   return (
     <DocsPage
-      config={config}
+      config={displayConfig ?? config}
       siteData={siteData}
       categoryId={categoryId}
       itemId={itemId}

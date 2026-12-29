@@ -389,5 +389,8 @@ export interface MomentEntry {
 export interface MomentData {
   title: string;
   description: string;
+  /** 英文标题；旧缓存没有这个字段，取不到时前端回落到 i18n 文案 */
+  titleEn?: string;
+  descriptionEn?: string;
   entries: MomentEntry[];
 }

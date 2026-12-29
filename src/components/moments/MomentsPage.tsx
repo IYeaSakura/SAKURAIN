@@ -26,7 +26,7 @@ const NICKNAME = 'Hosakii.Wayn';
 export function MomentsPage() {
   const animationEnabled = useAnimationEnabled();
   const { navigateTo } = useNavigation();
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const [data, setData] = useState<MomentData | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [footer, setFooter] = useState<SiteData['footer'] | null>(null);
@@ -42,6 +42,13 @@ export function MomentsPage() {
       .then((fresh) => setFooter(fresh.footer))
       .catch(() => undefined);
   }, []);
+
+  // 标题与简介来自后端，只有中文一份；英文界面走 i18n，避免中英文混排
+  const isZh = locale === 'zh';
+  const pageTitle = isZh ? data?.title : data?.titleEn || t.moments.title;
+  const pageDescription = isZh
+    ? data?.description
+    : data?.descriptionEn || t.moments.description;
 
   const entries = useMemo(() => {
     const list = data?.entries ?? [];
@@ -110,11 +117,11 @@ export function MomentsPage() {
                 lineHeight: 1.15,
               }}
             >
-              {data.title}
+              {pageTitle}
             </h1>
           </div>
           <p className="text-sm sm:text-base" style={{ color: 'var(--text-secondary)' }}>
-            {data.description}
+            {pageDescription}
           </p>
           <div className="ff-moments-readout" style={{ display: 'none' }}>
             <span>
