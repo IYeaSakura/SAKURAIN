@@ -9,7 +9,7 @@
  *
  * 后端 sakurain-api 的版本独立维护，页脚通过 /api/health 读取展示。
  */
-export const APP_VERSION = '26.1229.3';
+export const APP_VERSION = '26.1229.4';
 
 /** 后端接口地址，页脚读版本号、友链页拉状态都用它 */
 export const API_BASE = 'https://api.sakurain.net';

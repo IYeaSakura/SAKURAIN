@@ -127,6 +127,8 @@ html.lenis, html.lenis body {
 /* 防止页面切换时滚动条消失导致跳动 */
 html {
   overflow-y: scroll;
+  /* 首帧就铺上主题底色，避免客户端渲染前出现白屏 */
+  background-color: var(--bg-primary);
 }
 
 /* Lenis 初始化前的占位，防止滚动条闪烁 */

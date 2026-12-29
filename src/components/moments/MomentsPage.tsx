@@ -16,6 +16,9 @@ import type { MomentData, MomentEntry, MomentImage } from '@/types';
 import { PageLoader } from '@/components/ui/page-loader';
 import { CachedImage } from '@/components/ui/CachedImage';
 import { fetchMoments } from '@/lib/api/moments';
+import { fetchSiteData } from '@/lib/api/site';
+import { Footer } from '@/components/sections/Footer';
+import type { SiteData } from '@/types';
 
 const AVATAR_SRC = '/image/whale-girl-05902477.webp';
 const NICKNAME = 'Hosakii.Wayn';
@@ -26,11 +29,18 @@ export function MomentsPage() {
   const { t } = useTranslation();
   const [data, setData] = useState<MomentData | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [footer, setFooter] = useState<SiteData['footer'] | null>(null);
 
   useEffect(() => {
     fetchMoments(setData)
       .then(setData)
       .catch(console.error);
+  }, []);
+
+  useEffect(() => {
+    fetchSiteData((fresh) => setFooter(fresh.footer))
+      .then((fresh) => setFooter(fresh.footer))
+      .catch(() => undefined);
   }, []);
 
   const entries = useMemo(() => {
@@ -230,6 +240,7 @@ export function MomentsPage() {
           </motion.div>
         )}
       </AnimatePresence>
+      {footer && <Footer data={footer} />}
     </div>
   );
 }
