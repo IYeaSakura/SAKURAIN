@@ -13,7 +13,7 @@ import { motion } from 'framer-motion';
 import { Heart, MessageCircle, Smile, Meh, Frown, Calendar, BarChart3, Clock, Sparkles } from 'lucide-react';
 import type { NoteDifficulty } from '@/lib/content/notes';
 import { Footer } from '@/components/sections/Footer';
-import { useAnimationEnabled, useTranslation } from '@/hooks';
+import { useAnimationEnabled, useDocumentTitle, useTranslation } from '@/hooks';
 import type { Note } from '@/lib/content/notes';
 import type { SiteData } from '@/types';
 import { PageLoader } from '@/components/ui/page-loader';
@@ -37,6 +37,7 @@ const NOTES_PER_LOAD = 12;
 export default function NotesPage() {
   const animationEnabled = useAnimationEnabled();
   const { t, tReplace } = useTranslation();
+  useDocumentTitle(`${t.notes.title} — SAKURAIN`);
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);

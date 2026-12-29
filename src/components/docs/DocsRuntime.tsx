@@ -168,7 +168,9 @@ export default function DocsRuntime() {
 
   useEffect(() => {
     if (!config) return;
-    const base = `${displayConfig?.title ?? config.title} — SAKURAIN`;
+    const rawTitle = displayConfig?.title ?? config.title;
+    // 中文标题本身已经带了 SAKURAIN，不再拼一遍
+    const base = rawTitle.includes('SAKURAIN') ? rawTitle : `${rawTitle} — SAKURAIN`;
     const category = categoryId
       ? config.categories.find((entry) => entry.id === categoryId)
       : null;

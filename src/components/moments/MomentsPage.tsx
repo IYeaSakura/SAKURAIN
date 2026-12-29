@@ -11,7 +11,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { PIXEL_BORDER, PIXEL_SHADOW } from '@/utils/styles';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Camera, X, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useAnimationEnabled, useNavigation, useTranslation } from '@/hooks';
+import {
+  useAnimationEnabled,
+  useDocumentTitle,
+  useNavigation,
+  useTranslation,
+} from '@/hooks';
 import type { MomentData, MomentEntry, MomentImage } from '@/types';
 import { PageLoader } from '@/components/ui/page-loader';
 import { CachedImage } from '@/components/ui/CachedImage';
@@ -49,6 +54,8 @@ export function MomentsPage() {
   const pageDescription = isZh
     ? data?.description
     : data?.descriptionEn || t.moments.description;
+
+  useDocumentTitle(pageTitle ? `${pageTitle} | SAKURAIN` : null);
 
   const entries = useMemo(() => {
     const list = data?.entries ?? [];

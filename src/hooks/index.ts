@@ -33,6 +33,7 @@ export { useSettings } from '@/contexts/SettingsContext';
 // 国际化 hooks
 export { useLanguage } from '@/contexts/LanguageContext';
 export { useTranslation } from './useTranslation';
+export { useDocumentTitle } from './useDocumentTitle';
 
 // 全局音乐播放器 hook
 export { useMusicPlayer } from '@/contexts/MusicPlayerContext';
