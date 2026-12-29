@@ -1584,9 +1584,23 @@ export default function FeedPage() {
   }, [allItems, lastRefreshTime]);
 
   if (loading && allItems.length === 0) {
+    // 首屏骨架也带上标题与说明：静态导出的 HTML 需要真实文案，
+    // 朋友圈条目本身要等客户端聚合，这里只占位不阻塞文档结构。
     return (
       <div className="ff-feed relative min-h-screen">
         <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-32 lg:pt-36">
+          <h1
+            className="font-mono font-bold text-4xl md:text-5xl lg:text-6xl mb-6 uppercase tracking-tight"
+            style={{ color: 'var(--text-primary)' }}
+          >
+            {t.feed.circleTitle}
+          </h1>
+          <p
+            className="text-lg md:text-xl leading-relaxed max-w-xl mb-8"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            {t.feed.heroDescription}
+          </p>
           <LoadingProgress loaded={loadingProgress.loaded} total={loadingProgress.total} />
         </main>
       </div>

@@ -28,13 +28,20 @@ import type { SiteData } from '@/types';
 const AVATAR_SRC = '/image/whale-girl-05902477.webp';
 const NICKNAME = 'Hosakii.Wayn';
 
-export function MomentsPage() {
+interface MomentsPageProps {
+  /** 构建期读到的动态数据，用于静态导出首屏；没有时由客户端自行拉取。 */
+  initialData?: MomentData;
+  /** 构建期读到的页脚信息。 */
+  initialFooter?: SiteData['footer'] | null;
+}
+
+export function MomentsPage({ initialData, initialFooter }: MomentsPageProps = {}) {
   const animationEnabled = useAnimationEnabled();
   const { navigateTo } = useNavigation();
   const { t, locale } = useTranslation();
-  const [data, setData] = useState<MomentData | null>(null);
+  const [data, setData] = useState<MomentData | null>(initialData ?? null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [footer, setFooter] = useState<SiteData['footer'] | null>(null);
+  const [footer, setFooter] = useState<SiteData['footer'] | null>(initialFooter ?? null);
 
   useEffect(() => {
     fetchMoments(setData)

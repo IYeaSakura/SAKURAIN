@@ -34,17 +34,24 @@ const DIFFICULTY_COLORS: Record<NoteDifficulty, string> = {
 
 const NOTES_PER_LOAD = 12;
 
-export default function NotesPage() {
+interface NotesPageProps {
+  /** 构建期读到的日志，用于静态导出首屏；没有时由客户端自行拉取。 */
+  initialNotes?: Note[];
+  /** 构建期读到的页脚信息。 */
+  initialFooter?: SiteData['footer'] | null;
+}
+
+export default function NotesPage({ initialNotes, initialFooter }: NotesPageProps = {}) {
   const animationEnabled = useAnimationEnabled();
   const { t, tReplace } = useTranslation();
   useDocumentTitle(`${t.notes.title} — SAKURAIN`);
-  const [notes, setNotes] = useState<Note[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [notes, setNotes] = useState<Note[]>(initialNotes ?? []);
+  const [loading, setLoading] = useState(initialNotes === undefined);
   const [loadFailed, setLoadFailed] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState<NoteDifficulty | null>(null);
   const [loadedCount, setLoadedCount] = useState(NOTES_PER_LOAD);
-  const [footerData, setFooterData] = useState<SiteData['footer'] | null>(null);
+  const [footerData, setFooterData] = useState<SiteData['footer'] | null>(initialFooter ?? null);
 
   useEffect(() => {
     let alive = true;

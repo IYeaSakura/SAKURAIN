@@ -2209,7 +2209,24 @@ export default function FriendsPage() {
   }, [data]);
 
   if (loading) {
-    return <RouteLoader />;
+    // 友链列表要等客户端拉取，但静态导出的 HTML 需要真实标题；
+    // 先渲染首屏骨架，列表本身在加载完成后替换。
+    return (
+      <div className="min-h-screen">
+        <main className="mx-auto max-w-5xl px-4 sm:px-6 pt-32 lg:pt-36 pb-12">
+          <h1
+            className="text-3xl sm:text-5xl font-bold uppercase tracking-tight mb-4"
+            style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-pixel)' }}
+          >
+            {t.friends.title}
+          </h1>
+          <p className="mb-6 font-mono text-sm" style={{ color: 'var(--text-muted)' }}>
+            {t.friends.lastUpdated}
+          </p>
+          <RouteLoader />
+        </main>
+      </div>
+    );
   }
 
   if (error || !data) {

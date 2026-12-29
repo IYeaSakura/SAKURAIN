@@ -11,11 +11,19 @@ import type { SiteData } from '@/types';
 
 interface BlogPageLoaderProps {
   description: string;
+  /** 构建期拉到的文章列表，用于静态导出首屏；没有时由客户端自行拉取。 */
+  initialPosts?: BlogPost[];
+  /** 构建期读到的页脚信息。 */
+  initialFooter?: SiteData['footer'] | null;
 }
 
-export default function BlogPageLoader({ description }: BlogPageLoaderProps) {
-  const [posts, setPosts] = useState<BlogPost[] | null>(null);
-  const [footer, setFooter] = useState<SiteData['footer'] | null>(null);
+export default function BlogPageLoader({
+  description,
+  initialPosts,
+  initialFooter,
+}: BlogPageLoaderProps) {
+  const [posts, setPosts] = useState<BlogPost[] | null>(initialPosts ?? null);
+  const [footer, setFooter] = useState<SiteData['footer'] | null>(initialFooter ?? null);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 

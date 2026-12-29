@@ -4,12 +4,10 @@ import dynamic from 'next/dynamic';
 import { PageLoader } from '@/components/ui/page-loader';
 
 /**
- * Phase 1: /about is a heavy client-side page (effects / Context / browser APIs
- * are deeply coupled), so load it dynamically with ssr:false to avoid accessing
- * window/document during SSR.
+ * About —— 静态导出时预渲染，HTML 里直接带上自我介绍与经历；
+ * 弹窗、滚动锁、主题等浏览器逻辑都在 effect 与事件里，不影响服务端渲染。
  */
 const AboutPage = dynamic(() => import('./AboutPage'), {
-  ssr: false,
   loading: () => <PageLoader />,
 });
 

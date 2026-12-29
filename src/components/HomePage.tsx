@@ -25,7 +25,6 @@ import OrreryDial from '@/components/home/OrreryDial';
 import { useStylePreset, useNavigation, useTranslation } from '@/hooks';
 import type { SiteData } from '@/types';
 import type { BlogPost } from '@/components/blog/types';
-import { PageLoader } from '@/components/ui/page-loader';
 import { fetchArticles, getArticlePath } from '@/lib/api/articles';
 import { fetchNotes } from '@/lib/api/notes';
 import { fetchSiteData } from '@/lib/api/site';
@@ -111,14 +110,26 @@ function LocalNow() {
   );
 }
 
-export default function HomePage() {
+interface HomePageProps {
+  /** 构建期注入的首屏数据；没有时由客户端自行拉取。 */
+  initialSiteData?: SiteData;
+  initialPosts?: BlogPost[];
+  initialNotesCount?: number;
+}
+
+export default function HomePage({
+  initialSiteData,
+  initialPosts,
+  initialNotesCount,
+}: HomePageProps = {}) {
   const currentYear = new Date().getFullYear();
-  const [siteData, setSiteData] = useState<SiteData | null>(null);
-  const [dataLoaded, setDataLoaded] = useState(false);
-  const [notesCount, setNotesCount] = useState(0);
+  const [siteData, setSiteData] = useState<SiteData | null>(initialSiteData ?? null);
+  const [notesCount, setNotesCount] = useState(initialNotesCount ?? 0);
   const [monthCounts, setMonthCounts] = useState<number[]>(() => Array<number>(12).fill(0));
-  const [posts, setPosts] = useState<BlogPost[]>([]);
-  const [postsStatus, setPostsStatus] = useState<PostsStatus>('loading');
+  const [posts, setPosts] = useState<BlogPost[]>(initialPosts ?? []);
+  const [postsStatus, setPostsStatus] = useState<PostsStatus>(
+    initialPosts && initialPosts.length > 0 ? 'ready' : 'loading'
+  );
   const [spinning, setSpinning] = useState(false);
   const spinTimer = useRef<number | null>(null);
   const { t, locale } = useTranslation();
@@ -127,14 +138,8 @@ export default function HomePage() {
 
   useEffect(() => {
     fetchSiteData((fresh) => setSiteData(fresh))
-      .then((data) => {
-        setSiteData(data);
-        setDataLoaded(true);
-      })
-      .catch((error) => {
-        console.error('Failed to load site data:', error);
-        setDataLoaded(true);
-      });
+      .then((data) => setSiteData(data))
+      .catch((error) => console.error('Failed to load site data:', error));
   }, []);
 
   useEffect(() => {
@@ -230,10 +235,6 @@ export default function HomePage() {
     event.preventDefault();
     triggerSpin();
   };
-
-  if (!dataLoaded) {
-    return <PageLoader />;
-  }
 
   const zh = locale === 'zh';
   const copy = {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import DocsPage from './DocsPage';
 import { PageLoader } from '@/components/ui/page-loader';
@@ -37,6 +37,13 @@ function parseSelection(pathname: string, search: URLSearchParams): Selection {
   };
 }
 
+interface DocsRuntimeProps {
+  /** 构建期读到的文档目录，用于静态导出首屏；没有时由客户端自行拉取。 */
+  initialTree?: DocsConfig;
+  /** 构建期读到的站点数据。 */
+  initialSiteData?: SiteData;
+}
+
 /**
  * Docs 运行时外壳：目录和正文都从后端接口读取。
  *
@@ -44,10 +51,14 @@ function parseSelection(pathname: string, search: URLSearchParams): Selection {
  * - EdgeOne 把 `/docs/:category[/:item[/:chapter]]` 重写到 `/docs/read`，
  *   浏览器地址仍保持原来的文档路径，这里再从 pathname 还原层级。
  */
-export default function DocsRuntime() {
+export default function DocsRuntime({ initialTree, initialSiteData }: DocsRuntimeProps = {}) {
   const pathname = usePathname() || '';
-  const searchParams = useSearchParams();
-  const searchKey = searchParams?.toString() ?? '';
+  // 这里刻意不用 useSearchParams()：它会让静态导出把整棵子树 bail 到客户端，
+  // 导出的 HTML 只剩 Suspense fallback。查询参数在挂载后读一次就够了。
+  const [searchKey, setSearchKey] = useState('');
+  useEffect(() => {
+    setSearchKey(window.location.search.replace(/^\?/, ''));
+  }, []);
   const selection = useMemo(
     () => parseSelection(pathname, new URLSearchParams(searchKey)),
     [pathname, searchKey]
@@ -55,9 +66,9 @@ export default function DocsRuntime() {
   const { categoryId, itemId, chapterId } = selection;
 
   const { t, locale } = useTranslation();
-  const [config, setConfig] = useState<DocsConfig | null>(null);
-  const [siteData, setSiteData] = useState<SiteData | null>(null);
-  const [treeLoading, setTreeLoading] = useState(true);
+  const [config, setConfig] = useState<DocsConfig | null>(initialTree ?? null);
+  const [siteData, setSiteData] = useState<SiteData | null>(initialSiteData ?? null);
+  const [treeLoading, setTreeLoading] = useState(initialTree === undefined);
   const [treeError, setTreeError] = useState(false);
   const [content, setContent] = useState<string | null>(null);
   const [contentLoading, setContentLoading] = useState(false);

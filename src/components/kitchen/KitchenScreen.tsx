@@ -12,9 +12,16 @@ import { fetchSiteData } from '@/lib/api/site';
 import { InlineLoader } from '@/components/ui/page-loader';
 import type { SiteData } from '@/types';
 
-export function KitchenScreen() {
-  const [data, setData] = useState<RecipeList | null>(null);
-  const [footer, setFooter] = useState<SiteData['footer'] | null>(null);
+interface KitchenScreenProps {
+  /** 构建期拉到的菜谱列表，用于静态导出首屏；没有时由客户端自行拉取。 */
+  initialData?: RecipeList;
+  /** 构建期读到的页脚信息。 */
+  initialFooter?: SiteData['footer'] | null;
+}
+
+export function KitchenScreen({ initialData, initialFooter }: KitchenScreenProps = {}) {
+  const [data, setData] = useState<RecipeList | null>(initialData ?? null);
+  const [footer, setFooter] = useState<SiteData['footer'] | null>(initialFooter ?? null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

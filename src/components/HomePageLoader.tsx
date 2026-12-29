@@ -1,18 +1,36 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+
 import { PageLoader } from '@/components/ui/page-loader';
+import type { BlogPost } from '@/components/blog/types';
+import type { SiteData } from '@/types';
 
 /**
- * Phase 1：首页为重度客户端页面（特效/Context/浏览器 API 深度耦合），
- * 按迁移原则用 ssr:false 动态加载，避免 SSR 阶段的 window/document 访问。
- * Recent posts and dev-log data are injected by the server component at build time.
+ * 首页 —— 静态导出时照常预渲染，让 HTML 里带上首屏文案（可被索引、可被分享抓取）。
+ * 浏览器专有逻辑都在 useEffect 里，服务端只渲染默认态；数据仍在客户端补齐。
  */
 const HomePage = dynamic(() => import('./HomePage'), {
-  ssr: false,
   loading: () => <PageLoader />,
 });
 
-export default function HomePageLoader() {
-  return <HomePage />;
+interface HomePageLoaderProps {
+  /** 构建期读到的站点信息、文章与日志数量，用于首屏与静态导出。 */
+  initialSiteData?: SiteData;
+  initialPosts?: BlogPost[];
+  initialNotesCount?: number;
+}
+
+export default function HomePageLoader({
+  initialSiteData,
+  initialPosts,
+  initialNotesCount,
+}: HomePageLoaderProps) {
+  return (
+    <HomePage
+      initialSiteData={initialSiteData}
+      initialPosts={initialPosts}
+      initialNotesCount={initialNotesCount}
+    />
+  );
 }
