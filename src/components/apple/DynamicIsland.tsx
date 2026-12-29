@@ -506,14 +506,14 @@ export function DynamicIsland() {
                 <div className="flex items-center justify-center gap-3">
                   <button
                     onClick={player.prev}
-                    className="p-2 border-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
+                    className="p-2 border-2 flex items-center justify-center text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] shrink-0"
                     style={{ borderColor: 'var(--border-subtle)' }}
                   >
                     <SkipBack className="w-4 h-4" />
                   </button>
                   <button
                     onClick={player.togglePlay}
-                    className="p-2 border-2 transition-colors hover:opacity-90"
+                    className="p-2 border-2 transition-colors hover:opacity-90 flex items-center justify-center shrink-0"
                     style={{
                       borderColor: 'var(--accent-primary)',
                       background: 'var(--accent-primary)',
@@ -524,7 +524,7 @@ export function DynamicIsland() {
                   </button>
                   <button
                     onClick={player.next}
-                    className="p-2 border-2 text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)]"
+                    className="p-2 border-2 flex items-center justify-center text-[var(--text-secondary)] transition-colors hover:bg-[var(--bg-tertiary)] hover:text-[var(--text-primary)] shrink-0"
                     style={{ borderColor: 'var(--border-subtle)' }}
                   >
                     <SkipForward className="w-4 h-4" />
