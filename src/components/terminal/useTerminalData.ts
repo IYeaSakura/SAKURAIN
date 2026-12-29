@@ -12,11 +12,13 @@ import type {
   TerminalData,
   TerminalDocsIndex,
   TerminalNotesIndex,
+  TerminalSiyuanIndex,
   TerminalSiteData,
 } from './types';
 import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 import { fetchDocsTree } from '@/lib/api/docs';
 import { fetchNotes } from '@/lib/api/notes';
+import { fetchSiyuanCache, fetchSiyuanOverview } from '@/lib/api/siyuan';
 import { fetchSiteData } from '@/lib/api/site';
 
 export function useTerminalData(): TerminalData {
@@ -24,6 +26,7 @@ export function useTerminalData(): TerminalData {
     blog: null,
     notes: null,
     docs: null,
+    siyuan: null,
     site: null,
     loading: true,
   });
@@ -101,7 +104,7 @@ export function useTerminalData(): TerminalData {
                 },
               }
             : null;
-          setData({ blog, notes, docs, site: siteIndex, loading: false });
+          setData((prev) => ({ ...prev, blog, notes, docs, site: siteIndex, loading: false }));
         }
       } catch (error) {
         console.error('[Terminal] failed to load content indexes:', error);
@@ -112,6 +115,40 @@ export function useTerminalData(): TerminalData {
     };
 
     load();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let mounted = true;
+
+    const loadSiyuan = async () => {
+      const overview = await fetchSiyuanOverview();
+      if (!overview.notebooks.length) return;
+
+      const notebooks: TerminalSiyuanIndex['notebooks'] = [];
+      for (const notebook of overview.notebooks) {
+        const payload = await fetchSiyuanCache(notebook.notebook_id, 'all');
+        if (!payload) continue;
+        notebooks.push({
+          id: notebook.notebook_id,
+          docs: payload.entries.map((entry) => ({
+            id: entry.id,
+            title: entry.title,
+          })),
+        });
+      }
+
+      if (mounted && notebooks.length) {
+        setData((prev) => ({ ...prev, siyuan: { notebooks } }));
+      }
+    };
+
+    loadSiyuan().catch((error) => {
+      console.error('[Terminal] failed to load SiYuan cache:', error);
+    });
+
     return () => {
       mounted = false;
     };

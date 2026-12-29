@@ -110,10 +110,25 @@ export interface TerminalSiteData {
   };
 }
 
+export interface TerminalSiyuanDoc {
+  id: string;
+  title: string;
+}
+
+export interface TerminalSiyuanNotebook {
+  id: string;
+  docs: TerminalSiyuanDoc[];
+}
+
+export interface TerminalSiyuanIndex {
+  notebooks: TerminalSiyuanNotebook[];
+}
+
 export interface TerminalData {
   blog: TerminalBlogIndex | null;
   notes: TerminalNotesIndex | null;
   docs: TerminalDocsIndex | null;
+  siyuan: TerminalSiyuanIndex | null;
   site: TerminalSiteData | null;
   loading: boolean;
 }

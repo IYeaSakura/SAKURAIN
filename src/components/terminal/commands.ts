@@ -8,6 +8,7 @@
 
 import { API_BASE } from '@/config/version';
 import { fetchDocsContent } from '@/lib/api/docs';
+import { fetchSiyuanCache } from '@/lib/api/siyuan';
 import type {
   TerminalCommand,
   CommandContext,
@@ -142,6 +143,7 @@ function getDirectoryEntries(ctx: CommandContext, p: string): string[] {
     'dev-log/',
     'moments.md',
     'docs/',
+    'siyuan/',
     'photo/',
     'game/',
     'app/',
@@ -213,6 +215,17 @@ function getDirectoryEntries(ctx: CommandContext, p: string): string[] {
     return [];
   }
 
+  if (first === 'siyuan') {
+    if (parts.length === 1) {
+      return ctx.data.siyuan?.notebooks.map((nb) => `${nb.id}/`) ?? [];
+    }
+    const notebook = ctx.data.siyuan?.notebooks.find((nb) => nb.id === parts[1]);
+    if (parts.length === 2) {
+      return notebook?.docs.map((doc) => `${doc.id}.md`) ?? [];
+    }
+    return [];
+  }
+
   if (first === 'app') {
     if (parts.length === 1) {
       return ['earth.sh', 'clock.sh', 'stopwatch.sh'];
@@ -275,6 +288,27 @@ async function readFileContent(ctx: CommandContext, p: string): Promise<string |
     } catch {
       return null;
     }
+  }
+
+  if (parts[0] === 'siyuan') {
+    const notebookId = parts[1]?.replace(/\/$/, '');
+    if (!notebookId) return null;
+    const payload = await fetchSiyuanCache(notebookId, 'all');
+    if (!payload) return null;
+
+    if (parts.length === 2) {
+      return [
+        `# SiYuan / ${notebookId}`,
+        '',
+        `${payload.count} 篇文档，最近同步 ${payload.updated_at}`,
+        '',
+        ...payload.entries.map((entry) => `- ${entry.title}  →  siyuan/${notebookId}/${entry.id}.md`),
+      ].join('\n');
+    }
+
+    const docId = parts[2].replace(/\.md$/, '');
+    const entry = payload.entries.find((item) => item.id === docId);
+    return entry?.markdown ?? null;
   }
 
   if (parts[0] === 'game' || parts[0] === 'app') {
