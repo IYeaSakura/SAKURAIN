@@ -12,18 +12,6 @@
       "destination": "/image/logo.webp"
     },
     {
-      "source": "/feed/atom",
-      "destination": "/atom.xml"
-    },
-    {
-      "source": "/feed/json",
-      "destination": "/feed.json"
-    },
-    {
-      "source": "/feed",
-      "destination": "/feed.xml"
-    },
-    {
       "source": "/blog/:slug",
       "destination": "/blog/read"
     },
@@ -265,6 +253,38 @@
           "value": "no-cache, no-store, must-revalidate"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/feed",
+      "destination": "https://api.sakurain.net/feed.xml",
+      "permanent": true
+    },
+    {
+      "source": "/feed.xml",
+      "destination": "https://api.sakurain.net/feed.xml",
+      "permanent": true
+    },
+    {
+      "source": "/atom.xml",
+      "destination": "https://api.sakurain.net/atom.xml",
+      "permanent": true
+    },
+    {
+      "source": "/feed/atom",
+      "destination": "https://api.sakurain.net/atom.xml",
+      "permanent": true
+    },
+    {
+      "source": "/feed.json",
+      "destination": "https://api.sakurain.net/feed.json",
+      "permanent": true
+    },
+    {
+      "source": "/feed/json",
+      "destination": "https://api.sakurain.net/feed.json",
+      "permanent": true
     }
   ]
 }

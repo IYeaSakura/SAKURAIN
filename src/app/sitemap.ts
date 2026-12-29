@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL, formatDate, getBlogPosts, getDocPagePaths } from "@/lib/feeds";
+import { SITE_URL, formatDate, getBlogPosts, getDocPagePaths } from "@/lib/sitemap-data";
 import { fetchRecipeEntries } from "@/lib/api/kitchen";
 
 export const dynamic = "force-static";

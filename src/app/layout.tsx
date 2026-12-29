@@ -19,6 +19,14 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://sakurain.net"),
   title: "SAKURAIN | 2026",
   description: "SAKURAIN personal brand site — a practical, insightful and fun portal for tech creators.",
+  // feed 由后端运行时生成，站点侧只做 301 跳转，这里直接指向后端地址省一次跳转
+  alternates: {
+    types: {
+      "application/rss+xml": "https://api.sakurain.net/feed.xml",
+      "application/atom+xml": "https://api.sakurain.net/atom.xml",
+      "application/feed+json": "https://api.sakurain.net/feed.json",
+    },
+  },
 };
 
 /**
