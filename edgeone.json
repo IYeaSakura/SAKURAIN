@@ -30,30 +30,6 @@
     {
       "source": "/docs/:category/:item/:chapter",
       "destination": "/docs/read"
-    },
-    {
-      "source": "/feed",
-      "destination": "https://api.sakurain.net/feed.xml"
-    },
-    {
-      "source": "/feed.xml",
-      "destination": "https://api.sakurain.net/feed.xml"
-    },
-    {
-      "source": "/atom.xml",
-      "destination": "https://api.sakurain.net/atom.xml"
-    },
-    {
-      "source": "/feed/atom",
-      "destination": "https://api.sakurain.net/atom.xml"
-    },
-    {
-      "source": "/feed.json",
-      "destination": "https://api.sakurain.net/feed.json"
-    },
-    {
-      "source": "/feed/json",
-      "destination": "https://api.sakurain.net/feed.json"
     }
   ],
   "caches": [
