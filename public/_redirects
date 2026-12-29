@@ -1,7 +1,0 @@
-# 站点 feed 全部由后端运行时生成，这里只做跳转
-/feed          https://api.sakurain.net/feed.xml  302
-/feed.xml      https://api.sakurain.net/feed.xml  302
-/atom.xml      https://api.sakurain.net/atom.xml  302
-/feed/atom     https://api.sakurain.net/atom.xml  302
-/feed.json     https://api.sakurain.net/feed.json 302
-/feed/json     https://api.sakurain.net/feed.json 302
