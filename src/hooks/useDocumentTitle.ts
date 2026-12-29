@@ -11,6 +11,17 @@ import { useEffect } from 'react';
 export function useDocumentTitle(title: string | null | undefined) {
   useEffect(() => {
     if (!title) return;
-    document.title = title;
+    const apply = () => {
+      if (document.title !== title) document.title = title;
+    };
+    apply();
+    // Next 的 metadata 会在 hydration 之后再写一次 <title>，这里补一次并盯着它
+    const timer = window.setTimeout(apply, 0);
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => {
+      window.clearTimeout(timer);
+      observer.disconnect();
+    };
   }, [title]);
 }
