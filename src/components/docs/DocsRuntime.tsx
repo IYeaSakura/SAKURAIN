@@ -7,7 +7,7 @@ import DocsPage from './DocsPage';
 import { PageLoader } from '@/components/ui/page-loader';
 import { fetchDocsContent, fetchDocsTree } from '@/lib/api/docs';
 import { fetchSiteData } from '@/lib/api/site';
-import { useTranslation } from '@/hooks';
+import { useDocumentTitle, useTranslation } from '@/hooks';
 import type { DocsConfig } from './types';
 import type { SiteData } from '@/types';
 
@@ -166,8 +166,8 @@ export default function DocsRuntime() {
     };
   }, [config, locale, t.docs.title, t.docs.description]);
 
-  useEffect(() => {
-    if (!config) return;
+  const pageTitle = useMemo(() => {
+    if (!config) return null;
     const rawTitle = displayConfig?.title ?? config.title;
     // 中文标题本身已经带了 SAKURAIN，不再拼一遍
     const base = rawTitle.includes('SAKURAIN') ? rawTitle : `${rawTitle} — SAKURAIN`;
@@ -176,23 +176,15 @@ export default function DocsRuntime() {
       : null;
     const item =
       category && itemId ? category.items.find((entry) => entry.id === itemId) : null;
-    if (!category) {
-      document.title = base;
-      return;
-    }
-    if (!item) {
-      document.title = `${category.name} — Documentation — SAKURAIN`;
-      return;
-    }
+    if (!category) return base;
+    if (!item) return `${category.name} — Documentation — SAKURAIN`;
     if (item.type === 'series' && chapterId) {
       const chapter = item.chapters.find((entry) => entry.id === chapterId);
-      document.title = chapter
-        ? `${chapter.title} — ${item.title} — SAKURAIN`
-        : base;
-      return;
+      return chapter ? `${chapter.title} — ${item.title} — SAKURAIN` : base;
     }
-    document.title = `${item.title} — ${category.name} — SAKURAIN`;
+    return `${item.title} — ${category.name} — SAKURAIN`;
   }, [config, displayConfig, categoryId, itemId, chapterId]);
+  useDocumentTitle(pageTitle);
 
   if (treeLoading) {
     return <PageLoader variant="page" />;
