@@ -71,7 +71,8 @@ function resetTilt(event: ReactPointerEvent<HTMLElement>) {
   event.currentTarget.style.setProperty('--tilt-ny', '0');
 }
 
-function formatArticleDate(value: string): string {
+function formatArticleDate(value?: string): string {
+  if (typeof value !== 'string' || !value) return '';
   const [year, month, day] = value.split('-');
   if (year && month && day) return `${year}.${month}.${day}`;
   return value;
@@ -372,7 +373,7 @@ export default function HomePage() {
                     {featured.featured && <span className="ff-featured">{copy.featured}</span>}
                     <time dateTime={featured.date}>{formatArticleDate(featured.date)}</time>
                     {featured.readingTime && <span>{featured.readingTime}</span>}
-                    {featured.tags.slice(0, 2).map((tag) => (
+                    {(featured.tags ?? []).slice(0, 2).map((tag) => (
                       <span key={tag}>/ {tag}</span>
                     ))}
                   </div>

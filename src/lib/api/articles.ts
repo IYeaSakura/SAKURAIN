@@ -11,6 +11,21 @@ interface ArticleListResponse {
   total: number;
 }
 
+/**
+ * 后端字段或缓存结构不完整时直接判为无效，避免把缺 date / tags 的文章交给渲染层。
+ */
+function isArticle(value: unknown): value is BlogPost {
+  if (!value || typeof value !== 'object') return false;
+  const post = value as Partial<BlogPost>;
+  return (
+    typeof post.slug === 'string' &&
+    typeof post.title === 'string' &&
+    typeof post.date === 'string' &&
+    Array.isArray(post.tags) &&
+    typeof post.content === 'string'
+  );
+}
+
 export async function fetchArticles(
   onUpdate?: (posts: BlogPost[]) => void
 ): Promise<BlogPost[]> {
@@ -20,7 +35,8 @@ export async function fetchArticles(
     validate: (value): value is ArticleListResponse =>
       !!value &&
       typeof value === 'object' &&
-      isValidArray<BlogPost>((value as ArticleListResponse).articles),
+      isValidArray<BlogPost>((value as ArticleListResponse).articles) &&
+      (value as ArticleListResponse).articles.every(isArticle),
     onUpdate: onUpdate
       ? (fresh) => onUpdate(Array.isArray(fresh.articles) ? fresh.articles : [])
       : undefined,
