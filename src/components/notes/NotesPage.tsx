@@ -121,8 +121,11 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
     return notes.reduce((earliest, current) => (current.timestamp < earliest.timestamp ? current : earliest));
   }, [notes]);
 
-  const [currentTime, setCurrentTime] = useState(Date.now());
+  // 不能在渲染期取 Date.now()：服务端与客户端第一次渲染的毫秒数必然不同，
+  // 会让「开发时长」这段文本 hydration 对不上（React error #418）。
+  const [currentTime, setCurrentTime] = useState(0);
   useEffect(() => {
+    setCurrentTime(Date.now());
     const interval = setInterval(() => setCurrentTime(Date.now()), 1000);
     return () => clearInterval(interval);
   }, []);
@@ -142,7 +145,7 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
     () => [
       {
         label: t.notes.stats.duration,
-        value: developmentTime
+        value: developmentTime && currentTime > 0
           ? `${developmentTime.days}d${developmentTime.hours}h${developmentTime.minutes}m${developmentTime.seconds}s`
           : '-',
         icon: MessageCircle,
@@ -150,7 +153,7 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
       { label: t.notes.stats.count, value: notes.length.toString(), icon: Calendar },
       { label: t.notes.stats.difficultyDistribution, value: `${difficultyCounts.easy}/${difficultyCounts.normal}/${difficultyCounts.difficult}`, icon: BarChart3 },
     ],
-    [developmentTime, notes.length, difficultyCounts, t]
+    [developmentTime, currentTime, notes.length, difficultyCounts, t]
   );
 
   const loadMoreNotes = () => setLoadedCount((prev) => prev + NOTES_PER_LOAD);
