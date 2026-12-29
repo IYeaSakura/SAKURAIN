@@ -91,8 +91,14 @@ export function MomentsPage() {
           <div className="flex items-center gap-3 mb-3">
             <Camera className="w-6 h-6" style={{ color: 'var(--accent-primary)' }} />
             <h1
-              className="hero-mark text-3xl sm:text-4xl font-bold uppercase"
-              style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-pixel)' }}
+              className="hero-mark font-bold"
+              style={{
+                color: 'var(--text-primary)',
+                fontFamily: 'var(--font-pixel)',
+                // 全局的 h1 规则比 Tailwind 的 text-* 优先级高，这里直接写死字号
+                fontSize: 'clamp(1.7rem, 2.8vw, 2.1rem)',
+                lineHeight: 1.15,
+              }}
             >
               {data.title}
             </h1>
@@ -241,9 +247,9 @@ function MomentEntry({
   allPhotos: MomentImage[];
   onOpen: (globalIndex: number) => void;
 }) {
-  const { locale } = useTranslation();
-  const { caption, date, photos } = entry;
-  const captionText = caption[locale];
+  const { caption, date, photos, text } = entry;
+  // 只显示原文：思源里写什么就显示什么，不再按界面语言切中英文
+  const captionText = text || caption.zh || caption.en;
 
   return (
     <motion.article

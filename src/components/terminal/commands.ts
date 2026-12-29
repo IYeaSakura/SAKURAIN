@@ -159,7 +159,7 @@ function getDirectoryEntries(ctx: CommandContext, p: string): string[] {
     if (parts.length === 1) {
       return (
         ctx.data.blog?.posts.map((post) => `${post.slug}.md`) ?? [
-          '<empty: run build to generate blog.json>',
+          '<empty: articles unavailable>',
         ]
       );
     }

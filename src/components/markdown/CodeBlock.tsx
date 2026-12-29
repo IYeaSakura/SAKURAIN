@@ -25,7 +25,7 @@ import java from 'react-syntax-highlighter/dist/esm/languages/prism/java';
 import jsx from 'react-syntax-highlighter/dist/esm/languages/prism/jsx';
 import tsx from 'react-syntax-highlighter/dist/esm/languages/prism/tsx';
 
-// 仅注册站点内容实际使用的语言（见 content/blog 与 content/docs 的代码块统计）。
+// 仅注册站点内容实际使用的语言（见思源文档的代码块统计）。
 // 未使用的语言包会被动态拆到独立 chunk，但没必要为它们付出下载与解析成本。
 const languageModules: Record<string, unknown> = {
   sql, typescript, javascript, python, bash, ini, markdown, yaml,

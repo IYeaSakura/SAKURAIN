@@ -78,3 +78,40 @@ export function buildBlogTags(posts: BlogPost[]): BlogTag[] {
 export function getArticlePath(slug: string): string {
   return `/blog/read?slug=${encodeURIComponent(slug)}`;
 }
+
+/** 构建期用：给 sitemap 和 feed 提供文章清单，失败就返回空数组。
+ *
+ * 文章正文已经全部在思源里，主站不再保留任何本地 markdown，所以
+ * 构建期也只能从后端拿清单。取不到就少几条 sitemap，构建不该因此失败。
+ */
+export interface ArticleEntry {
+  slug: string;
+  title: string;
+  date: string;
+  description: string;
+  tags: string[];
+  author: string;
+}
+
+const REVALIDATE_SECONDS = 60;
+
+export async function fetchArticleEntries(): Promise<ArticleEntry[]> {
+  try {
+    const res = await fetch(`${API_BASE}/api/articles`, {
+      next: { revalidate: REVALIDATE_SECONDS },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as ArticleListResponse;
+    return (data.articles || []).map((post) => ({
+      slug: post.slug,
+      title: post.title,
+      date: post.date,
+      description: post.description ?? '',
+      tags: Array.isArray(post.tags) ? post.tags : [],
+      author: post.author || 'SAKURAIN',
+    }));
+  } catch {
+    return [];
+  }
+}

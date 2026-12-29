@@ -11,10 +11,8 @@ const CONTENT_DIR = path.join(PROJECT_ROOT, 'content');
 const PUBLIC_DIR = path.join(PROJECT_ROOT, 'public');
 const DOCS_INDEX_PATH = path.join(CONTENT_DIR, 'docs-index.json');
 const DOCS_JSON_TARGET = path.join(PUBLIC_DIR, 'data', 'docs.json');
-const BLOG_JSON_TARGET = path.join(PUBLIC_DIR, 'data', 'blog.json');
 const NOTES_JSON_TARGET = path.join(PUBLIC_DIR, 'data', 'notes.json');
 const SEARCH_INDEX_TARGET = path.join(PUBLIC_DIR, 'data', 'search-index.json');
-const BLOG_POSTS_DIR = path.join(CONTENT_DIR, 'blog');
 const NOTES_POSTS_DIR = path.join(CONTENT_DIR, 'notes', 'posts');
 const FRIENDS_SOURCE = path.join(CONTENT_DIR, 'data', 'friends.json');
 
@@ -37,7 +35,6 @@ const SYNCED_PUBLIC_PATHS = [
   'data/playlist.json',
   'data/site-data.json',
   'data/docs.json',
-  'data/blog.json',
   'data/notes.json',
   'data/search-index.json',
   'data/beidou-satellites.json',
@@ -268,76 +265,6 @@ function normalizeDate(value) {
 }
 
 /**
- * Parse a blog markdown file and return a normalized post object.
- */
-function parseBlogFile(file) {
-  try {
-    const raw = fs.readFileSync(path.join(BLOG_POSTS_DIR, file), 'utf-8');
-    const { data, content } = matter(raw);
-    const slug = file.replace(/\.mdx?$/, '');
-    const chineseChars = (content.match(/[一-龥]/g) || []).length;
-    const englishWords = (content.match(/[a-zA-Z]+/g) || []).length;
-    const wordCount = chineseChars + englishWords;
-    const readingMinutes = Math.max(1, Math.ceil(chineseChars / 400));
-
-    return {
-      slug,
-      title: typeof data.title === 'string' && data.title ? data.title : slug,
-      description:
-        typeof data.description === 'string'
-          ? data.description
-          : typeof data.excerpt === 'string'
-            ? data.excerpt
-            : '',
-      date: normalizeDate(data.date),
-      author: typeof data.author === 'string' && data.author ? data.author : 'SAKURAIN',
-      tags: Array.isArray(data.tags)
-        ? data.tags.map(String).map((t) => t.trim()).filter(Boolean)
-        : typeof data.tags === 'string'
-          ? data.tags.split(',').map((t) => t.trim()).filter(Boolean)
-          : [],
-      cover: typeof data.cover === 'string' ? data.cover : '',
-      featured: data.featured === true || data.featured === 'true',
-      content,
-      wordCount,
-      readingTime: `${readingMinutes} 分钟阅读`,
-    };
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Build public/data/blog.json from content/blog/*.md.
- * Includes full markdown content so the terminal mode can read posts via `cat`.
- */
-function generateBlogJson() {
-  if (!fs.existsSync(BLOG_POSTS_DIR)) {
-    console.log('  ⚠ blog directory not found, skipping blog.json generation');
-    return;
-  }
-
-  const files = fs
-    .readdirSync(BLOG_POSTS_DIR)
-    .filter((file) => file.endsWith('.md') || file.endsWith('.mdx'));
-
-  const posts = files
-    .map(parseBlogFile)
-    .filter((p) => p !== null)
-    .sort((a, b) => new Date(b.date || 0).getTime() - new Date(a.date || 0).getTime());
-
-  const index = {
-    title: 'SAKURAIN 博客',
-    description: '博弈算法、量化系统、数据分析与 Web 工程',
-    posts,
-  };
-
-  ensureDir(path.dirname(BLOG_JSON_TARGET));
-  fs.writeFileSync(BLOG_JSON_TARGET, JSON.stringify(index, null, 2), 'utf-8');
-  console.log(`  ✓ Generated public/data/blog.json with ${posts.length} posts`);
-}
-
-/**
  * Parse a note markdown file and return a normalized note object.
  */
 function parseNoteFile(fileName) {
@@ -497,27 +424,35 @@ function readDocContent(publicPath) {
 
 async function buildSearchIndex() {
   const documents = [];
+  const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'https://api.sakurain.net';
 
-  // Blog posts
-  const blog = safeReadJson(BLOG_JSON_TARGET);
-  if (blog?.posts) {
-    for (const post of blog.posts) {
-      documents.push({
-        id: `post:${post.slug}`,
-        type: 'post',
-        title: String(post.title || post.slug),
-        description: String(post.description || ''),
-        content: truncateText(cleanMarkdown(post.content || '')),
-        href: `/blog/${post.slug}`,
-        date: post.date || '',
-        tags: Array.isArray(post.tags) ? post.tags.map(String) : [],
-        category: 'blog',
-      });
+  // Blog posts：文章已经全部在思源里，构建期从公开接口取一份摘要进搜索索引
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(`${API_BASE}/api/articles`, { signal: controller.signal });
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = await res.json();
+      for (const post of data.articles || []) {
+        documents.push({
+          id: `post:${post.slug}`,
+          type: 'post',
+          title: String(post.title || post.slug),
+          description: String(post.description || ''),
+          content: truncateText(cleanMarkdown(post.content || '')),
+          href: `/blog/read?slug=${encodeURIComponent(post.slug)}`,
+          date: post.date || '',
+          tags: Array.isArray(post.tags) ? post.tags.map(String) : [],
+          category: 'blog',
+        });
+      }
     }
+  } catch (error) {
+    console.log(`  ⚠ 文章搜索索引拉取失败：${error.message}`);
   }
 
   // Recipes：内容已经搬到 sakurain-api，构建期从公开接口取一份摘要进搜索索引
-  const API_BASE = process.env.NEXT_PUBLIC_API_BASE || 'https://api.sakurain.net';
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 8000);
@@ -706,8 +641,7 @@ async function syncContent() {
   // Generate the docs catalog from the trimmed index.
   generateDocsJson();
 
-  // Generate terminal-readable JSON indexes for blog and notes.
-  generateBlogJson();
+  // Generate terminal-readable JSON index for notes.
   generateNotesJson();
 
   // Build the unified site-wide search index after all content JSONs exist.

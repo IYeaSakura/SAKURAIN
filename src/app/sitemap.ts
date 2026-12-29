@@ -36,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // 博客文章：lastmod 取 frontmatter date
-  const blogPosts: MetadataRoute.Sitemap = getBlogPosts().map((post) => ({
+  const blogPosts: MetadataRoute.Sitemap = (await getBlogPosts()).map((post) => ({
     url: `${SITE_URL}/blog/${post.slug}`,
     lastModified: formatDate(post.date),
     changeFrequency: "monthly",

@@ -24,6 +24,10 @@
       "destination": "/feed.xml"
     },
     {
+      "source": "/blog/:slug",
+      "destination": "/blog/read"
+    },
+    {
       "source": "/kitchen/:slug",
       "destination": "/kitchen/recipe"
     },

@@ -1,8 +1,8 @@
 /**
  * 服务端内容读取 + Feed/Sitemap 生成辅助（Phase 2 内建化）
  *
- * 自包含实现：直接用 fs + gray-matter 读取 content/blog/*.md，
- * 不依赖 src/lib/content/（由其他任务并行建设中）。
+ * 博客条目构建期从 sakurain-api 拉取（文章已全部在思源里），
+ * 其余内容源仍读 public/data 下的构建产物。
  * 输出格式对齐旧版 scripts/generate-feeds.js / generate-sitemap.js，保持 URL 兼容。
  *
  * 仅在服务端（sitemap.ts / route handlers，Node.js runtime，构建期执行）使用。
@@ -12,6 +12,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { SITE_META } from '@/config/site-meta';
+import { fetchArticleEntries } from '@/lib/api/articles';
 
 /* ------------------------------------------------------------------ */
 /* 常量                                                                */
@@ -37,7 +38,6 @@ export const FEED_CONFIG = {
 /** RSS 收录配置：全局上限、内容源开关与每源条数（见 content/config/rss.json） */
 const RSS_CONFIG_PATH = path.join(process.cwd(), "content", "config", "rss.json");
 
-const BLOG_POSTS_DIR = path.join(process.cwd(), "content", "blog");
 const KITCHEN_DIR = path.join(process.cwd(), "content", "kitchen");
 const DOCS_INDEX_PATH = path.join(process.cwd(), "content", "docs-index.json");
 const MOMENTS_JSON_PATH = path.join(process.cwd(), "public", "data", "moments.json");
@@ -185,43 +185,22 @@ export function getSiteInfo(): SiteInfo {
 }
 
 /**
- * 读取全部博客文章（content/blog/*.md），按日期降序。
- * 目录不存在（内容迁移进行中）时返回空数组，保证构建不中断。
+ * 读取全部博客文章，按日期降序。
+ *
+ * 文章已经全部搬进思源，主站不再保留本地 markdown，所以构建期也只能
+ * 从 sakurain-api 拉清单。拉不到就返回空数组，feed 和 sitemap 少几条，
+ * 但构建不能因此失败。
  */
-export function getBlogPosts(limit?: number): FeedPost[] {
-  if (!fs.existsSync(BLOG_POSTS_DIR)) {
-    return [];
-  }
-
-  const files = fs
-    .readdirSync(BLOG_POSTS_DIR)
-    .filter((file) => file.endsWith(".md") || file.endsWith(".mdx"));
-
-  const posts: FeedPost[] = [];
-
-  for (const file of files) {
-    try {
-      const raw = fs.readFileSync(path.join(BLOG_POSTS_DIR, file), "utf-8");
-      const { data } = matter(raw);
-      const fallbackSlug = file.replace(/\.mdx?$/, "");
-
-      posts.push({
-        slug: typeof data.slug === "string" && data.slug ? data.slug : fallbackSlug,
-        title: typeof data.title === "string" && data.title ? data.title : fallbackSlug,
-        date: data.date ? String(data.date) : "",
-        description:
-          typeof data.description === "string"
-            ? data.description
-            : typeof data.excerpt === "string"
-              ? data.excerpt
-              : "",
-        tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-        author: typeof data.author === "string" && data.author ? data.author : "SAKURAIN",
-      });
-    } catch {
-      // 单篇文章解析失败不影响整体
-    }
-  }
+export async function getBlogPosts(limit?: number): Promise<FeedPost[]> {
+  const entries = await fetchArticleEntries();
+  const posts: FeedPost[] = entries.map((entry) => ({
+    slug: entry.slug,
+    title: entry.title || entry.slug,
+    date: entry.date,
+    description: entry.description,
+    tags: entry.tags,
+    author: entry.author || "SAKURAIN",
+  }));
 
   posts.sort((a, b) => parseTime(b.date) - parseTime(a.date));
   return typeof limit === "number" ? posts.slice(0, limit) : posts;
@@ -309,8 +288,9 @@ export function getRssConfig(): RssConfig {
   return merged;
 }
 
-function toBlogFeedItems(): FeedItem[] {
-  return getBlogPosts().map((post) => ({
+async function toBlogFeedItems(): Promise<FeedItem[]> {
+  const posts = await getBlogPosts();
+  return posts.map((post) => ({
     id: `blog:${post.slug}`,
     type: "blog",
     typeLabel: FEED_SOURCE_LABELS.blog,
@@ -433,7 +413,7 @@ function toKitchenFeedItems(): FeedItem[] {
 }
 
 /** 内容源注册表：新增类型时在这里补一项，再往 rss.json 里加配置即可 */
-const FEED_LOADERS: Record<FeedSourceType, () => FeedItem[]> = {
+const FEED_LOADERS: Record<FeedSourceType, () => FeedItem[] | Promise<FeedItem[]>> = {
   blog: toBlogFeedItems,
   docs: toDocFeedItems,
   moments: toMomentFeedItems,
@@ -444,7 +424,7 @@ const FEED_LOADERS: Record<FeedSourceType, () => FeedItem[]> = {
  * 汇总 RSS 条目：先按类型截断（limit），再按 priority 顺序填到全局 total，
  * 最后按时间倒序输出。blog > docs > moments > 菜谱，超限时先丢低优先级的。
  */
-export function getFeedItems(): FeedItem[] {
+export async function getFeedItems(): Promise<FeedItem[]> {
   const config = getRssConfig();
 
   const order: FeedSourceType[] = config.priority.filter(isFeedSourceType);
@@ -463,7 +443,8 @@ export function getFeedItems(): FeedItem[] {
     const limit = typeof source?.limit === "number" ? source.limit : config.total;
     if (limit <= 0) continue;
 
-    picked.push(...FEED_LOADERS[type]().slice(0, limit));
+    const items = await FEED_LOADERS[type]();
+    picked.push(...items.slice(0, limit));
   }
 
   return picked

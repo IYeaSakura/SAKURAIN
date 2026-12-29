@@ -1,8 +1,7 @@
 /**
  * useTerminalData — load the JSON indexes needed by terminal mode.
  *
- * 博客索引仍读构建期静态文件；开发日志、文档和站点信息优先走后端接口，
- * 与网页端使用同一套缓存和静态回退逻辑。
+ * 博客、开发日志、文档和站点信息全部走后端接口，与网页端共用一套缓存。
  */
 
 'use client';
@@ -15,7 +14,7 @@ import type {
   TerminalSiyuanIndex,
   TerminalSiteData,
 } from './types';
-import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
+import { fetchArticles } from '@/lib/api/articles';
 import { fetchDocsTree } from '@/lib/api/docs';
 import { fetchNotes } from '@/lib/api/notes';
 import { fetchSiyuanCache, fetchSiyuanOverview } from '@/lib/api/siyuan';
@@ -36,16 +35,21 @@ export function useTerminalData(): TerminalData {
 
     const load = async () => {
       try {
-        const [blog, notesPayload, docsTree, site] = await Promise.all([
-          cachedJson<TerminalData['blog']>('/data/blog.json', {
-            ttl: CACHE_TTL.staticData,
-          }).catch(() => null),
+        const [posts, notesPayload, docsTree, site] = await Promise.all([
+          fetchArticles().catch(() => null),
           fetchNotes().catch(() => null),
           fetchDocsTree().catch(() => null),
           fetchSiteData().catch(() => null),
         ]);
 
         if (mounted) {
+          const blog: TerminalData['blog'] = posts
+            ? {
+                title: 'SAKURAIN 博客',
+                description: '博弈算法、量化系统、数据分析与 Web 工程',
+                posts,
+              }
+            : null;
           const notes: TerminalNotesIndex | null = notesPayload
             ? {
                 title: notesPayload.title,

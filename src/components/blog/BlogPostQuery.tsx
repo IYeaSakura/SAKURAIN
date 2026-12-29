@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import BlogPostPage from './BlogPostPage';
 import { PageLoader } from '@/components/ui/page-loader';
@@ -10,7 +10,13 @@ import type { BlogPost } from './types';
 
 export default function BlogPostQuery() {
   const searchParams = useSearchParams();
-  const slug = searchParams.get('slug')?.trim() ?? '';
+  const pathname = usePathname();
+  // 旧的 /blog/<slug> 现在由边缘重写到本页，slug 只在路径里，不在查询串上
+  const pathSlug =
+    pathname && pathname.startsWith('/blog/') && !pathname.startsWith('/blog/read')
+      ? decodeURIComponent(pathname.slice('/blog/'.length).replace(/\/+$/, ''))
+      : '';
+  const slug = searchParams.get('slug')?.trim() || pathSlug;
   const [post, setPost] = useState<BlogPost | null>(null);
   const [allPosts, setAllPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
@@ -51,7 +57,17 @@ export default function BlogPostQuery() {
   }, [slug]);
 
   useEffect(() => {
-    if (post) document.title = `${post.title} — SAKURAIN`;
+    if (!post) return;
+    const next = `${post.title} — SAKURAIN`;
+    // Next 的 metadata 管理器会在 hydration 之后把静态标题写回来，
+    // 用 observer 盯着 <title>，被改回去就再改一次（标题已是目标值时不会再动，不会成环）。
+    const apply = () => {
+      if (document.title !== next) document.title = next;
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => observer.disconnect();
   }, [post]);
 
   if (loading) return <PageLoader />;

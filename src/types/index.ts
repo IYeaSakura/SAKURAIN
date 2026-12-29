@@ -380,6 +380,8 @@ export interface LocalizedString {
 export interface MomentEntry {
   id: string;
   caption: LocalizedString;
+  /** 原文：思源里的正文，不再按语言切 */
+  text?: string;
   date: string;
   photos: MomentImage[];
 }

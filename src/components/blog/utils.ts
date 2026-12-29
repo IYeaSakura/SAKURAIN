@@ -1,7 +1,6 @@
 /**
  * 博客展示层纯函数工具（格式化/统计）。
- * Phase 2 起，文章数据由服务端内容管线 @/lib/content/blog 提供，
- * 原有的客户端 fetch + 手写 frontmatter 解析已移除。
+ * 文章数据来自 sakurain-api 的思源缓存接口，主站不再保留本地 markdown。
  */
 
 export function formatDate(dateString: string, locale: 'en' | 'zh' = 'zh'): string {
