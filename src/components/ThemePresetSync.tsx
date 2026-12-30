@@ -1,27 +1,13 @@
 'use client';
 
 /**
- * 让风格与配色保持一致。
+ * 风格与配色的旧绑定已经取消。
  *
- * 站点只有两套风格，各自绑定一套配色（default → tech-blue，
- * terminal → terminal-green）。用户切风格时，这里把配色一起换掉；
- * 反过来说，配色不能单独选，所以设置页只呈现风格选择。
+ * 切风格现在只改排版与外壳，配色保持用户在设置里选的那套——之前在默认
+ * 主题下进终端会被强行换成荧光绿，观感很跳。组件保留为空实现，避免动
+ * layout 与 provider 的挂载结构。
  */
 
-import { useEffect } from 'react';
-import { useSettings, useStylePreset } from '@/hooks';
-import { getColorThemeForPreset } from '@/config/color-themes';
-
 export function ThemePresetSync() {
-  const { preset } = useStylePreset();
-  const { colorTheme, setColorTheme, hydrated } = useSettings();
-
-  useEffect(() => {
-    if (!hydrated) return;
-    const wanted = getColorThemeForPreset(preset.id);
-    if (colorTheme === wanted) return;
-    setColorTheme(wanted);
-  }, [preset.id, colorTheme, hydrated, setColorTheme]);
-
   return null;
 }

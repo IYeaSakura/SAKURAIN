@@ -67,6 +67,15 @@ const LOCALE_HYDRATION_SCRIPT = `
 const THEME_HYDRATION_SCRIPT = `
 (function () {
   try {
+    // Next 静态导出会给每个路由生成一份 <route>.txt 的 RSC 数据。客户端路由
+    // 拿它做过渡时偶尔会把地址栏也换成 .txt（例如 /settings.txt），那其实是
+    // 数据文件不是页面。这里在首屏脚本里直接弹回真正的路径。
+    const currentPath = location.pathname;
+    if (currentPath.endsWith('.txt') && currentPath !== '/robots.txt') {
+      const pagePath = currentPath.replace(/\.txt$/, '') || '/';
+      location.replace(pagePath + location.search + location.hash);
+      return;
+    }
     const validPresets = ${JSON.stringify(STYLE_PRESET_IDS)};
     const rawPreset = localStorage.getItem('sakurain-style-preset') || 'default';
     const preset = validPresets.indexOf(rawPreset) >= 0 ? rawPreset : 'default';
@@ -78,9 +87,9 @@ const THEME_HYDRATION_SCRIPT = `
     const settingsRaw = localStorage.getItem('sakurain-settings');
     const settings = settingsRaw ? JSON.parse(settingsRaw) : {};
     const validThemes = ${JSON.stringify(COLOR_THEME_IDS)};
-    let colorTheme = validThemes.indexOf(settings.colorTheme) >= 0 ? settings.colorTheme : 'tech-blue';
-    // 两套风格各绑一套配色：default → tech-blue，terminal → terminal-green
-    colorTheme = preset === 'terminal' ? 'terminal-green' : 'tech-blue';
+    // 配色跟风格解绑：切到终端风格只改排版与外壳，颜色仍用用户自己选的，
+    // 否则默认主题下进终端会突然变成荧光绿。
+    const colorTheme = validThemes.indexOf(settings.colorTheme) >= 0 ? settings.colorTheme : 'tech-blue';
     document.documentElement.setAttribute('data-color-theme', colorTheme);
     // 配色变量不在这里写：src/styles/color-themes.generated.css 按
     // [data-color-theme][data-theme] 静态匹配，属性一设好颜色就对。
