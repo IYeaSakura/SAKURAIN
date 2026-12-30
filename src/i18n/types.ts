@@ -201,6 +201,14 @@ export interface Dictionary {
     collapseToc: string;
     bookmark: string;
     bookmarked: string;
+    bookmarkAdd: string;
+    bookmarkRemove: string;
+    bookmarkAdded: string;
+    bookmarkRemoved: string;
+    bookmarksTitle: string;
+    bookmarkedAt: string;
+    readLabel: string;
+    bookmarksEmpty: string;
     comments: string;
     commentCount: string;
     writeComment: string;

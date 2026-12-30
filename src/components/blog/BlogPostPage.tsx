@@ -17,6 +17,8 @@ import { ImagePreviewProvider, useImagePreview } from '@/contexts/ImagePreviewCo
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { ArticleSidebar } from './components/ArticleSidebar';
 import { FloatingToolbar } from './components/FloatingToolbar';
+import BookmarkButton from './components/BookmarkButton';
+import ReadingProgress from './components/ReadingProgress';
 import { CommentSection } from '@/components/comments/CommentSection';
 import { formatDateDetail, getReadingTime, getWordCount } from './utils';
 import { getArticlePath } from '@/lib/api/articles';
@@ -92,6 +94,8 @@ function BlogPostContent({ post, allPosts }: BlogPostPageProps) {
 
   return (
     <div className="min-h-screen">
+      <ReadingProgress slug={slug} />
+
       {post.content && (
         <ArticleSidebar
           wordCount={articleStats.wordCount}
@@ -123,14 +127,17 @@ function BlogPostContent({ post, allPosts }: BlogPostPageProps) {
               boxShadow: '6px 6px 0 var(--border-subtle)',
             }}
           >
-            <button
-              onClick={handleBack}
-              className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider mb-5 transition-opacity hover:opacity-70"
-              style={{ color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)' }}
-            >
-              <ArrowLeft className="w-4 h-4" />
-              {t.blog.backToList}
-            </button>
+            <div className="flex items-center justify-between gap-3 mb-5">
+              <button
+                onClick={handleBack}
+                className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider transition-opacity hover:opacity-70"
+                style={{ color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)' }}
+              >
+                <ArrowLeft className="w-4 h-4" />
+                {t.blog.backToList}
+              </button>
+              <BookmarkButton slug={slug} title={post.title} />
+            </div>
 
             <h1
               className="text-2xl sm:text-3xl md:text-4xl font-bold uppercase tracking-tight mb-5"
