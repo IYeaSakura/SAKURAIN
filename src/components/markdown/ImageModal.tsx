@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Download,
   Image as ImageIcon,
@@ -231,7 +232,10 @@ export function ImageModal({ imageUrl, previewUrl, alt = '', onClose }: ImageMod
     wakeToolbar();
   };
 
-  return (
+  // 挂到 body：文章正文里有多层 transform/filter，会把 fixed 模态困在自己的层叠上下文里
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div
       className="fixed inset-0 z-[300] flex flex-col bg-black/90 backdrop-blur-sm"
       role="dialog"
@@ -363,7 +367,8 @@ export function ImageModal({ imageUrl, previewUrl, alt = '', onClose }: ImageMod
         <span className="hidden sm:inline">滚轮缩放 · 拖拽移动 · 双击放大 · ESC 关闭</span>
       </div>
 
-    </div>
+    </div>,
+    document.body
   );
 }
 
