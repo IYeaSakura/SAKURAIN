@@ -4,14 +4,6 @@
   "nodeVersion": "20.18.0",
   "rewrites": [
     {
-      "source": "/favicon.ico",
-      "destination": "/image/logo.webp"
-    },
-    {
-      "source": "/favicon",
-      "destination": "/image/logo.webp"
-    },
-    {
       "source": "/blog/:slug",
       "destination": "/blog/read"
     },
