@@ -1,7 +1,7 @@
 {
-  "name": "sakurain-tech",
+  "name": "sakurain",
   "private": true,
-  "version": "26.1229.2",
+  "version": "26.1230.2",
   "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",

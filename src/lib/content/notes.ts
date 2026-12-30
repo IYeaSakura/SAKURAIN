@@ -28,6 +28,12 @@ export interface Note {
   fullTime: string;
   /** 排序用时间戳（内部计算，不外泄给序列化场景时可忽略） */
   timestamp: number;
+  /** Git 提交哈希（后端开发日志来自提交历史时才有） */
+  sha?: string;
+  /** 提交作者，同上 */
+  author?: string;
+  /** 后台隐藏标记，公开接口只返回 false */
+  hidden?: boolean;
 }
 
 export type NoteDifficulty = 'easy' | 'normal' | 'difficult';
