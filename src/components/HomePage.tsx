@@ -24,7 +24,6 @@ import { useStylePreset, useNavigation, useTranslation } from '@/hooks';
 import type { SiteData } from '@/types';
 import type { BlogPost } from '@/components/blog/types';
 import { fetchArticles, getArticlePath } from '@/lib/api/articles';
-import { fetchNotes } from '@/lib/api/notes';
 import { fetchSiteData } from '@/lib/api/site';
 
 /** 桌面端与移动端统一的旋转时长（与 globals.css 中的 ff-art-spin 保持一致）。 */
@@ -96,16 +95,13 @@ interface HomePageProps {
   /** 构建期注入的首屏数据；没有时由客户端自行拉取。 */
   initialSiteData?: SiteData;
   initialPosts?: BlogPost[];
-  initialNotesCount?: number;
 }
 
 export default function HomePage({
   initialSiteData,
   initialPosts,
-  initialNotesCount,
 }: HomePageProps = {}) {
   const [siteData, setSiteData] = useState<SiteData | null>(initialSiteData ?? null);
-  const [notesCount, setNotesCount] = useState(initialNotesCount ?? 0);
   const [posts, setPosts] = useState<BlogPost[]>(initialPosts ?? []);
   const [postsStatus, setPostsStatus] = useState<PostsStatus>(
     initialPosts && initialPosts.length > 0 ? 'ready' : 'loading'
@@ -120,26 +116,6 @@ export default function HomePage({
     fetchSiteData((fresh) => setSiteData(fresh))
       .then((data) => setSiteData(data))
       .catch((error) => console.error('Failed to load site data:', error));
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetchNotes((fresh) => {
-      if (!cancelled) {
-        setNotesCount(fresh.notes.length);
-      }
-    })
-      .then((payload) => {
-        if (!cancelled) {
-          setNotesCount(payload.notes.length);
-        }
-      })
-      .catch((error) => {
-        console.error('Failed to load notes count:', error);
-      });
-    return () => {
-      cancelled = true;
-    };
   }, []);
 
   useEffect(() => {
@@ -232,7 +208,7 @@ export default function HomePage({
     featured: zh ? '精选' : 'Featured',
     readArticle: zh ? '阅读文章' : 'Read article',
     now: zh ? '此刻' : 'Now',
-    devLog: zh ? '开发日志' : 'Dev log',
+    system: zh ? '系统' : 'System',
     docs: zh ? '技术文档' : 'Docs',
     music: zh ? '音乐' : 'Music',
     about: zh ? '关于我' : 'About',
@@ -388,9 +364,9 @@ export default function HomePage({
             <div className="ff-now-divider" />
             <ul className="ff-now-links">
               <li>
-                <Link href="/dev-log">
-                  <span>{copy.devLog}</span>
-                  <span>{notesCount}</span>
+                <Link href="/status">
+                  <span>{copy.system}</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </li>
               <li>

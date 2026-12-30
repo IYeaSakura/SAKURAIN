@@ -29,7 +29,6 @@ export default async function Page() {
     <HomePageLoader
       initialSiteData={siteData ?? undefined}
       initialPosts={articles?.articles}
-      initialNotesCount={notesPayload?.notes.length}
     />
   );
 }

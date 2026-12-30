@@ -1,0 +1,813 @@
+/* ============================================================
+   SYSTEM 面板
+   指标优先：数字要能在三米外看清，图表用细线和留白，不堆装饰。
+   色彩全部走主题变量，深浅主题各自成立。
+   ============================================================ */
+
+.st-page {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 7rem 1.5rem 4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+/* ---------- 页眉 ---------- */
+.st-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 1.6rem;
+  border-bottom: 1px solid var(--ff-line);
+}
+
+.st-kicker {
+  margin: 0 0 0.9rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.st-header h1 {
+  margin: 0;
+  font-family: var(--ff-serif);
+  font-size: clamp(2.6rem, 4.6vw, 3.9rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: var(--text-primary);
+}
+
+.st-sub {
+  margin: 0.85rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.7;
+}
+
+.st-header-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.7rem;
+  flex-shrink: 0;
+}
+
+.st-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.st-switch input {
+  appearance: none;
+  width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--ff-line);
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.st-switch input::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.st-switch input:checked {
+  background: color-mix(in srgb, var(--accent-primary) 26%, transparent);
+  border-color: var(--accent-primary);
+}
+
+.st-switch input:checked::after {
+  transform: translateX(16px);
+  background: var(--accent-primary);
+}
+
+.st-refresh {
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--ff-line);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.st-refresh:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+.st-updated {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+/* ---------- KPI ---------- */
+.st-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--ff-line);
+  border: 1px solid var(--ff-line);
+}
+
+.st-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  padding: 1.15rem 1.25rem;
+  background: var(--bg-primary);
+}
+
+.st-kpi-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.st-kpi-value {
+  font-family: var(--font-mono);
+  font-size: clamp(1.45rem, 2.2vw, 1.95rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.st-kpi-hint {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+}
+
+.st-kpi.is-danger .st-kpi-value {
+  color: var(--accent-secondary);
+}
+
+/* ---------- 面板 ---------- */
+.st-panel {
+  border: 1px solid var(--ff-line);
+  background: color-mix(in srgb, var(--bg-card) 42%, transparent);
+  padding: 1.15rem 1.25rem 1.35rem;
+}
+
+.st-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--ff-line);
+}
+
+.st-panel-head h3 {
+  margin: 0;
+  font-family: var(--ff-serif);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+.st-panel-meta {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  display: flex;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.st-panel-meta b {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* ---------- 图表 ---------- */
+.st-chart {
+  position: relative;
+  width: 100%;
+}
+
+.st-chart svg,
+.st-spark-chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.st-chart-grid {
+  stroke: var(--ff-line);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+.st-chart-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 60px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.st-chart-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+
+/* ---------- 迷你曲线 ---------- */
+.st-grid-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.15rem;
+}
+
+.st-grid-four {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.15rem;
+}
+
+.st-spark {
+  border: 1px solid var(--ff-line);
+  padding: 0.9rem 1rem 1rem;
+  background: color-mix(in srgb, var(--bg-card) 30%, transparent);
+}
+
+.st-spark-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.55rem;
+}
+
+.st-spark-label {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.st-spark-value {
+  font-family: var(--font-mono);
+  font-size: 1.02rem;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.st-spark-value small {
+  margin-left: 0.15rem;
+  font-size: 0.6rem;
+  color: var(--text-muted);
+}
+
+.st-spark-chart {
+  position: relative;
+  width: 100%;
+}
+
+/* ---------- 仪表 ---------- */
+.st-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.st-meter-track {
+  height: 4px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+}
+
+.st-meter-track span {
+  display: block;
+  height: 100%;
+  background: var(--accent-primary);
+  transition: width 0.4s ease;
+}
+
+.st-meter.is-danger .st-meter-track span {
+  background: var(--accent-secondary);
+}
+
+.st-meter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.42rem;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.st-meter-head b {
+  color: var(--text-primary);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-meter-foot {
+  margin-top: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* ---------- 状态码条 ---------- */
+.st-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+}
+
+.st-bar {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) 5.2rem;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.st-bar-label {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--text-secondary);
+}
+
+.st-bar-track {
+  height: 6px;
+  background: var(--bg-tertiary);
+  overflow: hidden;
+}
+
+.st-bar-track span {
+  display: block;
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+.st-bar-value {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  color: var(--text-primary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.st-bar-value small {
+  display: block;
+  font-size: 0.54rem;
+  color: var(--text-muted);
+}
+
+/* ---------- 表格 ---------- */
+.st-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+}
+
+.st-table th {
+  padding: 0 0 0.5rem;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--ff-line);
+}
+
+.st-table th:first-child {
+  text-align: left;
+}
+
+.st-table td {
+  padding: 0.48rem 0;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-secondary);
+  border-bottom: 1px solid color-mix(in srgb, var(--ff-line) 55%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+.st-table td.st-path {
+  text-align: left;
+  color: var(--text-primary);
+  font-size: 0.66rem;
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-empty-cell {
+  text-align: center !important;
+  color: var(--text-muted) !important;
+  padding: 1.2rem 0 !important;
+}
+
+/* ---------- 服务探活 ---------- */
+.st-services {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.st-services li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.62rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ff-line) 55%, transparent);
+}
+
+.st-services li:last-child {
+  border-bottom: 0;
+}
+
+.st-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--text-muted);
+}
+
+.st-services li.is-up .st-dot {
+  background: var(--accent-primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-primary) 16%, transparent);
+}
+
+.st-services li.is-down .st-dot {
+  background: var(--accent-secondary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-secondary) 16%, transparent);
+}
+
+.st-service-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.st-service-body strong {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.st-service-body small {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-service-meta {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.st-service-meta b {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.st-service-meta small {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  color: var(--text-muted);
+}
+
+/* ---------- 容器 ---------- */
+.st-containers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 1px;
+  background: var(--ff-line);
+  border: 1px solid var(--ff-line);
+}
+
+.st-container {
+  background: var(--bg-primary);
+  padding: 0.95rem 1.05rem 1.05rem;
+}
+
+.st-container-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.3rem;
+}
+
+.st-container-head strong {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-pill {
+  flex-shrink: 0;
+  padding: 0.1rem 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid var(--ff-line);
+  color: var(--text-muted);
+}
+
+.st-pill.is-ok {
+  color: var(--accent-primary);
+  border-color: color-mix(in srgb, var(--accent-primary) 40%, transparent);
+}
+
+.st-pill.is-bad {
+  color: var(--accent-secondary);
+  border-color: color-mix(in srgb, var(--accent-secondary) 40%, transparent);
+}
+
+.st-container-image {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-container-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.2rem 0;
+  font-size: 0.64rem;
+  color: var(--text-muted);
+}
+
+.st-container-row b {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 热力图 ---------- */
+.st-heatmap {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 3px;
+}
+
+.st-heat-cell {
+  aspect-ratio: 1;
+  min-width: 6px;
+  background: var(--st-heat-0);
+}
+
+.st-commits {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.st-commits li {
+  display: grid;
+  grid-template-columns: 3.4rem minmax(0, 1fr) 4.4rem;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--ff-line) 55%, transparent);
+  font-size: 0.7rem;
+}
+
+.st-commits li:last-child {
+  border-bottom: 0;
+}
+
+.st-commits code {
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  color: var(--accent-primary);
+}
+
+.st-commits span {
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.st-commits time {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+/* ---------- 页脚 ---------- */
+.st-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 0.4rem;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+/* ---------- 加载与错误 ---------- */
+.st-loading,
+.st-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  min-height: 46vh;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.st-loading-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  animation: st-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes st-pulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.st-error h2 {
+  margin: 0;
+  font-family: var(--ff-serif);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.st-error button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ff-line);
+  background: transparent;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.st-error button:hover {
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+}
+
+/* ---------- 热力梯度 ---------- */
+html {
+  --st-heat-0: color-mix(in srgb, var(--text-primary) 6%, transparent);
+  --st-heat-1: color-mix(in srgb, var(--accent-primary) 22%, transparent);
+  --st-heat-2: color-mix(in srgb, var(--accent-primary) 40%, transparent);
+  --st-heat-3: color-mix(in srgb, var(--accent-primary) 62%, transparent);
+  --st-heat-4: var(--accent-primary);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1023px) {
+  .st-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-grid-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-grid-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .st-page {
+    padding: 5.6rem 1.15rem 3rem;
+    gap: 0.9rem;
+  }
+  .st-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+  }
+  .st-header-side {
+    align-items: flex-start;
+  }
+  .st-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-grid-four {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .st-panel {
+    padding: 1rem 1.05rem 1.15rem;
+  }
+  .st-table {
+    font-size: 0.66rem;
+  }
+  .st-table td.st-path {
+    max-width: 9rem;
+  }
+  .st-commits li {
+    grid-template-columns: 3rem minmax(0, 1fr);
+  }
+  .st-commits time {
+    display: none;
+  }
+  .st-foot {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+}

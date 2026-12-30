@@ -18,19 +18,16 @@ interface HomePageLoaderProps {
   /** 构建期读到的站点信息、文章与日志数量，用于首屏与静态导出。 */
   initialSiteData?: SiteData;
   initialPosts?: BlogPost[];
-  initialNotesCount?: number;
 }
 
 export default function HomePageLoader({
   initialSiteData,
   initialPosts,
-  initialNotesCount,
 }: HomePageLoaderProps) {
   return (
     <HomePage
       initialSiteData={initialSiteData}
       initialPosts={initialPosts}
-      initialNotesCount={initialNotesCount}
     />
   );
 }
