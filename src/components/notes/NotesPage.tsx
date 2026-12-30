@@ -211,7 +211,7 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
               >
                 <Sparkles className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
                 <span
-                  className="text-[10px] font-bold uppercase tracking-wider"
+                  className="text-[11px] font-bold uppercase tracking-wider"
                   style={{ color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)' }}
                 >
                   {t.nav.devLog}
@@ -253,7 +253,7 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
                     <div className="text-sm font-bold font-mono" style={{ color: 'var(--accent-primary)' }}>
                       {stat.value}
                     </div>
-                    <div className="text-[10px] font-mono uppercase" style={{ color: 'var(--text-muted)' }}>
+                    <div className="text-[11px] font-mono uppercase" style={{ color: 'var(--text-muted)' }}>
                       {stat.label}
                     </div>
                   </div>
@@ -272,7 +272,7 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
         >
           <div>
             <h3
-              className="text-[10px] font-bold uppercase tracking-wider mb-3"
+              className="text-[11px] font-bold uppercase tracking-wider mb-3"
               style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}
             >
               {t.notes.monthFilter}
@@ -308,7 +308,7 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
 
           <div>
             <h3
-              className="text-[10px] font-bold uppercase tracking-wider mb-3"
+              className="text-[11px] font-bold uppercase tracking-wider mb-3"
               style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}
             >
               {t.notes.difficultyFilter}
@@ -366,7 +366,7 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
                     </span>
                     <div className="flex-1 h-0.5" style={{ background: 'var(--border-subtle)' }} />
                     <span
-                      className="text-[10px] font-mono px-2 py-1 border-2"
+                      className="text-[11px] font-mono px-2 py-1 border-2"
                       style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
                     >
                       {tReplace(t.notes.count, { count: groupedNotes[date].length })}
@@ -397,7 +397,7 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
                         >
                           <div className="flex items-center justify-between mb-2">
                             <div
-                              className="flex items-center gap-1.5 px-2 py-0.5 border-2 text-[10px] font-bold uppercase"
+                              className="flex items-center gap-1.5 px-2 py-0.5 border-2 text-[11px] font-bold uppercase"
                               style={{
                                 background: 'var(--bg-primary)',
                                 borderColor: `${difficultyColor}40`,
@@ -407,7 +407,7 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
                               <DifficultyIcon className="w-3 h-3" />
                               {difficultyLabel}
                             </div>
-                            <div className="flex items-center gap-1 text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                            <div className="flex items-center gap-1 text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
                               <Clock className="w-3 h-3" />
                               {note.fullTime}
                             </div>

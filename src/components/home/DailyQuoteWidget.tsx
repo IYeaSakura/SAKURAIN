@@ -68,7 +68,7 @@ export function DailyQuoteWidget() {
         <p className="text-sm leading-relaxed mb-2" style={{ color: 'var(--text-primary)' }}>
           “{quote.text}”
         </p>
-        <p className="text-[10px] font-mono text-right" style={{ color: 'var(--text-muted)' }}>
+        <p className="text-[11px] font-mono text-right" style={{ color: 'var(--text-muted)' }}>
           — {quote.author}
         </p>
       </div>

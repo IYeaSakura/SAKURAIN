@@ -177,7 +177,7 @@ export const GlobeShowcase = memo(function GlobeShowcase({ className = '' }: Glo
             >
               <Globe className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
               <span
-                className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap"
+                className="text-[11px] font-bold uppercase tracking-wider whitespace-nowrap"
                 style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-primary)' }}
               >
                 {t.earth.earthOnlineTitle}
@@ -192,7 +192,7 @@ export const GlobeShowcase = memo(function GlobeShowcase({ className = '' }: Glo
               }}
             >
               <span
-                className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap"
+                className="text-[11px] font-bold uppercase tracking-wider whitespace-nowrap"
                 style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}
               >
                 {t.earth.renderer}
@@ -230,7 +230,7 @@ export const GlobeShowcase = memo(function GlobeShowcase({ className = '' }: Glo
             >
               <span className="w-2 h-2 animate-pulse" style={{ background: '#22c55e' }} />
               <span
-                className="text-[10px] font-bold uppercase tracking-wider"
+                className="text-[11px] font-bold uppercase tracking-wider"
                 style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}
               >
                 {t.earth.running}
@@ -255,7 +255,7 @@ export const GlobeShowcase = memo(function GlobeShowcase({ className = '' }: Glo
           >
             <span className="w-1.5 h-1.5 animate-pulse" style={{ background: '#22c55e' }} />
             <span
-              className="text-[10px] font-bold uppercase tracking-wider"
+              className="text-[11px] font-bold uppercase tracking-wider"
               style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}
             >
               {t.earth.globalPlayers}
@@ -267,7 +267,7 @@ export const GlobeShowcase = memo(function GlobeShowcase({ className = '' }: Glo
               8.045B
             </span>
             <span
-              className="ml-3 text-[10px] font-bold uppercase tracking-wider"
+              className="ml-3 text-[11px] font-bold uppercase tracking-wider"
               style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-muted)' }}
             >
               {t.earth.chinaPlayers}:

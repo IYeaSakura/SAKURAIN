@@ -14,7 +14,7 @@ html[data-theme="dark"][data-preset="default"] .ff-readout {
   padding: 0.65rem 1rem !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-readout dt {
-  font-size: 0.54rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.12em !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-readout dd {
@@ -74,7 +74,7 @@ html[data-theme="dark"][data-preset="default"] .ff-article-row h4 {
   font-weight: 600;
 }
 html[data-theme="dark"][data-preset="default"] .ff-article-row time {
-  font-size: 0.6rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.02em;
 }
 html[data-theme="dark"][data-preset="default"] .ff-article-card {
@@ -221,7 +221,7 @@ html[data-theme="dark"][data-preset="default"] .ff-moments header > button {
   padding: 0 !important;
   border-radius: 0 !important;
   color: var(--ds-accent-2) !important;
-  font-size: 0.6rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.12em !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-moments header h1 {
@@ -258,7 +258,7 @@ html[data-theme="dark"][data-preset="default"] .ff-moments-readout span {
 }
 html[data-theme="dark"][data-preset="default"] .ff-moments-readout em {
   font-family: var(--font-mono);
-  font-size: 0.55rem;
+  font-size: 0.6875rem;
   font-style: normal;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -285,13 +285,13 @@ html[data-theme="dark"][data-preset="default"] .ff-moments article > div:first-c
 html[data-theme="dark"][data-preset="default"] .ff-moments article h2 {
   margin-bottom: 0.3rem !important;
   color: var(--ds-accent-2) !important;
-  font-size: 0.68rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 html[data-theme="dark"][data-preset="default"] .ff-moments article p.text-xs {
   margin-bottom: 0.9rem !important;
-  font-size: 0.6rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.04em;
 }
 html[data-theme="dark"][data-preset="default"] .ff-moments article p.text-sm {
@@ -341,7 +341,7 @@ html[data-theme="dark"][data-preset="default"] .ff-notes .mb-4.inline-flex svg {
 }
 html[data-theme="dark"][data-preset="default"] .ff-notes .mb-4.inline-flex span {
   color: var(--text-muted) !important;
-  font-size: 0.58rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.14em !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-notes h1 {
@@ -394,7 +394,7 @@ html[data-theme="dark"][data-preset="default"] .ff-notes [class*="lg:w-80"] .tex
   color: var(--text-primary) !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-notes [class*="lg:w-80"] .text-\[10px\] {
-  font-size: 0.56rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.1em;
 }
 html[data-theme="dark"][data-preset="default"] .ff-notes > div.space-y-5 {
@@ -402,7 +402,7 @@ html[data-theme="dark"][data-preset="default"] .ff-notes > div.space-y-5 {
 }
 html[data-theme="dark"][data-preset="default"] .ff-notes > div.space-y-5 h3 {
   margin-bottom: 0.6rem !important;
-  font-size: 0.56rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.14em !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-notes > div.space-y-5 button {
@@ -412,7 +412,7 @@ html[data-theme="dark"][data-preset="default"] .ff-notes > div.space-y-5 button 
   background: transparent !important;
   color: var(--text-secondary) !important;
   box-shadow: none !important;
-  font-size: 0.6rem !important;
+  font-size: 0.6875rem !important;
   font-weight: 500 !important;
   letter-spacing: 0.08em;
   transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
@@ -450,7 +450,7 @@ html[data-theme="dark"][data-preset="default"] .ff-notes .space-y-8 > div > div.
   border-radius: 4px !important;
   background: transparent !important;
   color: var(--text-muted) !important;
-  font-size: 0.55rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.06em;
 }
 html[data-theme="dark"][data-preset="default"] .ff-notes .space-y-3 > div {
@@ -469,11 +469,11 @@ html[data-theme="dark"][data-preset="default"] .ff-notes .space-y-3 > div > div:
   border: 1px solid currentColor !important;
   border-radius: 4px !important;
   background: transparent !important;
-  font-size: 0.55rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.06em;
 }
 html[data-theme="dark"][data-preset="default"] .ff-notes .space-y-3 > div > div:first-child > div:last-child {
-  font-size: 0.6rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.05em;
 }
 html[data-theme="dark"][data-preset="default"] .ff-notes .space-y-3 > div h3 {
@@ -496,7 +496,7 @@ html[data-theme="dark"][data-preset="default"] .ff-notes .mt-12 button {
   color: var(--text-primary) !important;
   box-shadow: none !important;
   transform: none !important;
-  font-size: 0.62rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.1em;
   transition: border-color 0.18s ease, color 0.18s ease;
 }
@@ -526,7 +526,7 @@ html[data-theme="dark"][data-preset="default"] .ff-feed main > div.border-b-2 bu
   color: var(--text-muted) !important;
   box-shadow: none !important;
   transform: none !important;
-  font-size: 0.58rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.1em !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-feed main > div.border-b-2 button:hover {
@@ -555,7 +555,7 @@ html[data-theme="dark"][data-preset="default"] .ff-feed main > section:first-of-
   border: 0 !important;
   background: transparent !important;
   color: var(--ds-accent-2) !important;
-  font-size: 0.58rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.14em !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-feed main > section:first-of-type h1 {
@@ -610,7 +610,7 @@ html[data-theme="dark"][data-preset="default"] .ff-feed main > section:first-of-
   color: var(--text-primary) !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-feed main > section:first-of-type [class*="grid-cols-3"] .text-\[10px\] {
-  font-size: 0.54rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.12em;
 }
 html[data-theme="dark"][data-preset="default"] .ff-feed main > section.mb-12 > div.grid {
@@ -650,7 +650,7 @@ html[data-theme="dark"][data-preset="default"] .ff-feed main > section.mb-12 .gr
 html[data-theme="dark"][data-preset="default"] .ff-feed main > section.mb-12 .group > a > div > div:first-child .text-sm {
   color: var(--text-secondary) !important;
   font-family: var(--font-mono);
-  font-size: 0.64rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.04em;
 }
 html[data-theme="dark"][data-preset="default"] .ff-feed main > section.mb-12 .group h3 {
@@ -669,7 +669,7 @@ html[data-theme="dark"][data-preset="default"] .ff-feed main > section.mb-12 .gr
   border-top: 1px solid var(--ff-line) !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-feed main > section.mb-12 .group > a > div > div:last-child .text-xs {
-  font-size: 0.62rem !important;
+  font-size: 0.6875rem !important;
 }
 
 /* ---------- friends circle pagination ---------- */
@@ -688,7 +688,7 @@ html[data-theme="dark"][data-preset="default"] .ff-feed main .mt-12.flex.items-c
   box-shadow: none !important;
   transform: none !important;
   font-family: var(--font-mono);
-  font-size: 0.68rem !important;
+  font-size: 0.6875rem !important;
   transition: color 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }
 html[data-theme="dark"][data-preset="default"] .ff-feed main .mt-12.flex.items-center.justify-center button:hover {
@@ -715,7 +715,7 @@ html[data-theme="dark"][data-preset="default"] .ff-player header button {
   padding: 0 !important;
   border-radius: 0 !important;
   color: var(--ds-accent-2) !important;
-  font-size: 0.6rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.12em !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-player header svg {
@@ -738,7 +738,7 @@ html[data-theme="dark"][data-preset="default"] .ff-player .ff-lyrics-panel > div
   border-bottom: 1px solid var(--ff-line) !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-player .ff-lyrics-panel > div:first-child span {
-  font-size: 0.62rem !important;
+  font-size: 0.6875rem !important;
   letter-spacing: 0.14em !important;
 }
 html[data-theme="dark"][data-preset="default"] .ff-player > div:last-child {

@@ -27,7 +27,7 @@
 .st-kicker {
   margin: 0 0 0.9rem;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -63,7 +63,7 @@
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -111,7 +111,7 @@
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   cursor: pointer;
@@ -126,7 +126,7 @@
 .st-updated {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.06em;
   color: var(--text-muted);
 }
@@ -150,7 +150,7 @@
 
 .st-kpi-label {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -167,7 +167,7 @@
 }
 
 .st-kpi-hint {
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
   letter-spacing: 0.03em;
 }
@@ -204,7 +204,7 @@
 
 .st-panel-meta {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.05em;
   color: var(--text-muted);
   display: flex;
@@ -257,7 +257,7 @@
   justify-content: space-between;
   margin-top: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.04em;
   color: var(--text-muted);
 }
@@ -291,7 +291,7 @@
 
 .st-spark-label {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -306,7 +306,7 @@
 
 .st-spark-value small {
   margin-left: 0.15rem;
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
 }
 
@@ -360,7 +360,7 @@
 .st-meter-foot {
   margin-top: 0.3rem;
   font-family: var(--font-mono);
-  font-size: 0.56rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
   text-align: right;
 }
@@ -381,7 +381,7 @@
 
 .st-bar-label {
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
   color: var(--text-secondary);
 }
 
@@ -399,7 +399,7 @@
 
 .st-bar-value {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   color: var(--text-primary);
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -407,7 +407,7 @@
 
 .st-bar-value small {
   display: block;
-  font-size: 0.54rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
 }
 
@@ -422,7 +422,7 @@
   padding: 0 0 0.5rem;
   text-align: right;
   font-family: var(--font-mono);
-  font-size: 0.56rem;
+  font-size: 0.6875rem;
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -438,7 +438,7 @@
   padding: 0.48rem 0;
   text-align: right;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   color: var(--text-secondary);
   border-bottom: 1px solid color-mix(in srgb, var(--ff-line) 55%, transparent);
   font-variant-numeric: tabular-nums;
@@ -447,7 +447,7 @@
 .st-table td.st-path {
   text-align: left;
   color: var(--text-primary);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   max-width: 16rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -516,7 +516,7 @@
 
 .st-service-body small {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -540,7 +540,7 @@
 
 .st-service-meta small {
   font-family: var(--font-mono);
-  font-size: 0.54rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
 }
 
@@ -580,7 +580,7 @@
   flex-shrink: 0;
   padding: 0.1rem 0.4rem;
   font-family: var(--font-mono);
-  font-size: 0.5rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   border: 1px solid var(--ff-line);
@@ -600,7 +600,7 @@
 .st-container-image {
   margin: 0 0 0.7rem;
   font-family: var(--font-mono);
-  font-size: 0.56rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -613,13 +613,13 @@
   justify-content: space-between;
   gap: 0.6rem;
   padding: 0.2rem 0;
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
 }
 
 .st-container-row b {
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
@@ -663,7 +663,7 @@
 
 .st-commits code {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.6875rem;
   color: var(--accent-primary);
 }
 
@@ -676,7 +676,7 @@
 
 .st-commits time {
   font-family: var(--font-mono);
-  font-size: 0.56rem;
+  font-size: 0.6875rem;
   color: var(--text-muted);
   text-align: right;
 }
@@ -689,7 +689,7 @@
   gap: 1rem;
   padding-top: 0.4rem;
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.05em;
   color: var(--text-muted);
 }
@@ -743,7 +743,7 @@
   background: transparent;
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
@@ -799,7 +799,7 @@ html {
     padding: 1rem 1.05rem 1.15rem;
   }
   .st-table {
-    font-size: 0.66rem;
+    font-size: 0.6875rem;
   }
   .st-table td.st-path {
     max-width: 9rem;

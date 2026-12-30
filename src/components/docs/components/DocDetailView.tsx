@@ -154,7 +154,7 @@ export function DocDetailView({ doc, category, content, onBack }: DocDetailViewP
           {/* 目录区域 - 可滚动 */}
           <div className="flex-1 overflow-y-auto min-h-0">
             <div className="p-4">
-              <h3 className="mb-3 font-mono text-[10px] uppercase tracking-[0.25em]" style={{ color: 'var(--text-muted)' }}>目录</h3>
+              <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.25em]" style={{ color: 'var(--text-muted)' }}>目录</h3>
               <TocNav toc={displayToc} activeHeading={activeHeading} onSelect={handleSelectHeading} />
             </div>
           </div>

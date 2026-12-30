@@ -875,7 +875,7 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
                           <span className="flex-1 text-left text-xs truncate" style={{ color: '#e2e8f0' }}>
                             {danmaku.text}
                           </span>
-                          <span className="text-[10px] flex-shrink-0" style={{ color: '#64748b' }}>
+                          <span className="text-[11px] flex-shrink-0" style={{ color: '#64748b' }}>
                             {formatDanmakuTime(danmaku.timestamp, locale)}
                           </span>
                         </button>
@@ -943,8 +943,8 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
             <div className="flex-1 overflow-auto p-2 text-gray-200 text-xs leading-relaxed">
               {/* Satellite parameters */}
               <div className="mb-2 p-1.5 rounded" style={{ background: 'rgba(96, 165, 250, 0.1)' }}>
-                <div className="text-[10px] text-gray-400 mb-1">{t.earth.orbitParams.title}</div>
-                <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[10px]">
+                <div className="text-[11px] text-gray-400 mb-1">{t.earth.orbitParams.title}</div>
+                <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
                   <span className="text-gray-500">{t.earth.orbitParams.type}:</span>
                   <span className="text-gray-300">{t.earth.orbitParams.orbitTypes[selectedDanmaku.orbitType || 'medium']}</span>
                   <span className="text-gray-500">{t.earth.orbitParams.altitude}:</span>
@@ -959,33 +959,33 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
               {/* Markdown content - truncated display */}
               {markdownContent ? (
                 <div>
-                  <div className="text-[10px] text-gray-400 mb-1">{t.earth.detailedContent}</div>
+                  <div className="text-[11px] text-gray-400 mb-1">{t.earth.detailedContent}</div>
                   <div className="line-clamp-6">
                     <ReactMarkdown
                       components={{
                         h1: ({ children }) => <h1 className="text-xs font-bold text-white mb-1">{children}</h1>,
                         h2: ({ children }) => <h2 className="text-xs font-semibold text-white mt-2 mb-0.5">{children}</h2>,
-                        h3: ({ children }) => <h3 className="text-[10px] font-medium text-white mt-1 mb-0.5">{children}</h3>,
-                        p: ({ children }) => <p className="mb-1 text-gray-300 text-[10px]">{children}</p>,
-                        ul: ({ children }) => <ul className="list-disc pl-3 mb-1 space-y-0 text-[10px]">{children}</ul>,
-                        ol: ({ children }) => <ol className="list-decimal pl-3 mb-1 space-y-0 text-[10px]">{children}</ol>,
+                        h3: ({ children }) => <h3 className="text-[11px] font-medium text-white mt-1 mb-0.5">{children}</h3>,
+                        p: ({ children }) => <p className="mb-1 text-gray-300 text-[11px]">{children}</p>,
+                        ul: ({ children }) => <ul className="list-disc pl-3 mb-1 space-y-0 text-[11px]">{children}</ul>,
+                        ol: ({ children }) => <ol className="list-decimal pl-3 mb-1 space-y-0 text-[11px]">{children}</ol>,
                         li: ({ children }) => <li className="text-gray-300">{children}</li>,
-                        code: ({ children }) => <code className="bg-gray-800 px-0.5 rounded text-[9px] font-mono text-blue-300">{children}</code>,
-                        pre: ({ children }) => <pre className="bg-gray-800 p-1 rounded overflow-x-auto mb-1 text-[9px]">{children}</pre>,
-                        blockquote: ({ children }) => <blockquote className="border-l border-blue-500 pl-2 italic text-gray-400 my-1 text-[10px]">{children}</blockquote>,
-                        a: ({ children, href }) => <a href={href} className="text-blue-400 hover:text-blue-300 underline text-[10px]" target="_blank" rel="noopener noreferrer">{children}</a>,
+                        code: ({ children }) => <code className="bg-gray-800 px-0.5 rounded text-[11px] font-mono text-blue-300">{children}</code>,
+                        pre: ({ children }) => <pre className="bg-gray-800 p-1 rounded overflow-x-auto mb-1 text-[11px]">{children}</pre>,
+                        blockquote: ({ children }) => <blockquote className="border-l border-blue-500 pl-2 italic text-gray-400 my-1 text-[11px]">{children}</blockquote>,
+                        a: ({ children, href }) => <a href={href} className="text-blue-400 hover:text-blue-300 underline text-[11px]" target="_blank" rel="noopener noreferrer">{children}</a>,
                         hr: () => <hr className="border-gray-700 my-1" />,
                       }}
                     >{markdownContent.length > 150 ? markdownContent.slice(0, 150) + '...' : markdownContent}</ReactMarkdown>
                   </div>
                   {markdownContent.length > 150 && (
-                    <div className="mt-1 text-[10px] text-blue-400 cursor-pointer hover:text-blue-300" onClick={() => setIsModalOpen(true)}>
+                    <div className="mt-1 text-[11px] text-blue-400 cursor-pointer hover:text-blue-300" onClick={() => setIsModalOpen(true)}>
                       {t.earth.expandFullContent}
                     </div>
                   )}
                 </div>
               ) : (
-                <p className="text-gray-500 text-[10px]">{t.earth.noDetailedContent}</p>
+                <p className="text-gray-500 text-[11px]">{t.earth.noDetailedContent}</p>
               )}
             </div>
           </div>
@@ -1012,7 +1012,7 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
                   <span className="text-base font-bold" style={{ color: selectedDanmaku.color }}>
                     {selectedDanmaku.text}
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(96, 165, 250, 0.2)', color: '#94a3b8' }}>
+                  <span className="text-[11px] px-1.5 py-0.5 rounded" style={{ background: 'rgba(96, 165, 250, 0.2)', color: '#94a3b8' }}>
                     {t.earth.orbitParams.orbitTypes[selectedDanmaku.orbitType || 'medium']}
                   </span>
                 </div>
@@ -1066,7 +1066,7 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
                       ul: ({ children }) => <ul className="list-disc pl-4 mb-2 space-y-0.5 text-xs">{children}</ul>,
                       ol: ({ children }) => <ol className="list-decimal pl-4 mb-2 space-y-0.5 text-xs">{children}</ol>,
                       li: ({ children }) => <li className="text-gray-300">{children}</li>,
-                      code: ({ children }) => <code className="bg-gray-800 px-1 py-0.5 rounded text-[10px] font-mono text-blue-300">{children}</code>,
+                      code: ({ children }) => <code className="bg-gray-800 px-1 py-0.5 rounded text-[11px] font-mono text-blue-300">{children}</code>,
                       pre: ({ children }) => <pre className="bg-gray-800 p-2 rounded-lg overflow-x-auto mb-2 text-xs">{children}</pre>,
                       blockquote: ({ children }) => <blockquote className="border-l-2 border-blue-500 pl-3 italic text-gray-400 my-2 text-xs">{children}</blockquote>,
                       a: ({ children, href }) => <a href={href} className="text-blue-400 hover:text-blue-300 underline text-xs" target="_blank" rel="noopener noreferrer">{children}</a>,
@@ -1113,7 +1113,7 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
                     }}
                   >
                     <div className="font-medium">{t.earth.orbitParams.orbitTypes[type]}</div>
-                    <div className="text-[10px] opacity-70">{ORBIT_RANGES[type].desc}</div>
+                    <div className="text-[11px] opacity-70">{ORBIT_RANGES[type].desc}</div>
                   </button>
                 ))}
               </div>

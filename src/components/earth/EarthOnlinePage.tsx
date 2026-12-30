@@ -80,7 +80,7 @@ export default function EarthOnlinePage() {
               >
                 <Sparkles className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />
                 <span
-                  className="text-[10px] font-bold uppercase tracking-wider whitespace-nowrap"
+                  className="text-[11px] font-bold uppercase tracking-wider whitespace-nowrap"
                   style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent-primary)' }}
                 >
                   {t.earth.interactiveDemo}

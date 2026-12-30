@@ -569,7 +569,7 @@ function DebugPanel({
                   </span>
                   {friend.status && (
                     <span
-                      className="text-[10px] px-2 py-0.5 border-2 font-mono uppercase"
+                      className="text-[11px] px-2 py-0.5 border-2 font-mono uppercase"
                       style={{
                         background: 'var(--bg-secondary)',
                         borderColor: `${statusColor[friend.status]}60`,
@@ -585,7 +585,7 @@ function DebugPanel({
                   )}
                   {friend.checkInfo?.statusCode && (
                     <span
-                      className="text-[10px] px-2 py-0.5 border-2 font-mono"
+                      className="text-[11px] px-2 py-0.5 border-2 font-mono"
                       style={{
                         background: 'var(--bg-secondary)',
                         borderColor: 'var(--border-subtle)',
@@ -597,7 +597,7 @@ function DebugPanel({
                   )}
                   {friend.checkInfo && friend.checkInfo.responseTime !== null && (
                     <span
-                      className="text-[10px] px-2 py-0.5 border-2 font-mono"
+                      className="text-[11px] px-2 py-0.5 border-2 font-mono"
                       style={{
                         background: 'var(--bg-secondary)',
                         borderColor: 'var(--border-subtle)',
@@ -609,7 +609,7 @@ function DebugPanel({
                   )}
                   {friend.checkInfo?.usedHttpFallback && (
                     <span
-                      className="text-[10px] px-2 py-0.5 border-2 font-mono"
+                      className="text-[11px] px-2 py-0.5 border-2 font-mono"
                       style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)', color: '#eab308' }}
                     >
                       {t.friends.httpFallback}
@@ -617,7 +617,7 @@ function DebugPanel({
                   )}
                   {friend.checkInfo?.isMaintenance && (
                     <span
-                      className="text-[10px] px-2 py-0.5 border-2 font-mono"
+                      className="text-[11px] px-2 py-0.5 border-2 font-mono"
                       style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)', color: '#eab308' }}
                     >
                       {t.friends.maintenanceStatus}
@@ -625,7 +625,7 @@ function DebugPanel({
                   )}
                   {friend.checkInfo?.isJsChallenge && (
                     <span
-                      className="text-[10px] px-2 py-0.5 border-2 font-mono"
+                      className="text-[11px] px-2 py-0.5 border-2 font-mono"
                       style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)', color: '#f97316' }}
                       title={friend.checkInfo.jsChallengeIndicator || undefined}
                     >
@@ -634,7 +634,7 @@ function DebugPanel({
                   )}
                   {friend.checkInfo?.isAntiBot && (
                     <span
-                      className="text-[10px] px-2 py-0.5 border-2 font-mono"
+                      className="text-[11px] px-2 py-0.5 border-2 font-mono"
                       style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)', color: '#f97316' }}
                     >
                       {t.friends.antiBot}
@@ -642,7 +642,7 @@ function DebugPanel({
                   )}
                   {friend.checkInfo?.hasProtection && (
                     <span
-                      className="text-[10px] px-2 py-0.5 border-2 font-mono"
+                      className="text-[11px] px-2 py-0.5 border-2 font-mono"
                       style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)', color: '#06b6d4' }}
                     >
                       {t.friends.cdnProtection}
@@ -730,7 +730,7 @@ const FriendCard = memo(function FriendCard({
         {/* Index label */}
         <span
           aria-hidden
-          className="absolute right-0 top-0 px-2 py-1 text-[10px] font-mono tabular-nums leading-none border-b-2 border-l-2"
+          className="absolute right-0 top-0 px-2 py-1 text-[11px] font-mono tabular-nums leading-none border-b-2 border-l-2"
           style={{
             background: 'var(--bg-primary)',
             borderColor: 'var(--border-subtle)',
@@ -788,7 +788,7 @@ const FriendCard = memo(function FriendCard({
             <div className="flex min-w-0 flex-wrap items-center gap-1.5">
               {friend.status && (
                 <span
-                  className="flex flex-shrink-0 items-center gap-1 border-2 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase"
+                  className="flex flex-shrink-0 items-center gap-1 border-2 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase"
                   style={{
                     background: 'var(--bg-primary)',
                     borderColor: `${statusColor[friend.status]}60`,
@@ -806,7 +806,7 @@ const FriendCard = memo(function FriendCard({
 
               {hasFeed && (
                 <span
-                  className="flex flex-shrink-0 items-center gap-1 border-2 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase"
+                  className="flex flex-shrink-0 items-center gap-1 border-2 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase"
                   style={{
                     background: isHovered ? 'color-mix(in srgb, var(--accent-primary) 12%, var(--bg-primary))' : 'var(--bg-primary)',
                     borderColor: isHovered ? 'var(--accent-primary)' : 'var(--border-subtle)',
@@ -821,7 +821,7 @@ const FriendCard = memo(function FriendCard({
 
               {friend.unidirectional && (
                 <span
-                  className="flex flex-shrink-0 border-2 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase"
+                  className="flex flex-shrink-0 border-2 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase"
                   style={{
                     background: 'var(--bg-primary)',
                     borderColor: 'var(--border-subtle)',
@@ -834,7 +834,7 @@ const FriendCard = memo(function FriendCard({
             </div>
 
             <span
-              className="inline-flex flex-shrink-0 items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider"
+              className="inline-flex flex-shrink-0 items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wider"
               style={{ color: isHovered ? 'var(--accent-primary)' : 'var(--text-muted)' }}
             >
               {t.friends.open}
@@ -899,7 +899,7 @@ const CategorySection = memo(function CategorySection({
 
         <div className="flex items-center gap-2">
           <span
-            className="inline-flex items-center gap-1.5 border-2 px-2.5 py-1 font-mono text-[10px] font-bold uppercase"
+            className="inline-flex items-center gap-1.5 border-2 px-2.5 py-1 font-mono text-[11px] font-bold uppercase"
             style={{
               background: 'var(--bg-secondary)',
               borderColor: 'var(--border-subtle)',
@@ -911,7 +911,7 @@ const CategorySection = memo(function CategorySection({
           </span>
           {feedCount > 0 && (
             <span
-              className="inline-flex items-center gap-1.5 border-2 px-2.5 py-1 font-mono text-[10px] font-bold uppercase"
+              className="inline-flex items-center gap-1.5 border-2 px-2.5 py-1 font-mono text-[11px] font-bold uppercase"
               style={{
                 background: 'var(--bg-secondary)',
                 borderColor: 'var(--border-subtle)',
@@ -980,7 +980,7 @@ const HeroSection = memo(function HeroSection({
             >
               <Heart className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
               <span
-                className="text-[10px] font-bold uppercase tracking-wider"
+                className="text-[11px] font-bold uppercase tracking-wider"
                 style={{ color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)' }}
               >
                 {t.friends.title}
@@ -1110,7 +1110,7 @@ const HeroSection = memo(function HeroSection({
                 >
                   {stat.value}
                 </div>
-                <div className="text-[10px] sm:text-xs font-mono uppercase" style={{ color: 'var(--text-muted)' }}>
+                <div className="text-[11px] sm:text-xs font-mono uppercase" style={{ color: 'var(--text-muted)' }}>
                   {stat.label}
                 </div>
               </motion.div>
@@ -1384,7 +1384,7 @@ const ApplyModal = memo(function ApplyModal({
               >
                 {t.friends.apply}
               </h3>
-              <p className="truncate font-mono text-[10px] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
+              <p className="truncate font-mono text-[11px] uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                 {t.friends.applySubtitle}
               </p>
             </div>
@@ -1425,7 +1425,7 @@ const ApplyModal = memo(function ApplyModal({
                   <span className="min-w-0">
                     <span className="block text-sm font-bold leading-tight">{item.label}</span>
                     <span
-                      className="block font-mono text-[10px] uppercase leading-tight"
+                      className="block font-mono text-[11px] uppercase leading-tight"
                       style={{ color: active ? 'var(--bg-primary)' : 'var(--text-muted)', opacity: active ? 0.75 : 1 }}
                     >
                       {item.hint}
@@ -1453,7 +1453,7 @@ const ApplyModal = memo(function ApplyModal({
               <Send className="h-4 w-4 flex-shrink-0" />
               <span className="min-w-0">
                 <span className="block text-sm font-bold leading-tight">{t.friends.emailApply}</span>
-                <span className="block font-mono text-[10px] uppercase leading-tight" style={{ opacity: 0.75 }}>
+                <span className="block font-mono text-[11px] uppercase leading-tight" style={{ opacity: 0.75 }}>
                   mailto
                 </span>
               </span>
@@ -1822,7 +1822,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   {friend.status && (
                     <span
-                      className="flex items-center gap-1 border-2 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase"
+                      className="flex items-center gap-1 border-2 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase"
                       style={{
                         background: 'var(--bg-primary)',
                         borderColor: `${statusColor[friend.status]}60`,
@@ -1839,7 +1839,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
                   )}
                   {friend.feed && (
                     <span
-                      className="flex items-center gap-1 border-2 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase"
+                      className="flex items-center gap-1 border-2 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase"
                       style={{
                         background: 'var(--bg-primary)',
                         borderColor: 'var(--border-subtle)',
@@ -1852,7 +1852,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
                   )}
                   {friend.unidirectional && (
                     <span
-                      className="border-2 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase"
+                      className="border-2 px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase"
                       style={{
                         background: 'var(--bg-primary)',
                         borderColor: 'var(--border-subtle)',
@@ -1879,7 +1879,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
             >
               <div className="flex items-baseline gap-3 px-3 py-2">
                 <dt
-                  className="w-16 flex-shrink-0 font-mono text-[10px] uppercase tracking-wider"
+                  className="w-16 flex-shrink-0 font-mono text-[11px] uppercase tracking-wider"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   {t.friends.siteInfo.url}
@@ -1899,7 +1899,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
               {friend.feed && (
                 <div className="flex items-baseline gap-3 px-3 py-2">
                   <dt
-                    className="w-16 flex-shrink-0 font-mono text-[10px] uppercase tracking-wider"
+                    className="w-16 flex-shrink-0 font-mono text-[11px] uppercase tracking-wider"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     {t.friends.siteInfo.rss}
@@ -1946,7 +1946,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
             </div>
 
             <p
-              className="mt-4 flex items-start gap-1.5 font-mono text-[10px] leading-4"
+              className="mt-4 flex items-start gap-1.5 font-mono text-[11px] leading-4"
               style={{ color: 'var(--text-muted)' }}
             >
               <AlertTriangle className="mt-0.5 h-3 w-3 flex-shrink-0" />
@@ -1968,7 +1968,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
                 {t.friends.recentPosts}
               </h4>
               {feedState.status === 'ready' && feedState.items.length > 0 && (
-                <span className="font-mono text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+                <span className="font-mono text-[11px] uppercase" style={{ color: 'var(--text-muted)' }}>
                   {feedState.items.length} / 5
                 </span>
               )}
@@ -1994,7 +1994,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
                     </div>
                   </div>
                 ))}
-                <p className="pt-2 font-mono text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+                <p className="pt-2 font-mono text-[11px] uppercase" style={{ color: 'var(--text-muted)' }}>
                   {t.friends.feedLoading}
                 </p>
               </div>
@@ -2025,7 +2025,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
                   href={friend.feed}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 border-2 px-3 py-1.5 font-mono text-[10px] font-bold uppercase transition-colors hover:bg-[var(--bg-secondary)]"
+                  className="inline-flex items-center gap-1.5 border-2 px-3 py-1.5 font-mono text-[11px] font-bold uppercase transition-colors hover:bg-[var(--bg-secondary)]"
                   style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
                 >
                   {t.friends.subscribe}
@@ -2058,7 +2058,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
                       style={{ borderColor: 'var(--border-subtle)' }}
                     >
                       <span
-                        className="mt-1 flex-shrink-0 font-mono text-[10px] tabular-nums"
+                        className="mt-1 flex-shrink-0 font-mono text-[11px] tabular-nums"
                         style={{ color: 'var(--text-muted)' }}
                       >
                         {String(itemIndex + 1).padStart(2, '0')}
@@ -2072,7 +2072,7 @@ const FriendDetailModal = memo(function FriendDetailModal({
                         </span>
                         {formatFeedDate(item.date, locale) && (
                           <span
-                            className="mt-1 block font-mono text-[10px] tabular-nums"
+                            className="mt-1 block font-mono text-[11px] tabular-nums"
                             style={{ color: 'var(--text-muted)' }}
                           >
                             {formatFeedDate(item.date, locale)}

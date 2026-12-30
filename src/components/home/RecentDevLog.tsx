@@ -49,7 +49,7 @@ export function RecentDevLog({ notes, maxItems = 5 }: RecentDevLogProps) {
         </div>
         <button
           onClick={() => navigateTo('/dev-log')}
-          className="flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider transition-opacity hover:opacity-70"
+          className="flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider transition-opacity hover:opacity-70"
           style={{ color: 'var(--accent-primary)' }}
         >
           {t.common.all}
@@ -96,7 +96,7 @@ export function RecentDevLog({ notes, maxItems = 5 }: RecentDevLogProps) {
                 </div>
               </div>
               <div
-                className="flex items-center gap-2 mt-1.5 text-[10px] font-mono"
+                className="flex items-center gap-2 mt-1.5 text-[11px] font-mono"
                 style={{ color: 'var(--text-muted)' }}
               >
                 <span>{note.fullDate}</span>

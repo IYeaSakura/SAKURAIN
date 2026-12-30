@@ -363,7 +363,7 @@ export function DynamicIsland() {
                     style={{ borderColor: 'var(--border-subtle)' }}
                     title={t.common.language}
                   >
-                    <span className="text-[10px] font-bold uppercase leading-none" style={{ fontFamily: 'var(--font-mono)' }}>
+                    <span className="text-[11px] font-bold uppercase leading-none" style={{ fontFamily: 'var(--font-mono)' }}>
                       {locale.toUpperCase()}
                     </span>
                   </button>
@@ -392,7 +392,7 @@ export function DynamicIsland() {
                   {t.common.search}…
                 </span>
                 <kbd
-                  className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-mono border group-hover:text-[var(--text-primary)]"
+                  className="hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[11px] font-mono border group-hover:text-[var(--text-primary)]"
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   {locale === 'zh' ? 'Ctrl' : '⌘'} K
@@ -411,7 +411,7 @@ export function DynamicIsland() {
                   >
                     <link.icon className="w-4 h-4" />
                     <span
-                      className="text-[9px] font-bold uppercase truncate w-full text-center"
+                      className="text-[11px] font-bold uppercase truncate w-full text-center"
                       style={{ fontFamily: 'var(--font-mono)' }}
                     >
                       {link.label}
@@ -439,13 +439,13 @@ export function DynamicIsland() {
                     <p className="text-xs font-bold truncate" style={{ color: 'var(--text-primary)' }}>
                       {player.currentSong?.title || t.music.unknownTrack}
                     </p>
-                    <p className="text-[10px] truncate" style={{ color: 'var(--text-muted)' }}>
+                    <p className="text-[11px] truncate" style={{ color: 'var(--text-muted)' }}>
                       {player.currentSong?.artist || t.music.unknownArtist}
                     </p>
                   </div>
                   <button
                     onClick={() => handleNav('/music')}
-                    className="px-2 py-1 text-[10px] font-bold uppercase border-2 text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-ink)]"
+                    className="px-2 py-1 text-[11px] font-bold uppercase border-2 text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-primary-ink)]"
                     style={{ borderColor: 'var(--border-subtle)' }}
                   >
                     {t.common.open}
@@ -478,7 +478,7 @@ export function DynamicIsland() {
                   </div>
                 </div>
                 <div
-                  className="flex justify-between text-[10px] font-mono mb-2"
+                  className="flex justify-between text-[11px] font-mono mb-2"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   <span>{formatTime(player.currentTime)}</span>
@@ -521,7 +521,7 @@ export function DynamicIsland() {
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-                  <span className="text-[10px] font-bold uppercase" style={{ fontFamily: 'var(--font-mono)' }}>
+                  <span className="text-[11px] font-bold uppercase" style={{ fontFamily: 'var(--font-mono)' }}>
                     {theme === 'light' ? t.common.dark : t.common.light}
                   </span>
                 </button>
@@ -531,7 +531,7 @@ export function DynamicIsland() {
                   style={{ borderColor: 'var(--border-subtle)' }}
                 >
                   {preset.id !== 'terminal' ? <Terminal className="w-4 h-4" /> : <Layout className="w-4 h-4" />}
-                  <span className="text-[10px] font-bold uppercase" style={{ fontFamily: 'var(--font-mono)' }}>
+                  <span className="text-[11px] font-bold uppercase" style={{ fontFamily: 'var(--font-mono)' }}>
                     {preset.id !== 'terminal' ? t.nav.terminal : t.common.settingsTitle}
                   </span>
                 </button>

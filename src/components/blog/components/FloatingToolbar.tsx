@@ -361,7 +361,7 @@ export function FloatingToolbar({ onExit, content, title, className = '' }: Floa
                 className="flex flex-col items-center gap-1 p-2 rounded-xl group toolbar-button"
               >
                 <tool.icon className={`w-5 h-5 ${tool.rotating ? 'animate-spin' : ''}`} />
-                <span className="text-[10px]">{tool.label}</span>
+                <span className="text-[11px]">{tool.label}</span>
               </button>
             )
           ))}

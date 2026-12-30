@@ -244,7 +244,7 @@ function StatCard({
       <div className="font-sans font-bold text-3xl mb-1 break-all px-1" style={{ color: 'var(--text-primary)' }}>
         {value}
       </div>
-      <div className="font-mono uppercase tracking-wider text-[10px]" style={{ color: 'var(--text-muted)' }}>
+      <div className="font-mono uppercase tracking-wider text-[11px]" style={{ color: 'var(--text-muted)' }}>
         {label}
       </div>
     </motion.div>
@@ -324,7 +324,7 @@ function StatsPanel({
         <div className="grid md:grid-cols-2 gap-6">
           {/* Source distribution */}
           <div>
-            <h4 className="font-mono uppercase tracking-wider text-[10px] mb-4" style={{ color: 'var(--text-muted)' }}>
+            <h4 className="font-mono uppercase tracking-wider text-[11px] mb-4" style={{ color: 'var(--text-muted)' }}>
               {t.feed.sourceDistribution}
             </h4>
             <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -338,7 +338,7 @@ function StatsPanel({
                     {index + 1}. {source}
                   </span>
                   <span
-                    className="px-2 py-0.5 border-2 font-mono uppercase tracking-wider text-[10px]"
+                    className="px-2 py-0.5 border-2 font-mono uppercase tracking-wider text-[11px]"
                     style={{
                       background: 'var(--bg-tertiary)',
                       borderColor: 'var(--accent-primary)',
@@ -354,7 +354,7 @@ function StatsPanel({
 
           {/* Daily activity */}
           <div>
-            <h4 className="font-mono uppercase tracking-wider text-[10px] mb-4" style={{ color: 'var(--text-muted)' }}>
+            <h4 className="font-mono uppercase tracking-wider text-[11px] mb-4" style={{ color: 'var(--text-muted)' }}>
               {t.feed.last7DaysUpdates}
             </h4>
             <div className="space-y-2">
@@ -490,7 +490,7 @@ function SubscribeModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <span
-                    className="px-2 py-0.5 border-2 font-mono uppercase tracking-wider text-[10px]"
+                    className="px-2 py-0.5 border-2 font-mono uppercase tracking-wider text-[11px]"
                     style={{
                       background: 'var(--bg-tertiary)',
                       borderColor: option.color,
@@ -673,7 +673,7 @@ function DebugPanel({
                       {source.name}
                     </span>
                     <span
-                      className="text-[10px] px-2 py-0.5 border-2 font-mono uppercase tracking-wider"
+                      className="text-[11px] px-2 py-0.5 border-2 font-mono uppercase tracking-wider"
                       style={{
                         background: 'var(--bg-tertiary)',
                         borderColor: statusColors.borderColor,
@@ -1629,7 +1629,7 @@ export default function FeedPage() {
               <button
                 onClick={() => setShowDebug(!showDebug)}
                 className={[
-                  'flex items-center gap-2 px-3 py-2 border-2 font-mono uppercase tracking-wider text-[10px] transition-all duration-200',
+                  'flex items-center gap-2 px-3 py-2 border-2 font-mono uppercase tracking-wider text-[11px] transition-all duration-200',
                   'hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[4px_4px_0_var(--accent-primary)]',
                   showDebug
                     ? 'shadow-[4px_4px_0_var(--accent-primary)]'
@@ -1650,7 +1650,7 @@ export default function FeedPage() {
               <button
                 onClick={() => setShowStats(!showStats)}
                 className={[
-                  'flex items-center gap-2 px-3 py-2 border-2 font-mono uppercase tracking-wider text-[10px] transition-all duration-200',
+                  'flex items-center gap-2 px-3 py-2 border-2 font-mono uppercase tracking-wider text-[11px] transition-all duration-200',
                   'hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[4px_4px_0_var(--accent-primary)]',
                   showStats
                     ? 'shadow-[4px_4px_0_var(--accent-primary)]'
@@ -1672,7 +1672,7 @@ export default function FeedPage() {
                 onClick={handleRefresh}
                 disabled={refreshing || refreshCooldown > 0}
                 className={[
-                  'flex items-center gap-2 px-3 py-2 border-2 font-mono uppercase tracking-wider text-[10px] transition-all duration-200',
+                  'flex items-center gap-2 px-3 py-2 border-2 font-mono uppercase tracking-wider text-[11px] transition-all duration-200',
                   'hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[4px_4px_0_var(--accent-primary)]',
                   'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_var(--border-subtle)]',
                   refreshCooldown > 0 ? 'shadow-[4px_4px_0_var(--border-subtle)]' : 'shadow-[4px_4px_0_var(--border-subtle)]',
@@ -1696,7 +1696,7 @@ export default function FeedPage() {
                 onClick={handleRandomRead}
                 disabled={allItems.length === 0}
                 className={[
-                  'flex items-center gap-2 px-3 py-2 border-2 font-mono uppercase tracking-wider text-[10px] transition-all duration-200',
+                  'flex items-center gap-2 px-3 py-2 border-2 font-mono uppercase tracking-wider text-[11px] transition-all duration-200',
                   'hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[4px_4px_0_var(--border-subtle)]',
                   'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-x-0 disabled:hover:translate-y-0 disabled:hover:shadow-[4px_4px_0_var(--border-subtle)]',
                 ].join(' ')}
@@ -1716,7 +1716,7 @@ export default function FeedPage() {
                 whileTap={{ scale: 0.95 }}
                 onClick={() => setShowSubscribe(true)}
                 className={[
-                  'flex items-center gap-2 px-3 py-2 border-2 font-mono uppercase tracking-wider text-[10px] transition-all duration-200',
+                  'flex items-center gap-2 px-3 py-2 border-2 font-mono uppercase tracking-wider text-[11px] transition-all duration-200',
                   'hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[4px_4px_0_var(--border-subtle)]',
                 ].join(' ')}
                 style={{
@@ -1745,7 +1745,7 @@ export default function FeedPage() {
                 initial={animationEnabled ? { opacity: 0, scale: 0.9 } : undefined}
                 animate={animationEnabled ? { opacity: 1, scale: 1 } : undefined}
                 transition={animationEnabled ? { delay: 0.2, duration: 0.5 } : undefined}
-                className="inline-flex items-center gap-2 px-3 py-1.5 mb-6 font-mono uppercase tracking-wider text-[10px]"
+                className="inline-flex items-center gap-2 px-3 py-1.5 mb-6 font-mono uppercase tracking-wider text-[11px]"
                 style={{
                   background: 'var(--bg-secondary)',
                   border: BRUTALIST_ACCENT_BORDER,

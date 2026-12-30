@@ -152,7 +152,7 @@ export function MusicPlayer() {
                   {currentSong.title}
                 </span>
               </div>
-              <span className="text-[10px] max-w-[128px] truncate" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[11px] max-w-[128px] truncate" style={{ color: 'var(--text-muted)' }}>
                 {isLoading
                   ? t.music.loading
                   : error
@@ -295,7 +295,7 @@ export function MusicPlayer() {
                   onSeek={seek}
                   className="h-2.5"
                 />
-                <div className="flex justify-between mt-1 text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                <div className="flex justify-between mt-1 text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
                   <span>{formatTime(currentTime)}</span>
                   <span>{formatTime(duration)}</span>
                 </div>
@@ -344,7 +344,7 @@ export function MusicPlayer() {
                   {t.music.audioSource[currentAudioSource]}
                 </span>
                 <ModeIcon className="w-3 h-3" style={{ color: 'var(--accent-primary)' }} />
-                <span className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                <span className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
                   {tReplace(t.music.trackInfo, { current: currentNumber, total: totalSongs, mode: playMode })}
                 </span>
               </div>

@@ -67,7 +67,7 @@ export function VolumeControl({
       ) : (
         systemVolumeHint && (
           <span
-            className="hidden sm:inline text-[10px] font-mono uppercase tracking-wider whitespace-nowrap"
+            className="hidden sm:inline text-[11px] font-mono uppercase tracking-wider whitespace-nowrap"
             style={{ color: 'var(--text-muted)' }}
           >
             {systemVolumeHint}

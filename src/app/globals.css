@@ -1646,7 +1646,9 @@ strong, b {
 @media (max-width: 767px) {
   /* Root adjustments */
   html {
-    font-size: 14px;
+    /* 14px 会把 0.6875rem 的小字压到 9.6px，手机上等于看不清。
+       保持与桌面一致的 16px，让全站 rem 字号在窄屏仍然可读。 */
+    font-size: 16px;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }
@@ -1736,7 +1738,7 @@ strong, b {
 /* Tablet breakpoint: 768px - 1023px */
 @media (min-width: 768px) and (max-width: 1023px) {
   html {
-    font-size: 15px;
+    font-size: 16px;
   }
 
   .mobile-only {
@@ -1762,7 +1764,7 @@ strong, b {
 
 @media (max-width: 640px) {
   html {
-    font-size: 14px;
+    font-size: 16px;
   }
 
   h1 {
@@ -2850,7 +2852,7 @@ html:not([data-preset="terminal"]) footer::before {
 
 .ff-art-chip small {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: #b9c9ec;
@@ -3810,7 +3812,7 @@ html[data-theme="light"] .ff-art-lens::before {
 .ff-readout dt {
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.04em;
   line-height: 1.2;
 }
@@ -3888,7 +3890,7 @@ html[data-theme="light"] .ff-art-lens::before {
   margin-bottom: 0.95rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.02em;
 }
 .ff-featured {
@@ -3945,7 +3947,7 @@ html[data-theme="light"] .ff-art-lens::before {
   margin-bottom: 0.32rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
 }
 .ff-article-row h4 {
   margin: 0;
@@ -3997,7 +3999,7 @@ html[data-theme="light"] .ff-art-lens::before {
   margin-top: 1.4rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.02em;
 }
 .ff-index-tools {
@@ -4087,7 +4089,7 @@ html[data-theme="light"] .ff-art-lens::before {
   margin-top: 0.65rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
 }
 .ff-article-tags span + span::before {
   content: "/";
@@ -4118,7 +4120,7 @@ html[data-theme="light"] .ff-art-lens::before {
 .ff-article-card time {
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
 }
 .ff-article-card h3 {
   margin: 1rem 0 0.6rem;
@@ -4145,7 +4147,7 @@ html[data-theme="light"] .ff-art-lens::before {
   margin-bottom: 0.9rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
 }
 .ff-archive-year strong {
   color: var(--text-primary);
@@ -4239,7 +4241,7 @@ html[data-theme="light"] .ff-art-lens::before {
 }
 .ff-stat-row span {
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
 }
 
 /* ---------- 文档首页：目录式排版 ---------- */
@@ -4293,7 +4295,7 @@ html[data-theme="light"] .ff-art-lens::before {
 .ff-doc-card-index {
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
 }
 .ff-doc-card-title {
   margin: 0;
@@ -4404,7 +4406,7 @@ html[data-theme="light"] .ff-art-lens::before {
 .ff-now-links a span:last-child {
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
 }
 
 /* 首页音乐条 */
@@ -4435,7 +4437,7 @@ html[data-theme="light"] .ff-art-lens::before {
   margin-bottom: 0.18rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.04em;
 }
 .ff-music-title {
@@ -4451,7 +4453,7 @@ html[data-theme="light"] .ff-art-lens::before {
   margin: 0.14rem 0 0;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -4528,7 +4530,7 @@ html[data-theme="light"] .ff-art-lens::before {
   margin: 0 0 0.7rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.03em;
 }
 .ff-about h1 {
@@ -4739,7 +4741,7 @@ html[data-theme="light"] .ff-art-lens::before {
   margin: 0;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
   font-weight: 500;
   letter-spacing: 0.04em;
 }
@@ -4791,7 +4793,7 @@ html[data-theme="light"] .ff-art-lens::before {
   margin: 0 0 0.45rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
 }
 .ff-honor-body p:last-child {
   margin: 0;
@@ -4875,7 +4877,7 @@ html[data-theme="light"] .ff-art-lens::before {
   margin: 0;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.02em;
 }
 .ff-footer-right {
@@ -4908,7 +4910,7 @@ html[data-theme="light"] .ff-art-lens::before {
   flex-direction: column;
   gap: 0.3rem;
   color: var(--text-muted);
-  font-size: 0.64rem;
+  font-size: 0.6875rem;
 }
 .ff-footer-meta p {
   margin: 0;
@@ -5134,7 +5136,7 @@ html[data-theme="light"] .ff-art-lens::before {
 .ff-context-menu-shortcut {
   flex: none;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.65rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.03em;
   color: var(--text-muted);
 }

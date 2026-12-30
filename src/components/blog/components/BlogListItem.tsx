@@ -85,7 +85,7 @@ export const BlogListItem = memo(function BlogListItem({ post, index }: BlogList
 
                 {post.featured && (
                   <div
-                    className="flex-shrink-0 flex items-center gap-1 px-2 py-1 text-[10px] font-bold uppercase tracking-wider border-2"
+                    className="flex-shrink-0 flex items-center gap-1 px-2 py-1 text-[11px] font-bold uppercase tracking-wider border-2"
                     style={{
                       background: 'var(--bg-primary)',
                       borderColor: 'var(--accent-primary)',
@@ -133,7 +133,7 @@ export const BlogListItem = memo(function BlogListItem({ post, index }: BlogList
                     {post.tags.slice(0, 3).map((tag) => (
                       <span
                         key={tag}
-                        className="text-[10px] px-2 py-1 border-2 font-mono uppercase"
+                        className="text-[11px] px-2 py-1 border-2 font-mono uppercase"
                         style={{
                           background: 'var(--bg-primary)',
                           borderColor: 'var(--border-subtle)',

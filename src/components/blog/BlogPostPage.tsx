@@ -159,7 +159,7 @@ function BlogPostContent({ post, allPosts }: BlogPostPageProps) {
                 {post.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="text-[10px] px-2 py-1 border-2 font-mono uppercase"
+                    className="text-[11px] px-2 py-1 border-2 font-mono uppercase"
                     style={{
                       background: 'var(--bg-primary)',
                       borderColor: 'var(--border-subtle)',

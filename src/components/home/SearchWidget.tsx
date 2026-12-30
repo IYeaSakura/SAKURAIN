@@ -57,7 +57,7 @@ export function SearchWidget() {
           {t.widgets.searchPlaceholder}
         </span>
         <kbd
-          className="hidden sm:inline-flex items-center gap-0.5 mr-3 px-1.5 py-0.5 text-[10px] font-mono border"
+          className="hidden sm:inline-flex items-center gap-0.5 mr-3 px-1.5 py-0.5 text-[11px] font-mono border"
           style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
         >
           {locale === 'zh' ? 'Ctrl' : '⌘'} K
@@ -65,7 +65,7 @@ export function SearchWidget() {
         <Command className="w-3 h-3 mr-3 sm:hidden" style={{ color: 'var(--text-muted)' }} />
       </button>
 
-      <p className="mt-3 text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
+      <p className="mt-3 text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
         {locale === 'zh'
           ? '搜索文章、日志、文档、友链与页面'
           : 'Search posts, notes, docs, friends and pages'}

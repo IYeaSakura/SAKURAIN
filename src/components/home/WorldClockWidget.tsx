@@ -79,7 +79,7 @@ export function WorldClockWidget() {
             className="flex flex-col justify-center items-center p-2 border-2"
             style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
           >
-            <span className="text-[10px] font-mono uppercase mb-1" style={{ color: 'var(--text-muted)' }}>
+            <span className="text-[11px] font-mono uppercase mb-1" style={{ color: 'var(--text-muted)' }}>
               {city.name}
             </span>
             <div className="flex items-baseline gap-0.5">
@@ -102,7 +102,7 @@ export function WorldClockWidget() {
               className="flex flex-col justify-center items-center p-2 border-2"
               style={{ borderColor: 'var(--border-subtle)', background: 'var(--bg-primary)' }}
             >
-              <span className="text-[10px] font-mono uppercase mb-1" style={{ color: 'var(--text-muted)' }}>
+              <span className="text-[11px] font-mono uppercase mb-1" style={{ color: 'var(--text-muted)' }}>
                 {city.name}
               </span>
               <div className="flex items-baseline gap-0.5">

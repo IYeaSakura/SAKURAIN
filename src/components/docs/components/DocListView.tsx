@@ -236,7 +236,7 @@ export function DocListView({ category, onBack, onSelectItem, iconMap }: DocList
               <Search className="h-4 w-4" />
               <span className="hidden sm:inline">{t.docs.search}</span>
               <kbd
-                className="hidden border px-1 text-[10px] sm:inline"
+                className="hidden border px-1 text-[11px] sm:inline"
                 style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
               >
                 ⌘K

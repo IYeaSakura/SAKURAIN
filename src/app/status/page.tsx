@@ -1,26 +1,18 @@
-'use client';
+import type { Metadata } from 'next';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { LegacyRedirect } from '@/components/legacy/LegacyRedirect';
 
 /**
- * 旧 /status 入口。
+ * 旧 /status 入口 → /system。
  *
- * 面板搬到 /system 了，这里用一次客户端跳转兜住已收藏的地址。
+ * 面板刚改名时用过这个地址，现在统一到 /system。同样整页跳转 + noindex。
  */
-export default function StatusRedirect() {
-  const router = useRouter();
+export const metadata: Metadata = {
+  title: 'System — SAKURAIN',
+  robots: { index: false, follow: true },
+  alternates: { canonical: '/system' },
+};
 
-  useEffect(() => {
-    router.replace('/system');
-  }, [router]);
-
-  return (
-    <main className="st-page">
-      <div className="st-loading">
-        <span className="st-loading-dot" />
-        System
-      </div>
-    </main>
-  );
+export default function Page() {
+  return <LegacyRedirect to="/system" />;
 }

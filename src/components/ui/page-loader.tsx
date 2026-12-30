@@ -127,14 +127,14 @@ export const PageLoader = memo(function PageLoader({ variant = 'page', label }: 
               SAKURAIN
             </div>
             <div
-              className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.18em]"
+              className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.18em]"
               style={{ color: 'var(--text-muted)' }}
             >
               loading
             </div>
           </div>
           <span
-            className="ml-auto font-mono text-[10px] tabular-nums"
+            className="ml-auto font-mono text-[11px] tabular-nums"
             style={{ color: 'var(--accent-primary)' }}
             aria-hidden
           >
@@ -159,7 +159,7 @@ export const PageLoader = memo(function PageLoader({ variant = 'page', label }: 
         {variant === 'page' && <SkeletonRows />}
 
         <p
-          className="mt-5 font-mono text-[10px]"
+          className="mt-5 font-mono text-[11px]"
           style={{ color: 'var(--text-muted)' }}
         >
           {hint}
@@ -194,7 +194,7 @@ export const InlineLoader = memo(function InlineLoader({ label }: { label?: stri
           />
         ))}
       </div>
-      <span className="font-mono text-[10px] uppercase tracking-[0.2em]" style={{ color: 'var(--text-muted)' }}>
+      <span className="font-mono text-[11px] uppercase tracking-[0.2em]" style={{ color: 'var(--text-muted)' }}>
         {label ?? t.common.loading}
       </span>
     </div>

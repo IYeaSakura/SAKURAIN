@@ -541,7 +541,7 @@ export default function FriendApplyForm({
                 ? copy.submitUpdate
                 : copy.submitCreate}
           </button>
-          <span className="font-mono text-[10px] uppercase" style={{ color: 'var(--text-muted)' }}>
+          <span className="font-mono text-[11px] uppercase" style={{ color: 'var(--text-muted)' }}>
             {copy.notice}
           </span>
         </div>
@@ -601,7 +601,7 @@ function Field({
         </span>
         {requiredBadge && (
           <span
-            className="border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase leading-none"
+            className="border px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase leading-none"
             style={{
               borderColor: 'var(--accent-primary)',
               background: 'color-mix(in srgb, var(--accent-primary) 18%, transparent)',
@@ -613,7 +613,7 @@ function Field({
         )}
         {optionalBadge && (
           <span
-            className="border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase leading-none"
+            className="border px-1.5 py-0.5 font-mono text-[11px] font-bold uppercase leading-none"
             style={{
               borderColor: 'var(--border-subtle)',
               color: 'var(--text-muted)',

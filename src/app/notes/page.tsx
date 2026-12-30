@@ -1,15 +1,19 @@
-import type { Metadata } from "next";
-import { redirect } from "next/navigation";
+import type { Metadata } from 'next';
+
+import { LegacyRedirect } from '@/components/legacy/LegacyRedirect';
 
 /**
- * Legacy /notes redirects (301) to /dev-log to preserve external links
- * and search index compatibility.
+ * Legacy /notes → /system。
+ *
+ * 最早的开发日志路由，后来改成 /dev-log，现在又并入 /system 运行面板。
+ * 直接指向最终地址，少一次中转。
  */
 export const metadata: Metadata = {
-  title: "Dev Log — SAKURAIN",
-  description: "Development iterations and technical logs.",
+  title: 'System — SAKURAIN',
+  robots: { index: false, follow: true },
+  alternates: { canonical: '/system' },
 };
 
 export default function Page() {
-  redirect("/dev-log");
+  return <LegacyRedirect to="/system" />;
 }

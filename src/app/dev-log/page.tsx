@@ -1,27 +1,20 @@
-'use client';
+import type { Metadata } from 'next';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { LegacyRedirect } from '@/components/legacy/LegacyRedirect';
 
 /**
- * 旧 /dev-log 入口。
+ * 旧 /dev-log 入口 → /system。
  *
- * 页面已经换成 /system。静态导出没法做真 301，这里用一次客户端跳转兜住
- * 收藏夹和外部引用；线上再叠一条 EdgeOne redirect。
+ * DEV LOG 已经并入运行面板，这里用整页跳转兜住收藏夹和外部引用。
+ * 只保留 title 并声明 noindex：这两个地址不该被收录，否则 og 会跟着
+ * 被 Meta 抓取，反而给旧页面灌权重。
  */
-export default function DevLogRedirect() {
-  const router = useRouter();
+export const metadata: Metadata = {
+  title: 'System — SAKURAIN',
+  robots: { index: false, follow: true },
+  alternates: { canonical: '/system' },
+};
 
-  useEffect(() => {
-    router.replace('/system');
-  }, [router]);
-
-  return (
-    <main className="st-page">
-      <div className="st-loading">
-        <span className="st-loading-dot" />
-        System
-      </div>
-    </main>
-  );
+export default function Page() {
+  return <LegacyRedirect to="/system" />;
 }

@@ -67,7 +67,7 @@ export function FriendsStatusWidget() {
           <div className="text-2xl font-bold font-mono" style={{ color: 'var(--text-primary)' }}>
             {counts.total}
           </div>
-          <div className="text-[10px] font-mono uppercase" style={{ color: 'var(--text-muted)' }}>
+          <div className="text-[11px] font-mono uppercase" style={{ color: 'var(--text-muted)' }}>
             {t.widgets.friendsTotal}
           </div>
         </div>
@@ -79,7 +79,7 @@ export function FriendsStatusWidget() {
           <div className="text-2xl font-bold font-mono" style={{ color: 'var(--text-primary)' }}>
             {counts.categories}
           </div>
-          <div className="text-[10px] font-mono uppercase" style={{ color: 'var(--text-muted)' }}>
+          <div className="text-[11px] font-mono uppercase" style={{ color: 'var(--text-muted)' }}>
             {t.widgets.friendsCategories}
           </div>
         </div>

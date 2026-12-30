@@ -223,7 +223,7 @@ function RecipeContent({ recipe, prev, next }: RecipePageProps) {
                     style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)' }}
                   >
                     <span
-                      className="mb-1 block font-mono text-[10px] uppercase tracking-wider"
+                      className="mb-1 block font-mono text-[11px] uppercase tracking-wider"
                       style={{ color: 'var(--text-muted)' }}
                     >
                       {t.kitchen.prev}
@@ -243,7 +243,7 @@ function RecipeContent({ recipe, prev, next }: RecipePageProps) {
                     style={{ background: 'var(--bg-secondary)', borderColor: 'var(--border-subtle)' }}
                   >
                     <span
-                      className="mb-1 flex items-center justify-end gap-1 font-mono text-[10px] uppercase tracking-wider"
+                      className="mb-1 flex items-center justify-end gap-1 font-mono text-[11px] uppercase tracking-wider"
                       style={{ color: 'var(--text-muted)' }}
                     >
                       {t.kitchen.next}
@@ -271,7 +271,7 @@ function RecipeContent({ recipe, prev, next }: RecipePageProps) {
                   }}
                 >
                   <div
-                    className="mb-3 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]"
+                    className="mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em]"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     <List className="h-3.5 w-3.5" />
@@ -310,7 +310,7 @@ function RecipeContent({ recipe, prev, next }: RecipePageProps) {
                 }}
               >
                 <div
-                  className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em]"
+                  className="mb-3 font-mono text-[11px] uppercase tracking-[0.2em]"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   {t.kitchen.info}
@@ -331,7 +331,7 @@ function RecipeContent({ recipe, prev, next }: RecipePageProps) {
                       {recipe.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="border px-1.5 py-0.5 font-mono text-[10px]"
+                          className="border px-1.5 py-0.5 font-mono text-[11px]"
                           style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
                         >
                           #{tag}

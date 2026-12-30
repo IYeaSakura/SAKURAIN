@@ -42,7 +42,7 @@ export function PlaylistItem({
     >
       <div className={`flex items-center ${full ? 'gap-3' : 'gap-2'}`}>
         <span
-          className={`${full ? 'text-xs' : 'text-[10px]'} font-mono w-5`}
+          className={`${full ? 'text-xs' : 'text-[11px]'} font-mono w-5`}
           style={{ color: isCurrent ? 'var(--accent-primary)' : 'var(--text-muted)' }}
         >
           {String(index + 1).padStart(2, '0')}
@@ -58,7 +58,7 @@ export function PlaylistItem({
             {song.title}
           </p>
           <p
-            className={`${full ? 'text-xs' : 'text-[10px]'} truncate`}
+            className={`${full ? 'text-xs' : 'text-[11px]'} truncate`}
             style={{ color: 'var(--text-muted)' }}
           >
             {song.artist}

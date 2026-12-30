@@ -82,7 +82,7 @@ function RecipeCard({
           {recipe.tags.map((tag) => (
             <span
               key={tag}
-              className="inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider"
+              className="inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[11px] uppercase tracking-wider"
               style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-muted)' }}
             >
               {tag}

@@ -344,7 +344,7 @@ export default function MusicPage() {
               </h1>
             </div>
             <div
-              className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-right truncate max-w-[50vw] sm:max-w-md"
+              className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-right truncate max-w-[50vw] sm:max-w-md"
               style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}
             >
               {currentSong.artist} - {currentSong.title}
@@ -416,7 +416,7 @@ export default function MusicPage() {
       >
         {/* Progress row */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <span className="text-[10px] font-mono w-9 text-right" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-[11px] font-mono w-9 text-right" style={{ color: 'var(--text-muted)' }}>
             {formatTime(currentTime)}
           </span>
           <ProgressSlider
@@ -426,7 +426,7 @@ export default function MusicPage() {
             onSeek={seek}
             className="flex-1 h-2"
           />
-          <span className="text-[10px] font-mono w-9" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-[11px] font-mono w-9" style={{ color: 'var(--text-muted)' }}>
             {formatTime(duration)}
           </span>
         </div>
@@ -437,7 +437,7 @@ export default function MusicPage() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="flex items-center justify-center gap-2 py-1 text-[10px] font-bold uppercase tracking-wider border-b-2"
+            className="flex items-center justify-center gap-2 py-1 text-[11px] font-bold uppercase tracking-wider border-b-2"
             style={{ borderColor: 'var(--border-subtle)', color: 'var(--accent-primary)', fontFamily: 'var(--font-mono)' }}
           >
             <span className="w-1.5 h-1.5 bg-[var(--accent-primary)] animate-pulse" />

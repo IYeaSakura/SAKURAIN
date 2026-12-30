@@ -118,7 +118,7 @@ export function DocSearch({ onSearch, onSelectResult, placeholder = '搜索本�
       >
         <Search className="w-3.5 h-3.5" />
         <span className="hidden sm:inline">搜索</span>
-        <kbd className="hidden md:inline-flex items-center gap-0.5 border px-1 py-0.5 text-[10px]"
+        <kbd className="hidden md:inline-flex items-center gap-0.5 border px-1 py-0.5 text-[11px]"
              style={{ borderColor: 'currentColor' }}>
           Ctrl+F
         </kbd>

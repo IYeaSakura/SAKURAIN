@@ -123,7 +123,7 @@ export function LanguageStatsWidget() {
                       {activeLanguage.percentage.toFixed(1)}%
                     </span>
                     <span
-                      className="text-[10px] font-mono uppercase tracking-wider"
+                      className="text-[11px] font-mono uppercase tracking-wider"
                       style={{ color: 'var(--text-muted)' }}
                     >
                       {activeLanguage.name}
@@ -139,7 +139,7 @@ export function LanguageStatsWidget() {
                   key={lang.name}
                   onMouseEnter={() => setHovered(lang.name)}
                   onMouseLeave={() => setHovered(null)}
-                  className="flex items-center gap-1.5 text-[10px] font-mono uppercase transition-opacity hover:opacity-70"
+                  className="flex items-center gap-1.5 text-[11px] font-mono uppercase transition-opacity hover:opacity-70"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   <span
