@@ -291,7 +291,7 @@ export function ImageModal({ imageUrl, previewUrl, alt = '', onClose }: ImageMod
           ) : (
             <ImageIcon className="h-4 w-4" />
           )}
-          {showOriginal ? '原图' : '压缩图'}
+          {showOriginal ? '查看压缩图' : '查看原图'}
         </button>
 
         <a
