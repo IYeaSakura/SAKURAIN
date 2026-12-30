@@ -125,8 +125,9 @@ const CursorTrail = memo(() => {
 
   if (prefersReducedMotion) return null;
 
+  // 装饰层必须低于所有模态（z-[100] 起），否则会浮在图片查看器上面
   return (
-    <div className="fixed inset-0 pointer-events-none z-[99999] hidden lg:block">
+    <div className="fixed inset-0 pointer-events-none z-[90] hidden lg:block">
       {points.map((point, i) => (
         <motion.div
           key={point.id}
