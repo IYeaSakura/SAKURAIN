@@ -4,18 +4,13 @@
  * Each theme provides a complete palette for both light and dark modes.
  * The SettingsContext maps these values onto CSS custom properties at runtime,
  * so users can switch themes without rebuilding the site.
+ *
+ * 站点只有两套配色，分别对应两套风格：
+ *   default  → tech-blue（深海樱花）
+ *   terminal → terminal-green（终端磷光绿）
  */
 
-export type ColorThemeId =
-  | 'tech-blue'
-  | 'brutalist'
-  | 'terminal-green'
-  | 'cyber-neon'
-  | 'pixel-purple'
-  | 'amber-retro'
-  | 'orrery-gold'
-  | 'orrery-moon'
-  | 'orrery-sakura';
+export type ColorThemeId = 'tech-blue' | 'terminal-green';
 
 import type { StylePresetId } from './style-presets';
 
@@ -57,27 +52,24 @@ export const COLOR_THEME_IDS: ColorThemeId[] = COLOR_THEMES.map(
   (theme) => theme.id
 );
 
-export const ORRERY_COLOR_THEME_IDS: ColorThemeId[] = [
-  'orrery-gold',
-  'orrery-moon',
-  'orrery-sakura',
-];
-
-export const DEFAULT_ORRERY_COLOR_THEME: ColorThemeId = 'orrery-gold';
-
-export function isOrreryColorTheme(id: string): boolean {
-  return ORRERY_COLOR_THEME_IDS.includes(id as ColorThemeId);
-}
+/** 每个风格只配一套配色。 */
+const PRESET_COLOR_THEME: Record<StylePresetId, ColorThemeId> = {
+  default: 'tech-blue',
+  terminal: 'terminal-green',
+};
 
 export function getColorThemesForPreset(
   presetId: StylePresetId | string
 ): ColorTheme[] {
-  const orrery = presetId === 'orrery';
-  return COLOR_THEMES.filter((theme) =>
-    orrery
-      ? isOrreryColorTheme(theme.id)
-      : !isOrreryColorTheme(theme.id)
-  );
+  const wanted = PRESET_COLOR_THEME[presetId as StylePresetId] ?? DEFAULT_COLOR_THEME;
+  return COLOR_THEMES.filter((theme) => theme.id === wanted);
+}
+
+/** 风格对应的默认配色；未识别的风格回落到深海。 */
+export function getColorThemeForPreset(
+  presetId: StylePresetId | string
+): ColorThemeId {
+  return PRESET_COLOR_THEME[presetId as StylePresetId] ?? DEFAULT_COLOR_THEME;
 }
 
 export function findColorTheme(id: ColorThemeId | string | null): ColorTheme {

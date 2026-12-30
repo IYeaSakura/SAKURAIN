@@ -1,22 +1,16 @@
 'use client';
 
 /**
- * Keeps the style preset and color palette compatible.
+ * 让风格与配色保持一致。
  *
- * Original palettes belong to the default/terminal styles, while the orrery
- * style ships with its own ink/brass palettes. When the style changes, this
- * small bridge moves the color theme to the matching family so the user never
- * lands on an unreadable combination.
+ * 站点只有两套风格，各自绑定一套配色（default → tech-blue，
+ * terminal → terminal-green）。用户切风格时，这里把配色一起换掉；
+ * 反过来说，配色不能单独选，所以设置页只呈现风格选择。
  */
 
 import { useEffect } from 'react';
 import { useSettings, useStylePreset } from '@/hooks';
-import {
-  DEFAULT_COLOR_THEME,
-  DEFAULT_ORRERY_COLOR_THEME,
-  getColorThemesForPreset,
-  type ColorThemeId,
-} from '@/config/color-themes';
+import { getColorThemeForPreset } from '@/config/color-themes';
 
 export function ThemePresetSync() {
   const { preset } = useStylePreset();
@@ -24,13 +18,9 @@ export function ThemePresetSync() {
 
   useEffect(() => {
     if (!hydrated) return;
-    const allowed = getColorThemesForPreset(preset.id);
-    if (allowed.some((theme) => theme.id === colorTheme)) return;
-    const fallback: ColorThemeId =
-      preset.id === 'orrery'
-        ? DEFAULT_ORRERY_COLOR_THEME
-        : DEFAULT_COLOR_THEME;
-    setColorTheme(fallback);
+    const wanted = getColorThemeForPreset(preset.id);
+    if (colorTheme === wanted) return;
+    setColorTheme(wanted);
   }, [preset.id, colorTheme, hydrated, setColorTheme]);
 
   return null;

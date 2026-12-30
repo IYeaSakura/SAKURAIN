@@ -1,25 +1,19 @@
 /**
  * Style preset registry.
  *
- * Each preset defines a complete visual personality for the site:
- * colors, fonts, radius, and optional layout shell. The default preset
- * preserves the existing light/dark theme system. The terminal preset
- * switches the entire UI into an IDE/editor aesthetic.
+ * 站点只有两套风格：默认的深海主题，以及终端主题。配色与风格一一对应
+ * （default → tech-blue，terminal → terminal-green），切风格时由
+ * ThemePresetSync 同步配色，用户不需要分别选两次。
  */
 
-export type StylePresetId =
-  | 'default'
-  | 'star-harbor'
-  | 'dusk-blossom'
-  | 'terminal'
-  | 'orrery';
+export type StylePresetId = 'default' | 'terminal';
 
 export interface StylePreset {
   id: StylePresetId;
   name: string;
   shortName: string;
   description: string;
-  icon: 'layout' | 'terminal' | 'compass' | 'sparkles' | 'telescope' | 'sunset';
+  icon: 'layout' | 'terminal';
 }
 
 export const STYLE_PRESETS: StylePreset[] = [
@@ -27,22 +21,9 @@ export const STYLE_PRESETS: StylePreset[] = [
     id: 'default',
     name: 'Aurora Depths',
     shortName: 'AUR',
-    description: 'The deep-sea look, refined with aurora light, frosted edges and serif article titles.',
+    description:
+      'The deep-sea look: aurora light, frosted edges and serif article titles.',
     icon: 'layout',
-  },
-  {
-    id: 'star-harbor',
-    name: 'Star Harbor',
-    shortName: 'STR',
-    description: 'Aurora Depths with a starfield, a graduated orbital ring and celestial coordinates.',
-    icon: 'telescope',
-  },
-  {
-    id: 'dusk-blossom',
-    name: 'Dusk Blossom',
-    shortName: 'DSK',
-    description: 'A warm plum night, rose glow and peach accents over the same deep-sea layout.',
-    icon: 'sunset',
   },
   {
     id: 'terminal',
@@ -50,13 +31,6 @@ export const STYLE_PRESETS: StylePreset[] = [
     shortName: 'TER',
     description: 'A monochrome developer console with phosphor accents.',
     icon: 'terminal',
-  },
-  {
-    id: 'orrery',
-    name: 'Stellar Orrery',
-    shortName: 'ORR',
-    description: 'A lacquered star dial in ink, brass and vermilion.',
-    icon: 'compass',
   },
 ];
 

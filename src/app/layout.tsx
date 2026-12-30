@@ -18,7 +18,6 @@ import {
 import "./globals.css";
 // 配色变量按 data-color-theme + data-theme 静态匹配，切主题时不再由 JS 写变量
 import "@/styles/color-themes.generated.css";
-import "@/styles/orrery-theme.css";
 import "@/styles/deep-sea-themes.css";
 import "@/styles/deep-sea-pages.css";
 import "./fonts/google-fonts.css";
@@ -80,9 +79,8 @@ const THEME_HYDRATION_SCRIPT = `
     const settings = settingsRaw ? JSON.parse(settingsRaw) : {};
     const validThemes = ${JSON.stringify(COLOR_THEME_IDS)};
     let colorTheme = validThemes.indexOf(settings.colorTheme) >= 0 ? settings.colorTheme : 'tech-blue';
-    const orreryColor = colorTheme.indexOf('orrery-') === 0;
-    if (preset === 'orrery' && !orreryColor) colorTheme = 'orrery-gold';
-    if (preset !== 'orrery' && orreryColor) colorTheme = 'tech-blue';
+    // 两套风格各绑一套配色：default → tech-blue，terminal → terminal-green
+    colorTheme = preset === 'terminal' ? 'terminal-green' : 'tech-blue';
     document.documentElement.setAttribute('data-color-theme', colorTheme);
     // 配色变量不在这里写：src/styles/color-themes.generated.css 按
     // [data-color-theme][data-theme] 静态匹配，属性一设好颜色就对。

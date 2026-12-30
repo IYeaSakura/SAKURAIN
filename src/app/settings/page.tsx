@@ -12,22 +12,19 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   RotateCcw,
-  Palette,
   BoxSelect,
   CloudSun,
   ZapOff,
   Check,
+  Palette,
   ArrowLeft,
   Globe,
   Compass,
   LayoutDashboard,
   Terminal,
-  Telescope,
-  Sunset,
 } from 'lucide-react';
 import { useSettings, useStylePreset, useTranslation } from '@/hooks';
 import { useNavigation, useAnimationEnabled } from '@/hooks';
-import { getColorThemesForPreset, type ColorTheme } from '@/config/color-themes';
 import {
   STYLE_PRESETS,
   type StylePreset,
@@ -79,60 +76,6 @@ function IntensitySlider({
         }}
       />
     </div>
-  );
-}
-
-function ThemeCard({
-  theme,
-  isActive,
-  onClick,
-}: {
-  theme: ColorTheme;
-  isActive: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className="relative text-left p-4 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5"
-      style={{
-        background: isActive ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
-        border: `2px solid ${isActive ? 'var(--accent-primary)' : 'var(--border-subtle)'}`,
-        boxShadow: isActive
-          ? '4px 4px 0 var(--accent-primary)'
-          : '4px 4px 0 var(--border-subtle)',
-      }}
-    >
-      <div className="flex items-start justify-between mb-3">
-        <div
-          className="w-8 h-8 border-2"
-          style={{
-            background: theme.preview,
-            borderColor: 'var(--border-subtle)',
-          }}
-        />
-        {isActive && (
-          <div
-            className="w-5 h-5 flex items-center justify-center"
-            style={{
-              background: 'var(--accent-primary)',
-              border: '2px solid var(--border-subtle)',
-            }}
-          >
-            <Check className="w-3 h-3" style={{ color: 'var(--bg-primary)' }} />
-          </div>
-        )}
-      </div>
-      <h3
-        className="text-sm font-bold mb-1"
-        style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}
-      >
-        {theme.name}
-      </h3>
-      <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-        {theme.description}
-      </p>
-    </button>
   );
 }
 
@@ -273,11 +216,9 @@ function PreviewCard() {
 
 export default function SettingsPage() {
   const {
-    colorTheme,
     borderIntensity,
     shadowIntensity,
     reducedMotion,
-    setColorTheme,
     setBorderIntensity,
     setShadowIntensity,
     setReducedMotion,
@@ -288,27 +229,14 @@ export default function SettingsPage() {
   const { t, locale, toggleLocale } = useTranslation();
   const animationEnabled = useAnimationEnabled();
   const [mounted, setMounted] = useState(false);
-  const paletteOptions = getColorThemesForPreset(preset.id);
   const presetCopy: Record<StylePresetId, { name: string; description: string }> = {
     default: {
       name: t.settings.styleDefaultName,
       description: t.settings.styleDefaultDesc,
     },
-    'star-harbor': {
-      name: t.settings.styleStarHarborName,
-      description: t.settings.styleStarHarborDesc,
-    },
-    'dusk-blossom': {
-      name: t.settings.styleDuskBlossomName,
-      description: t.settings.styleDuskBlossomDesc,
-    },
     terminal: {
       name: t.settings.styleTerminalName,
       description: t.settings.styleTerminalDesc,
-    },
-    orrery: {
-      name: t.settings.styleOrreryName,
-      description: t.settings.styleOrreryDesc,
     },
   };
   const presetIcons: Record<
@@ -316,18 +244,12 @@ export default function SettingsPage() {
     React.ComponentType<{ className?: string; style?: React.CSSProperties }>
   > = {
     default: LayoutDashboard,
-    'star-harbor': Telescope,
-    'dusk-blossom': Sunset,
     terminal: Terminal,
-    orrery: Compass,
   };
 
   const handleStyleSelect = (id: StylePresetId) => {
+    // 配色与风格一一对应，ThemePresetSync 会跟着换
     setPreset(id);
-    const allowed = getColorThemesForPreset(id);
-    if (!allowed.some((theme) => theme.id === colorTheme)) {
-      setColorTheme(allowed[0].id);
-    }
   };
 
   const handleReset = () => {
@@ -412,7 +334,7 @@ export default function SettingsPage() {
             >
               {t.settings.styleThemeHint}
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {STYLE_PRESETS.map((item) => (
                 <StyleCard
                   key={item.id}
@@ -422,49 +344,6 @@ export default function SettingsPage() {
                   icon={presetIcons[item.id]}
                   isActive={preset.id === item.id}
                   onClick={() => handleStyleSelect(item.id)}
-                />
-              ))}
-            </div>
-          </div>
-        </motion.section>
-
-        {/* Theme selection */}
-        <motion.section
-          initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="mb-8"
-        >
-          <div
-            className="p-5 mb-6"
-            style={{
-              background: 'var(--bg-secondary)',
-              border: '2px solid var(--border-subtle)',
-              boxShadow: '4px 4px 0 var(--border-subtle)',
-            }}
-          >
-            <div className="flex items-center gap-2 mb-2">
-              <Palette className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
-              <h2
-                className="text-sm font-bold uppercase tracking-wider"
-                style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}
-              >
-                {t.settings.colorTheme}
-              </h2>
-            </div>
-            <p
-              className="text-xs leading-relaxed mb-5"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              {t.settings.colorThemeHint}
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {paletteOptions.map((theme) => (
-                <ThemeCard
-                  key={theme.id}
-                  theme={theme}
-                  isActive={colorTheme === theme.id}
-                  onClick={() => setColorTheme(theme.id)}
                 />
               ))}
             </div>
