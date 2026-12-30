@@ -213,6 +213,11 @@
   justify-content: flex-end;
 }
 
+.st-warming {
+  font-style: normal;
+  color: var(--accent-primary);
+}
+
 .st-panel-meta b {
   color: var(--text-secondary);
   font-weight: 500;

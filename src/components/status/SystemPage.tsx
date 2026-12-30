@@ -195,7 +195,16 @@ export default function SystemPage() {
 
       <AreaChart
         title={copy.requestsTitle}
-        caption={copy.requestsCaption}
+        caption={
+          data.series.requests.length < 6 ? (
+            <>
+              {copy.requestsCaption}
+              <em className="st-warming">{copy.warming}</em>
+            </>
+          ) : (
+            copy.requestsCaption
+          )
+        }
         data={data.series.requests}
         secondary={data.series.errors}
         unit=""

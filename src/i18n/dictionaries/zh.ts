@@ -922,5 +922,6 @@ export const zh: Dictionary = {
     hours: '小时',
     days: '天',
     retention: '数据保留',
+    warming: '刚上线，曲线正在积累',
   },
 };

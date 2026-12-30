@@ -922,5 +922,6 @@ export interface Dictionary {
     hours: string;
     days: string;
     retention: string;
+    warming: string;
   };
 }

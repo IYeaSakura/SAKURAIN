@@ -927,5 +927,6 @@ export const en: Dictionary = {
     hours: 'h',
     days: 'd',
     retention: 'Retention',
+    warming: 'Just started, curve is filling in',
   },
 };
