@@ -88,6 +88,39 @@
   ],
   "headers": [
     {
+      "source": "/*",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=31536000; includeSubDomains"
+        },
+        {
+          "key": "Content-Security-Policy-Report-Only",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://api.sakurain.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.sakurain.net https://siyuan.sakurain.net; font-src 'self' data: https://api.sakurain.net; connect-src 'self' https://api.sakurain.net wss://dsh.sakurain.net wss://api.sakurain.net; media-src 'self' https://api.sakurain.net blob:; frame-src 'self' https://www.youtube.com https://player.bilibili.com; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'; report-uri https://api.sakurain.net/api/csp-report; report-to csp-endpoint"
+        }
+      ]
+    },
+    {
       "source": "/manifest.webmanifest",
       "headers": [
         {

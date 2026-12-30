@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useAnimationEnabled, useNavigation, useTranslation } from '@/hooks';
 import { searchIndex, type SearchDocumentType, type SearchResult } from '@/lib/search';
+import { fetchSearch } from '@/lib/api/search';
 import { useGlobalSearch } from './SearchProvider';
 
 const TYPE_ICONS: Record<SearchDocumentType, typeof FileText> = {
@@ -61,7 +62,10 @@ function useTypeLabels(locale: string) {
 }
 
 function renderExcerpt(excerpt: string) {
-  const parts = excerpt.split(/(\*\*[^*]+\*\*)/g);
+  // 后端返回的是已经过 HTML 转义的片段，里面的 <mark> 是命中标记，
+  // 这里先归一成 ** 再交给下面统一渲染，避免两处高亮逻辑分叉。
+  const normalized = excerpt.replace(/<mark>/g, '**').replace(/<\/mark>/g, '**');
+  const parts = normalized.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
@@ -88,13 +92,55 @@ export function GlobalSearch() {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [matchMode, setMatchMode] = useState<'fuzzy' | 'exact'>('fuzzy');
+  const [remoteResults, setRemoteResults] = useState<SearchResult[]>([]);
+  const [searching, setSearching] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
+  // 后端接口优先：内容比构建期索引新，而且带高亮片段。
+  // 请求失败（离线 / 后端 5xx）时退回本地 search-index.json，功能不断。
+  useEffect(() => {
+    const keyword = query.trim();
+    if (!keyword) {
+      setRemoteResults([]);
+      setSearching(false);
+      return;
+    }
+
+    let cancelled = false;
+    setSearching(true);
+    const timer = window.setTimeout(() => {
+      fetchSearch(keyword)
+        .then((found) => {
+          if (cancelled) return;
+          if (found.length > 0 || !index) {
+            setRemoteResults(found);
+            return;
+          }
+          // 后端有响应但没命中，可能是刚发的新内容还没进索引；本地索引有时效性，这里不覆盖
+          setRemoteResults([]);
+        })
+        .catch(() => {
+          if (!cancelled && index) {
+            setRemoteResults(searchIndex(index, keyword, { limit: 20, matchMode }));
+          }
+        })
+        .finally(() => {
+          if (!cancelled) setSearching(false);
+        });
+    }, 250);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query, matchMode, index]);
+
   const results = useMemo<SearchResult[]>(() => {
+    if (query.trim()) return remoteResults;
     if (!index || !query.trim()) return [];
     return searchIndex(index, query, { limit: 20, matchMode });
-  }, [index, query, matchMode]);
+  }, [index, query, matchMode, remoteResults]);
 
   const groupedResults = useMemo(() => {
     const groups: Partial<Record<SearchDocumentType, SearchResult[]>> = {};
@@ -279,6 +325,11 @@ export function GlobalSearch() {
           {indexError ? (
             <div className="px-4 py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
               {indexError}
+            </div>
+          ) : searching && !remoteResults.length ? (
+            <div className="px-4 py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
+              <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
+              {locale === 'zh' ? '正在搜索…' : 'Searching…'}
             </div>
           ) : indexLoading && !index ? (
             <div className="px-4 py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
