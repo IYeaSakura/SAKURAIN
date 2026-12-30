@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { Footer } from '@/components/sections/Footer';
 import { CommentSection } from '@/components/comments/CommentSection';
+import { useTranslation } from '@/hooks';
 
 // 导入模块
 import { ALL_ALGORITHMS, getAlgorithmsByCategory, getCodeTemplates } from './algorithms';
@@ -69,12 +70,12 @@ const cloneNodes = (nodes: GraphNode[]): GraphNode[] => {
 };
 
 // 分类配置
-const CATEGORIES: { id: AlgorithmCategory; name: string; icon: React.ReactNode }[] = [
-  { id: 'sorting', name: '排序算法', icon: <Binary size={24} /> },
-  { id: 'graph', name: '图算法', icon: <GitBranch size={24} /> },
-  { id: 'tree', name: '树算法', icon: <Network size={24} /> },
-  { id: 'dp', name: '动态规划', icon: <Grid3X3 size={24} /> },
-  { id: 'ml', name: '机器学习', icon: <Brain size={24} /> }
+const CATEGORIES: { id: AlgorithmCategory; icon: React.ReactNode }[] = [
+  { id: 'sorting', icon: <Binary size={24} /> },
+  { id: 'graph', icon: <GitBranch size={24} /> },
+  { id: 'tree', icon: <Network size={24} /> },
+  { id: 'dp', icon: <Grid3X3 size={24} /> },
+  { id: 'ml', icon: <Brain size={24} /> }
 ];
 
 // ============ 算法游乐场组件 ============
@@ -8609,15 +8610,16 @@ const AlgorithmPlayground: React.FC<AlgorithmPlaygroundProps> = ({ currentAlgo, 
 // ============ 主页面 ============
 export default function AlgoVizPage() {
   const [currentAlgo, setCurrentAlgo] = useState<AlgorithmDefinition>(ALL_ALGORITHMS[0]);
+  const { t } = useTranslation();
 
   return (
     <div className="algo-page">
       <div className="algo-header">
         <h1 className="algo-title">
           <Zap className="algo-title-icon" />
-          算法可视化实验室
+          {t.algoViz.title}
         </h1>
-        <p className="algo-subtitle">交互式学习经典算法，代码与动画逐帧同步</p>
+        <p className="algo-subtitle">{t.algoViz.subtitle}</p>
       </div>
 
       {/* 分类导航 */}
@@ -8634,7 +8636,7 @@ export default function AlgoVizPage() {
             }}
           >
             {cat.icon}
-            <span className="category-name">{cat.name}</span>
+            <span className="category-name">{t.algoViz.categories[cat.id]}</span>
           </button>
         ))}
       </div>

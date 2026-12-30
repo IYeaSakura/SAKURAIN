@@ -12,7 +12,7 @@ import {
   ChevronLeft,
   Mail,
 } from 'lucide-react';
-import { useNavigation, useTheme, useTranslation } from '@/hooks';
+import { useDocumentTitle, useNavigation, useTheme, useTranslation } from '@/hooks';
 import { SITE_META } from '@/config/site-meta';
 import { Footer } from '@/components/sections/Footer';
 import { GithubIcon } from '@/components/ui/GithubIcon';
@@ -128,6 +128,7 @@ export default function AboutPage() {
   const { navigateTo } = useNavigation();
   const { t } = useTranslation();
   const { theme } = useTheme();
+  useDocumentTitle(`${t.about.title} — SAKURAIN`);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });

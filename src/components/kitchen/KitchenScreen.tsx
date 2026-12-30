@@ -11,6 +11,7 @@ import { fetchRecipes, type Recipe, type RecipeList } from '@/lib/api/kitchen';
 import { fetchSiteData } from '@/lib/api/site';
 import { InlineLoader } from '@/components/ui/page-loader';
 import type { SiteData } from '@/types';
+import { useDocumentTitle, useTranslation } from '@/hooks';
 
 interface KitchenScreenProps {
   /** 构建期拉到的菜谱列表，用于静态导出首屏；没有时由客户端自行拉取。 */
@@ -23,6 +24,8 @@ export function KitchenScreen({ initialData, initialFooter }: KitchenScreenProps
   const [data, setData] = useState<RecipeList | null>(initialData ?? null);
   const [footer, setFooter] = useState<SiteData['footer'] | null>(initialFooter ?? null);
   const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
+  useDocumentTitle(`${t.kitchen.title} — SAKURAIN`);
 
   useEffect(() => {
     let cancelled = false;

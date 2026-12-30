@@ -821,6 +821,13 @@ export const en: Dictionary = {
     common: {
       clickToSelect: 'Click to select',
     },
+    categories: {
+      sorting: 'Sorting',
+      graph: 'Graph',
+      tree: 'Tree',
+      dp: 'Dynamic Programming',
+      ml: 'Machine Learning',
+    },
   },
   customContextMenu: {
     copyLink: 'Copy link',

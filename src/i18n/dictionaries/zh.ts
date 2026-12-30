@@ -816,6 +816,13 @@ export const zh: Dictionary = {
     common: {
       clickToSelect: '点击选择',
     },
+    categories: {
+      sorting: '排序算法',
+      graph: '图算法',
+      tree: '树算法',
+      dp: '动态规划',
+      ml: '机器学习',
+    },
   },
   customContextMenu: {
     copyLink: '复制链接',

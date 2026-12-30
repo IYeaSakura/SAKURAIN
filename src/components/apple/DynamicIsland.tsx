@@ -12,7 +12,6 @@
  */
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import {
   Play,
   Pause,
@@ -265,16 +264,10 @@ export function DynamicIsland() {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <motion.div
-        layout
-        initial={animationEnabled ? { opacity: 0, y: -20 } : undefined}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          type: 'spring',
-          stiffness: 400,
-          damping: 30,
-        }}
-        className="island-shell relative overflow-hidden cursor-pointer select-none"
+      <div
+        className={`island-shell relative overflow-hidden cursor-pointer select-none${
+          animationEnabled ? ' ff-island-enter' : ''
+        }`}
         style={{
           // Never wider than the phone viewport: the panel is 380px on desktop
           // but must shrink to fit a 360px screen.
@@ -283,16 +276,11 @@ export function DynamicIsland() {
           height: expanded ? 'auto' : 44,
         }}
       >
-        <AnimatePresence mode="wait">
-          {!expanded ? (
-            <motion.button
+        {!expanded ? (
+            <button
               key="compact"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.12 }}
               onClick={() => setExpanded(true)}
-              className="flex items-center justify-between w-full h-full px-3 gap-4"
+              className="ff-island-fade flex items-center justify-between w-full h-full px-3 gap-4"
             >
               <div className="flex items-center gap-2">
                 <img
@@ -312,15 +300,11 @@ export function DynamicIsland() {
               </div>
               <div className="flex items-center gap-2">
                 {player.isPlaying && (
-                  <motion.div
-                    animate={{ opacity: [0.4, 1, 0.4] }}
-                    transition={{ duration: 1, repeat: Infinity }}
-                    className="flex items-end gap-0.5 h-3"
-                  >
+                  <div className="ff-island-eq flex items-end gap-0.5 h-3">
                     <span className="w-1 h-1 bg-[var(--accent-primary)]" />
                     <span className="w-1 h-3 bg-[var(--accent-primary)]" />
                     <span className="w-1 h-2 bg-[var(--accent-primary)]" />
-                  </motion.div>
+                  </div>
                 )}
                 <span
                   className="text-xs font-mono opacity-80"
@@ -330,15 +314,11 @@ export function DynamicIsland() {
                 </span>
                 <Menu className="w-4 h-4" style={{ color: 'var(--text-muted)' }} />
               </div>
-            </motion.button>
+            </button>
           ) : (
-            <motion.div
+            <div
               key="expanded"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.15 }}
-              className="w-full p-4"
+              className="ff-island-fade w-full p-4"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header */}
@@ -490,7 +470,7 @@ export function DynamicIsland() {
                     className="h-2 border-2 overflow-hidden pointer-events-none"
                     style={{ borderColor: 'var(--border-subtle)' }}
                   >
-                    <motion.div
+                    <div
                       className="h-full"
                       style={{ background: 'var(--accent-primary)', width: `${progressPercent}%` }}
                     />
@@ -555,10 +535,9 @@ export function DynamicIsland() {
                   </span>
                 </button>
               </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
-      </motion.div>
+      </div>
     </div>
   );
 }

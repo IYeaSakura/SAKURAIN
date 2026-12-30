@@ -8,6 +8,7 @@ import { buildBlogTags, fetchArticles } from '@/lib/api/articles';
 import { fetchSiteData } from '@/lib/api/site';
 import type { BlogPost } from './types';
 import type { SiteData } from '@/types';
+import { useDocumentTitle, useTranslation } from '@/hooks';
 
 interface BlogPageLoaderProps {
   description: string;
@@ -26,6 +27,8 @@ export default function BlogPageLoader({
   const [footer, setFooter] = useState<SiteData['footer'] | null>(initialFooter ?? null);
   const [error, setError] = useState<string | null>(null);
   const [retryCount, setRetryCount] = useState(0);
+  const { t } = useTranslation();
+  useDocumentTitle(`${t.blog.title} — SAKURAIN`);
 
   useEffect(() => {
     let cancelled = false;

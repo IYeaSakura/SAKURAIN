@@ -2588,6 +2588,57 @@ html:not([data-preset="terminal"]) .island-shell .border-2 {
   border-color: color-mix(in srgb, var(--border-subtle) 72%, transparent) !important;
 }
 
+/* 顶部岛屿的入场与切换动画：用 CSS 替代动画库，避免首屏为此下载整套运行时 */
+@keyframes ff-island-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ff-island-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ff-island-eq {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ff-island-enter {
+  animation: ff-island-enter 0.5s cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+.ff-island-fade {
+  animation: ff-island-fade 0.14s ease both;
+}
+
+.ff-island-eq {
+  animation: ff-island-eq 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-island-enter,
+  .ff-island-fade,
+  .ff-island-eq {
+    animation: none !important;
+  }
+}
+
 html:not([data-preset="terminal"]) footer {
   background-color: transparent !important;
 }

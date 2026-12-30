@@ -23,7 +23,7 @@ import {
   LayoutDashboard,
   Terminal,
 } from 'lucide-react';
-import { useSettings, useStylePreset, useTranslation } from '@/hooks';
+import { useDocumentTitle, useSettings, useStylePreset, useTranslation } from '@/hooks';
 import { useNavigation, useAnimationEnabled } from '@/hooks';
 import {
   STYLE_PRESETS,
@@ -227,6 +227,7 @@ export default function SettingsPage() {
   const { preset, setPreset } = useStylePreset();
   const { navigateTo } = useNavigation();
   const { t, locale, toggleLocale } = useTranslation();
+  useDocumentTitle(`${t.settings.title} — SAKURAIN`);
   const animationEnabled = useAnimationEnabled();
   const [mounted, setMounted] = useState(false);
   const presetCopy: Record<StylePresetId, { name: string; description: string }> = {

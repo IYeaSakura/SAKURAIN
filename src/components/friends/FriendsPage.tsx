@@ -44,7 +44,7 @@ import {
 } from 'lucide-react';
 import { Footer } from '@/components/sections/Footer';
 import FriendApplyForm from './FriendApplyForm';
-import { useAnimationEnabled, useScrollLock, useTranslation } from '@/hooks';
+import { useAnimationEnabled, useDocumentTitle, useScrollLock, useTranslation } from '@/hooks';
 import { RouteLoader } from '@/components/RouteLoader';
 import type { SiteData } from '@/types';
 import type { Locale } from '@/i18n/types';
@@ -2106,6 +2106,7 @@ export default function FriendsPage() {
   const [showDebug, setShowDebug] = useState(false);
   const [statusMeta, setStatusMeta] = useState<StatusMeta | null>(null);
   const { t, locale } = useTranslation();
+  useDocumentTitle(`${t.friends.title} — SAKURAIN`);
 
   const handleFriendClick = useCallback((friend: Friend) => {
     setSelectedFriend(friend);

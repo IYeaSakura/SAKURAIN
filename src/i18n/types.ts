@@ -624,6 +624,13 @@ export interface Dictionary {
     common: {
       clickToSelect: string;
     };
+    categories: {
+      sorting: string;
+      graph: string;
+      tree: string;
+      dp: string;
+      ml: string;
+    };
   };
   notFound: {
     title: string;
