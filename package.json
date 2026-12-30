@@ -13,7 +13,8 @@
     "submit-sitemap": "node scripts/submit-sitemap.js",
     "start": "next start",
     "lint": "next lint",
-    "generate-color-themes": "node scripts/generate-color-themes.js"
+    "generate-color-themes": "node scripts/generate-color-themes.js",
+    "analyze": "node scripts/analyze-bundle.js"
   },
   "dependencies": {
     "cesium": "^1.143.0",

@@ -1,0 +1,33 @@
+{
+  "date": "2026-12-30",
+  "entryJsGzip": 259649,
+  "entryCssGzip": 33051,
+  "entryCount": 14,
+  "topChunks": [
+    {
+      "path": "/_next/static/chunks/b84a685cfa5cc614.js",
+      "gzip": 989829,
+      "guess": "Cesium（地球）"
+    },
+    {
+      "path": "/_next/static/chunks/9fbb0fcf523c0f11.js",
+      "gzip": 261714,
+      "guess": "业务代码"
+    },
+    {
+      "path": "/_next/static/chunks/9f8725573be148dd.js",
+      "gzip": 90027,
+      "guess": "React DOM"
+    },
+    {
+      "path": "/_next/static/chunks/e17835b8f5f3edc1.js",
+      "gzip": 82578,
+      "guess": "three.js"
+    },
+    {
+      "path": "/_next/static/chunks/c618e4f95fee536f.js",
+      "gzip": 73728,
+      "guess": "业务代码"
+    }
+  ]
+}
