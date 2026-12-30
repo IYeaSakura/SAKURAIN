@@ -233,7 +233,7 @@ export function ImageModal({ imageUrl, previewUrl, alt = '', onClose }: ImageMod
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex flex-col bg-black/90 backdrop-blur-sm"
+      className="fixed inset-0 z-[300] flex flex-col bg-black/90 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={alt || '图片预览'}

@@ -27,7 +27,7 @@ const ExportProgressDialog = ({ isOpen, title, progress }: { isOpen: boolean; ti
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50">
+    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/50">
       <motion.div
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}

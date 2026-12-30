@@ -74,7 +74,7 @@ export function SearchModal({ isOpen, onClose, allCategories, onSelectItem, onSe
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[10vh] px-4">
+    <div className="fixed inset-0 z-[300] flex items-start justify-center pt-[10vh] px-4">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <motion.div
         initial={{ opacity: 0, y: -20, scale: 0.95 }}
