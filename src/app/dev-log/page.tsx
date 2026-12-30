@@ -6,14 +6,14 @@ import { useRouter } from 'next/navigation';
 /**
  * 旧 /dev-log 入口。
  *
- * 页面已经换成 /status。静态导出没法做真 301，这里用一次客户端跳转兜住
+ * 页面已经换成 /system。静态导出没法做真 301，这里用一次客户端跳转兜住
  * 收藏夹和外部引用；线上再叠一条 EdgeOne redirect。
  */
 export default function DevLogRedirect() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/status');
+    router.replace('/system');
   }, [router]);
 
   return (

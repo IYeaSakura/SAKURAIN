@@ -74,10 +74,15 @@ function isStatusPayload(value: unknown): value is StatusPayload {
   );
 }
 
-/** 面板数据。缓存 20 秒，窗口内重复打开不重复打接口。 */
+/**
+ * 面板数据。
+ *
+ * 后端每 30 秒重算一次快照，前端只管读；本地缓存压到 10 秒，
+ * 这样点「刷新」时基本能拿到新快照，又不会在连续交互里反复打接口。
+ */
 export async function fetchStatus(): Promise<StatusPayload> {
-  return cachedJson<StatusPayload>(`${API_BASE}/api/status`, {
-    ttl: 20_000,
+  return cachedJson<StatusPayload>(`${API_BASE}/api/system`, {
+    ttl: 10_000,
     validate: isStatusPayload,
   });
 }

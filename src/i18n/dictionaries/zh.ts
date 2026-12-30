@@ -877,7 +877,6 @@ export const zh: Dictionary = {
   status: {
     title: 'System',
     subtitle: '站点运行状态、流量与基础设施',
-    autoRefresh: '自动刷新',
     refresh: '刷新',
     updatedAt: '更新于',
     uptime: '运行时长',

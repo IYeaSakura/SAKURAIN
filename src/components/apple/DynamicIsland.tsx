@@ -59,7 +59,7 @@ const NAV_LINKS: NavItem[] = [
   { labelKey: 'home', href: '/', icon: Home },
   { labelKey: 'blog', href: '/blog', icon: BookOpen },
   { labelKey: 'kitchen', href: '/kitchen', icon: UtensilsCrossed },
-  { labelKey: 'system', href: '/status', icon: Activity },
+  { labelKey: 'system', href: '/system', icon: Activity },
   { labelKey: 'friends', href: '/friends', icon: Users },
   { labelKey: 'friendsCircle', href: '/friends-circle', icon: Heart },
   { labelKey: 'earth', href: '/earth-online', icon: Globe },

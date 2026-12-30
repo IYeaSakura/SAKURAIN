@@ -364,7 +364,7 @@ export default function HomePage({
             <div className="ff-now-divider" />
             <ul className="ff-now-links">
               <li>
-                <Link href="/status">
+                <Link href="/system">
                   <span>{copy.system}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>

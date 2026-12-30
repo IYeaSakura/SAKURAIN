@@ -5,6 +5,9 @@
  *
  * 只讲指标：流量、延迟、资源、容器、服务探活和 Git 画像。
  * 内容资产、定时任务这类运维配置不放在这里 —— 那是后台的事。
+ *
+ * 页面加载一次就停，不做轮询：数据由后端定时采集并缓存快照，
+ * 面板上的时间戳就是后端生成快照的时间，要新数据点「刷新」重拉。
  */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -15,8 +18,6 @@ import { useTranslation } from '@/hooks';
 import { AreaChart, Heatmap, Meter, Sparkline, StatusBars } from '@/components/status/charts';
 
 import '@/components/status/status.css';
-
-const REFRESH_MS = 30_000;
 
 function formatNumber(value: number): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
@@ -43,6 +44,13 @@ function formatDuration(seconds: number, labels: { d: string; h: string; m: stri
   return `${seconds}${labels.s}`;
 }
 
+/** 快照生成时间按时区分HH:mm:ss，拿不到就显示 —。 */
+function formatSnapshotTime(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleTimeString();
+}
+
 function averageLatency(points: StatusPoint[]): number {
   if (points.length === 0) return 0;
   return points.reduce((sum, point) => sum + point.v, 0) / points.length;
@@ -54,15 +62,12 @@ export default function SystemPage() {
   const [data, setData] = useState<StatusPayload | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [auto, setAuto] = useState(true);
-  const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
 
   const load = useCallback(async () => {
     try {
       const payload = await fetchStatus();
       setData(payload);
       setError(false);
-      setUpdatedAt(new Date());
     } catch {
       setError(true);
     } finally {
@@ -73,12 +78,6 @@ export default function SystemPage() {
   useEffect(() => {
     void load();
   }, [load]);
-
-  useEffect(() => {
-    if (!auto) return;
-    const timer = window.setInterval(() => void load(), REFRESH_MS);
-    return () => window.clearInterval(timer);
-  }, [auto, load]);
 
   const statusBarItems = useMemo(() => {
     if (!data) return [];
@@ -131,15 +130,11 @@ export default function SystemPage() {
           <p className="st-sub">{copy.subtitle}</p>
         </div>
         <div className="st-header-side">
-          <label className="st-switch">
-            <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
-            <span>{copy.autoRefresh}</span>
-          </label>
           <button type="button" className="st-refresh" onClick={() => void load()}>
             {copy.refresh}
           </button>
           <p className="st-updated">
-            {copy.updatedAt} {updatedAt ? updatedAt.toLocaleTimeString() : '—'}
+            {copy.updatedAt} {formatSnapshotTime(data.generatedAt)}
           </p>
         </div>
       </header>

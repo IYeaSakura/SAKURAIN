@@ -877,7 +877,6 @@ export interface Dictionary {
   status: {
     title: string;
     subtitle: string;
-    autoRefresh: string;
     refresh: string;
     updatedAt: string;
     uptime: string;

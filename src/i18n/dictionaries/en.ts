@@ -882,7 +882,6 @@ export const en: Dictionary = {
   status: {
     title: 'System',
     subtitle: 'Runtime health, traffic and infrastructure',
-    autoRefresh: 'Auto refresh',
     refresh: 'Refresh',
     updatedAt: 'Updated',
     uptime: 'Uptime',

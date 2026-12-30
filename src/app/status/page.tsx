@@ -1,19 +1,26 @@
-import type { Metadata } from 'next';
+'use client';
 
-import SystemPage from '@/components/status/SystemPage';
-import { buildMetadata } from '@/lib/seo';
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 
 /**
- * System —— 站点运行面板。
+ * 旧 /status 入口。
  *
- * 只做客户端取数：所有指标都是实时的，静态导出阶段没有意义。
+ * 面板搬到 /system 了，这里用一次客户端跳转兜住已收藏的地址。
  */
-export const metadata: Metadata = buildMetadata({
-  title: 'System',
-  description: 'Site runtime health, traffic and infrastructure.',
-  path: '/status',
-});
+export default function StatusRedirect() {
+  const router = useRouter();
 
-export default function Page() {
-  return <SystemPage />;
+  useEffect(() => {
+    router.replace('/system');
+  }, [router]);
+
+  return (
+    <main className="st-page">
+      <div className="st-loading">
+        <span className="st-loading-dot" />
+        System
+      </div>
+    </main>
+  );
 }
