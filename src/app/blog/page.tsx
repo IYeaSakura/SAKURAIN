@@ -3,11 +3,13 @@ import BlogPageLoader from "@/components/blog/BlogPageLoader";
 import type { BlogPost } from "@/components/blog/types";
 import type { SiteData } from "@/types";
 import { fetchApiJson, readPublicJson } from "@/lib/build-data";
+import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: "Blog — SAKURAIN",
-  description: "Tech blog: exploring frontend, visualization, and creation. Useful, substantial, and fun.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: 'Blog',
+  description: 'Tech blog: exploring frontend, visualization, and creation. Useful, substantial, and fun.',
+  path: '/blog',
+});
 
 const BLOG_DESCRIPTION = "Tech blog: exploring frontend, visualization, and creation. Useful, substantial, and fun.";
 

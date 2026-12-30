@@ -4,11 +4,13 @@ import DocsRuntime from "@/components/docs/DocsRuntime";
 import type { DocsConfig } from "@/components/docs/types";
 import type { SiteData } from "@/types";
 import { readPublicJson } from "@/lib/build-data";
+import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: "Documentation — SAKURAIN",
-  description: "Technical documentation and learning notes.",
-};
+export const metadata: Metadata = buildMetadata({
+  title: 'Documentation',
+  description: 'Technical documentation and learning notes.',
+  path: '/docs',
+});
 
 /**
  * Documentation —— 服务端外壳。

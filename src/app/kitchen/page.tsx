@@ -3,11 +3,14 @@ import { KitchenScreen } from '@/components/kitchen/KitchenScreen';
 import type { RecipeList } from '@/lib/api/kitchen';
 import type { SiteData } from '@/types';
 import { fetchApiJson, readPublicJson } from '@/lib/build-data';
+import { buildMetadata } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Kitchen — SAKURAIN',
+export const metadata: Metadata = buildMetadata({
+  title: 'Kitchen',
   description: '菜谱合集：家常快手菜的做法、配料与关键步骤记录。',
-};
+  path: '/kitchen',
+  locale: 'zh_CN',
+});
 
 /**
  * 菜谱列表 —— 服务端外壳。

@@ -7,6 +7,14 @@ import { SettingsProvider } from "@/contexts/SettingsContext";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { COLOR_THEME_IDS } from "@/config/color-themes";
 import { STYLE_PRESET_IDS } from "@/config/style-presets";
+import {
+  DEFAULT_DESCRIPTION,
+  SITE_ICONS,
+  SITE_JSON_LD,
+  SITE_NAME,
+  SITE_URL,
+  buildMetadata,
+} from "@/lib/seo";
 import "./globals.css";
 // 配色变量按 data-color-theme + data-theme 静态匹配，切主题时不再由 JS 写变量
 import "@/styles/color-themes.generated.css";
@@ -16,17 +24,15 @@ import "@/styles/deep-sea-pages.css";
 import "./fonts/google-fonts.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://sakurain.net"),
-  title: "SAKURAIN | 2026",
-  description: "SAKURAIN personal brand site — a practical, insightful and fun portal for tech creators.",
-  // feed 由后端运行时生成，站点侧只做 301 跳转，这里直接指向后端地址省一次跳转
-  alternates: {
-    types: {
-      "application/rss+xml": "https://api.sakurain.net/feed.xml",
-      "application/atom+xml": "https://api.sakurain.net/atom.xml",
-      "application/feed+json": "https://api.sakurain.net/feed.json",
-    },
-  },
+  metadataBase: new URL(SITE_URL),
+  ...buildMetadata({
+    title: SITE_NAME,
+    description: DEFAULT_DESCRIPTION,
+    path: "/",
+  }),
+  icons: SITE_ICONS,
+  manifest: "/manifest.webmanifest",
+  applicationName: SITE_NAME,
 };
 
 /**
@@ -102,6 +108,11 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="darkreader-lock" />
+        {/* 站点与站主的 JSON-LD：让搜索结果能识别这是谁的主页 */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD) }}
+        />
         {/* Preload the three key latin subsets used by --font-mono / --font-pixel
             so the swap to web fonts happens early instead of after CSS discovery. */}
         <link

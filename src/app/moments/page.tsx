@@ -3,14 +3,17 @@ import { MomentsPage } from '@/components/moments/MomentsPage';
 import type { SiteData } from '@/types';
 import { readPublicJson } from '@/lib/build-data';
 import { normalizeMomentData } from '@/lib/api/moments';
+import { buildMetadata } from '@/lib/seo';
 
 /**
  * /moments —— Server Component shell for the moments gallery page.
  */
-export const metadata: Metadata = {
-  title: '动态 | SAKURAIN',
+export const metadata: Metadata = buildMetadata({
+  title: '动态',
   description: '生活里的片段与快照。',
-};
+  path: '/moments',
+  locale: 'zh_CN',
+});
 
 /**
  * /moments —— 服务端外壳。

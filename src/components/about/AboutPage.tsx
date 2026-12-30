@@ -56,6 +56,9 @@ interface AchievementSlide {
   description: string;
   year: string;
   image: string;
+  /** 图片固有尺寸，写进 width/height 避免加载时布局跳动 */
+  width: number;
+  height: number;
 }
 
 function getAchievementSlides(t: ReturnType<typeof useTranslation>['t']): AchievementSlide[] {
@@ -67,6 +70,8 @@ function getAchievementSlides(t: ReturnType<typeof useTranslation>['t']): Achiev
       description: t.about.achievements.gameTheory2024.description,
       year: '2024',
       image: '/image/about/by2024.webp',
+      width: 900,
+      height: 675,
     },
     {
       id: 2,
@@ -75,6 +80,8 @@ function getAchievementSlides(t: ReturnType<typeof useTranslation>['t']): Achiev
       description: t.about.achievements.gameTheory2025.description,
       year: '2025',
       image: '/image/about/by2025.webp',
+      width: 900,
+      height: 637,
     },
     {
       id: 3,
@@ -83,6 +90,8 @@ function getAchievementSlides(t: ReturnType<typeof useTranslation>['t']): Achiev
       description: t.about.achievements.challengeCup2024.description,
       year: '2024',
       image: '/image/about/tzb.webp',
+      width: 1004,
+      height: 740,
     },
   ];
 }
@@ -102,6 +111,8 @@ function HonorImage({ slide }: { slide: AchievementSlide }) {
     <img
       src={slide.image}
       alt={`${slide.year} ${slide.title} ${slide.subtitle}`}
+      width={slide.width}
+      height={slide.height}
       loading="lazy"
       decoding="async"
       onError={() => setFailed(true)}

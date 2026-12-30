@@ -24,6 +24,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/algo-viz`, lastModified: today, changeFrequency: "weekly", priority: 0.5 },
     { url: `${SITE_URL}/moments`, lastModified: today, changeFrequency: "weekly", priority: 0.6 },
     { url: `${SITE_URL}/kitchen`, lastModified: today, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${SITE_URL}/music`, lastModified: today, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${SITE_URL}/photos`, lastModified: today, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${SITE_URL}/settings`, lastModified: today, changeFrequency: "monthly", priority: 0.2 },
   ];
 
   // 菜谱：lastmod 取 frontmatter date
