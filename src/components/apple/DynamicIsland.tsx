@@ -13,6 +13,7 @@
 
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import {
+  NotebookPen,
   Play,
   Pause,
   SkipBack,
@@ -58,6 +59,7 @@ interface NavItem {
 const NAV_LINKS: NavItem[] = [
   { labelKey: 'home', href: '/', icon: Home },
   { labelKey: 'blog', href: '/blog', icon: BookOpen },
+  { labelKey: 'devLog', href: '/dev-log', icon: NotebookPen },
   { labelKey: 'kitchen', href: '/kitchen', icon: UtensilsCrossed },
   { labelKey: 'system', href: '/system', icon: Activity },
   { labelKey: 'friends', href: '/friends', icon: Users },

@@ -59,10 +59,15 @@ export default function BlogPostQuery() {
   useEffect(() => {
     if (!post) return;
     const next = `${post.title} — SAKURAIN`;
+    // 静态外壳拿不到 slug，canonical 只能指向 /blog；这里按真实路径纠正，
+    // 否则所有文章都会被搜索引擎合并到博客首页。
+    const canonical = `${window.location.origin}/blog/${post.slug}`;
     // Next 的 metadata 管理器会在 hydration 之后把静态标题写回来，
-    // 用 observer 盯着 <title>，被改回去就再改一次（标题已是目标值时不会再动，不会成环）。
+    // 用 observer 盯着 <head>，被改回去就再改一次（值已是目标时不会再动，不会成环）。
     const apply = () => {
       if (document.title !== next) document.title = next;
+      const link = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+      if (link && link.href !== canonical) link.href = canonical;
     };
     apply();
     const observer = new MutationObserver(apply);

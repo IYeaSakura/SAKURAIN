@@ -1,20 +1,21 @@
 import type { Metadata } from 'next';
 
-import { LegacyRedirect } from '@/components/legacy/LegacyRedirect';
+import NotesPage from '@/components/notes/NotesPage';
+import { buildMetadata } from '@/lib/seo';
 
 /**
- * 旧 /dev-log 入口 → /system。
+ * /dev-log —— 开发日志时间线。
  *
- * DEV LOG 已经并入运行面板，这里用整页跳转兜住收藏夹和外部引用。
- * 只保留 title 并声明 noindex：这两个地址不该被收录，否则 og 会跟着
- * 被 Meta 抓取，反而给旧页面灌权重。
+ * 内容全部来自后端 `/api/notes`，客户端按月份与难度筛选。
+ * 之前这一步被并入 /system 运行面板，但日志正文并没有搬过去，
+ * 结果 500 多条日志只剩终端 `notes` 命令能看到，这里恢复成独立页面。
  */
-export const metadata: Metadata = {
-  title: 'System — SAKURAIN',
-  robots: { index: false, follow: true },
-  alternates: { canonical: '/system' },
-};
+export const metadata: Metadata = buildMetadata({
+  title: 'Dev Log',
+  description: '开发迭代记录与技术日志：Web、算法、量化系统和基础设施。',
+  path: '/dev-log',
+});
 
 export default function Page() {
-  return <LegacyRedirect to="/system" />;
+  return <NotesPage />;
 }

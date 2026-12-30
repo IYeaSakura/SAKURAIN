@@ -3,17 +3,17 @@ import type { Metadata } from 'next';
 import { LegacyRedirect } from '@/components/legacy/LegacyRedirect';
 
 /**
- * Legacy /notes → /system。
+ * Legacy /notes → /dev-log。
  *
- * 最早的开发日志路由，后来改成 /dev-log，现在又并入 /system 运行面板。
- * 直接指向最终地址，少一次中转。
+ * 最早的开发日志路由，后来改名 /dev-log。曾短暂指向 /system，
+ * 但那里只有运行指标，会让老链接丢掉日志内容。
  */
 export const metadata: Metadata = {
-  title: 'System — SAKURAIN',
+  title: 'Dev Log — SAKURAIN',
   robots: { index: false, follow: true },
-  alternates: { canonical: '/system' },
+  alternates: { canonical: '/dev-log' },
 };
 
 export default function Page() {
-  return <LegacyRedirect to="/system" />;
+  return <LegacyRedirect to="/dev-log" />;
 }
