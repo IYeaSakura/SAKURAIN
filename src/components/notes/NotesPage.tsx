@@ -417,6 +417,7 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
                             {note.title}
                           </h3>
 
+                          {note.content ? (
                           <div className="text-sm leading-relaxed space-y-1" style={{ color: 'var(--text-secondary)' }}>
                             {note.content.split('\n').map((line, i) =>
                               line.trim().startsWith('- ') ? (
@@ -428,6 +429,7 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
                               )
                             )}
                           </div>
+                          ) : null}
                         </motion.div>
                       );
                     })}
