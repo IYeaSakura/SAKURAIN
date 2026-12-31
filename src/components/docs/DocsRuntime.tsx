@@ -22,15 +22,9 @@ function parseSelection(pathname: string, search: URLSearchParams): Selection {
     .split('/')
     .filter(Boolean)
     .map((segment) => decodeURIComponent(segment));
-  if (segments[0] === 'doc') {
-    return {
-      categoryId: search.get('category') ?? undefined,
-      itemId: search.get('item') ?? undefined,
-      chapterId: search.get('chapter') ?? undefined,
-    };
-  }
   if (segments[0] !== 'docs') return {};
-  if (segments[1] === 'read') {
+  // /docs 本体（无路径段）和旧 /docs/read 都用查询串传位置
+  if (segments.length === 1 || segments[1] === 'read') {
     return {
       categoryId: search.get('category') ?? undefined,
       itemId: search.get('item') ?? undefined,

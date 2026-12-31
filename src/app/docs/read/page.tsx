@@ -7,7 +7,7 @@ import { useEffect } from 'react';
  */
 export default function LegacyDocRead() {
   useEffect(() => {
-    window.location.replace(`/doc${window.location.search}`);
+    window.location.replace(`/docs${window.location.search}`);
   }, []);
   return null;
 }

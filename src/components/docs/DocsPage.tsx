@@ -85,27 +85,27 @@ export default function DocsPage({
   const handleSelectCategory = (category: DocCategory) => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (deploymentConfig.useWindowLocation) {
-      window.location.href = `/doc?category=${category.id}`;
+      window.location.href = `/docs?category=${category.id}`;
     } else {
-      navigate(`/doc?category=${category.id}`);
+      navigate(`/docs?category=${category.id}`);
     }
   };
 
   const handleSelectItem = (category: DocCategory, item: DocItem) => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (deploymentConfig.useWindowLocation) {
-      window.location.href = `/doc?category=${category.id}&item=${item.id}`;
+      window.location.href = `/docs?category=${category.id}&item=${item.id}`;
     } else {
-      navigate(`/doc?category=${category.id}&item=${item.id}`);
+      navigate(`/docs?category=${category.id}&item=${item.id}`);
     }
   };
 
   const handleSelectChapter = (category: DocCategory, series: DocSeries, chapter: Chapter) => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (deploymentConfig.useWindowLocation) {
-      window.location.href = `/doc?category=${category.id}&item=${series.id}&chapter=${chapter.id}`;
+      window.location.href = `/docs?category=${category.id}&item=${series.id}&chapter=${chapter.id}`;
     } else {
-      navigate(`/doc?category=${category.id}&item=${series.id}&chapter=${chapter.id}`);
+      navigate(`/docs?category=${category.id}&item=${series.id}&chapter=${chapter.id}`);
     }
   };
 
@@ -113,15 +113,15 @@ export default function DocsPage({
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (selectedChapter && selectedItem?.type === 'series') {
       if (deploymentConfig.useWindowLocation) {
-        window.location.href = `/doc?category=${selectedCategory?.id}&item=${selectedItem.id}`;
+        window.location.href = `/docs?category=${selectedCategory?.id}&item=${selectedItem.id}`;
       } else {
-        navigate(`/doc?category=${selectedCategory?.id}&item=${selectedItem.id}`);
+        navigate(`/docs?category=${selectedCategory?.id}&item=${selectedItem.id}`);
       }
     } else if (selectedItem) {
       if (deploymentConfig.useWindowLocation) {
-        window.location.href = `/doc?category=${selectedCategory?.id}`;
+        window.location.href = `/docs?category=${selectedCategory?.id}`;
       } else {
-        navigate(`/doc?category=${selectedCategory?.id}`);
+        navigate(`/docs?category=${selectedCategory?.id}`);
       }
     } else {
       if (deploymentConfig.useWindowLocation) {
