@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "node scripts/sync-content-to-public.js && node scripts/generate-color-themes.js && node scripts/build-next.js && node scripts/apply-maintenance.js",
+    "build": "node scripts/sync-content-to-public.js && node scripts/generate-color-themes.js && node scripts/build-next.js && node scripts/apply-maintenance.js && node scripts/trim-static-content.js",
     "build:fast": "next build --turbopack",
     "generate-playlist": "node scripts/generate-playlist.js",
     "generate-language-stats": "node scripts/calculate-language-stats.js",

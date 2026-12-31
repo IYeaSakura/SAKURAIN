@@ -1,5 +1,6 @@
 /**
- * 站点基础信息客户端：优先读 sakurain-api，失败时回退到构建期静态数据。
+ * 站点基础信息客户端：meta、页脚、导航都从 sakurain-api 读取，
+ * 后台改完立即生效，构建产物里不再保留站点信息副本。
  */
 
 import { API_BASE } from '@/config/version';
@@ -7,7 +8,6 @@ import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 import type { SiteData } from '@/types';
 
 const SITE_API_URL = `${API_BASE}/api/site`;
-const SITE_FALLBACK_URL = '/data/site-data.json';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -27,20 +27,10 @@ function isSiteData(value: unknown): value is SiteData {
 export async function fetchSiteData(
   onUpdate?: (data: SiteData) => void
 ): Promise<SiteData> {
-  try {
-    return await cachedJson<SiteData>(SITE_API_URL, {
-      ttl: CACHE_TTL.apiList,
-      persist: true,
-      validate: isSiteData,
-      onUpdate,
-    });
-  } catch (error) {
-    console.warn('[site] backend unavailable, using static fallback:', error);
-    return cachedJson<SiteData>(SITE_FALLBACK_URL, {
-      ttl: CACHE_TTL.staticData,
-      persist: true,
-      validate: isSiteData,
-      onUpdate,
-    });
-  }
+  return cachedJson<SiteData>(SITE_API_URL, {
+    ttl: CACHE_TTL.apiList,
+    persist: true,
+    validate: isSiteData,
+    onUpdate,
+  });
 }

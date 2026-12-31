@@ -1,5 +1,5 @@
 /**
- * Moments 数据客户端：优先读 sakurain-api，失败时回退到构建期静态数据。
+ * Moments 数据客户端：内容源在思源，统一由 sakurain-api 提供。
  */
 
 import { API_BASE } from '@/config/version';
@@ -7,7 +7,6 @@ import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 import type { MomentData, MomentEntry, MomentImage } from '@/types';
 
 const MOMENTS_API_URL = `${API_BASE}/api/moments`;
-const MOMENTS_FALLBACK_URL = '/data/moments.json';
 
 function isMomentImage(value: unknown): value is MomentImage {
   if (!value || typeof value !== 'object') return false;
@@ -82,22 +81,10 @@ export function normalizeMomentData(value: unknown): MomentData | null {
 export async function fetchMoments(
   onUpdate?: (data: MomentData) => void
 ): Promise<MomentData> {
-  try {
-    return await cachedJson<MomentData>(MOMENTS_API_URL, {
-      ttl: CACHE_TTL.apiList,
-      persist: true,
-      validate: isMomentData,
-      onUpdate,
-    });
-  } catch (error) {
-    console.warn('[moments] backend unavailable, using static fallback:', error);
-    const raw = await cachedJson<unknown>(MOMENTS_FALLBACK_URL, {
-      ttl: CACHE_TTL.staticData,
-      persist: true,
-    });
-    const normalized = normalizeMomentData(raw);
-    if (!normalized) throw new Error('invalid moments fallback data');
-    onUpdate?.(normalized);
-    return normalized;
-  }
+  return cachedJson<MomentData>(MOMENTS_API_URL, {
+    ttl: CACHE_TTL.apiList,
+    persist: true,
+    validate: isMomentData,
+    onUpdate,
+  });
 }

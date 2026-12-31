@@ -1,5 +1,8 @@
 /**
- * 文档客户端：目录和正文都优先读 sakurain-api，失败时回退到构建期静态文件。
+ * 文档客户端：目录和正文都从 sakurain-api 读取。
+ *
+ * 内容源在思源，后端已经做了缓存，构建产物里不再放 docs.json 和 markdown
+ * 副本——那份副本既拖慢部署，又会让线上数据和后台编辑对不上。
  */
 
 import { API_BASE } from '@/config/version';
@@ -8,13 +11,10 @@ import type {
   Chapter,
   DocCategory,
   DocItem,
-  DocSeries,
   DocsConfig,
-  SingleDoc,
 } from '@/components/docs/types';
 
 const DOCS_TREE_URL = `${API_BASE}/api/docs`;
-const DOCS_TREE_FALLBACK_URL = '/data/docs.json';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -68,53 +68,16 @@ function isDocsConfig(value: unknown): value is DocsConfig {
 export async function fetchDocsTree(
   onUpdate?: (data: DocsConfig) => void
 ): Promise<DocsConfig> {
-  try {
-    return await cachedJson<DocsConfig>(DOCS_TREE_URL, {
-      ttl: CACHE_TTL.apiList,
-      persist: true,
-      validate: isDocsConfig,
-      onUpdate,
-    });
-  } catch (error) {
-    console.warn('[docs] backend unavailable, using static tree:', error);
-    return cachedJson<DocsConfig>(DOCS_TREE_FALLBACK_URL, {
-      ttl: CACHE_TTL.staticData,
-      persist: true,
-      validate: isDocsConfig,
-      onUpdate,
-    });
-  }
-}
-
-function stripFrontmatter(text: string): string {
-  const normalized = text.replace(/\r\n/g, '\n');
-  if (!normalized.startsWith('---')) return normalized.trim();
-  const match = normalized.match(/^---\s*\n[\s\S]*?\n---\s*\n?/);
-  return (match ? normalized.slice(match[0].length) : normalized).trim();
-}
-
-function findStaticDoc(
-  tree: DocsConfig,
-  categoryId: string,
-  itemId: string,
-  chapterId?: string
-): { path: string } | null {
-  const category = tree.categories.find((entry) => entry.id === categoryId);
-  const item = category?.items.find((entry) => entry.id === itemId);
-  if (!item) return null;
-  if (item.type === 'series') {
-    if (!chapterId) return null;
-    const series = item as DocSeries;
-    const chapter = series.chapters.find((entry) => entry.id === chapterId);
-    return chapter ? { path: chapter.path } : null;
-  }
-  if (chapterId) return null;
-  return { path: (item as SingleDoc).path };
+  return cachedJson<DocsConfig>(DOCS_TREE_URL, {
+    ttl: CACHE_TTL.apiList,
+    persist: true,
+    validate: isDocsConfig,
+    onUpdate,
+  });
 }
 
 /**
  * 读取单篇文档或系列章节正文。
- * 先请求后端；后端不可用时用静态 docs.json 找到 Markdown 路径再读取。
  */
 export async function fetchDocsContent(
   categoryId: string,
@@ -125,45 +88,21 @@ export async function fetchDocsContent(
     ? `/${encodeURIComponent(chapterId)}`
     : '';
   const apiUrl = `${API_BASE}/api/docs/${encodeURIComponent(categoryId)}/${encodeURIComponent(itemId)}${suffix}`;
-  try {
-    return await cachedResource<string>(
-      apiUrl,
-      async () => {
-        const res = await fetch(apiUrl, { cache: 'no-cache' });
-        if (!res.ok) throw new Error(`[docs] request failed: ${res.status}`);
-        const data = (await res.json()) as { content?: unknown };
-        if (typeof data.content !== 'string') {
-          throw new Error('[docs] invalid document payload');
-        }
-        return data.content;
-      },
-      {
-        ttl: CACHE_TTL.apiDetail,
-        persist: true,
-        validate: (value): value is string => typeof value === 'string',
+  return cachedResource<string>(
+    apiUrl,
+    async () => {
+      const res = await fetch(apiUrl, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`[docs] request failed: ${res.status}`);
+      const data = (await res.json()) as { content?: unknown };
+      if (typeof data.content !== 'string') {
+        throw new Error('[docs] invalid document payload');
       }
-    );
-  } catch (error) {
-    console.warn('[docs] backend document unavailable, using static markdown:', error);
-    const tree = await cachedJson<DocsConfig>(DOCS_TREE_FALLBACK_URL, {
-      ttl: CACHE_TTL.staticData,
+      return data.content;
+    },
+    {
+      ttl: CACHE_TTL.apiDetail,
       persist: true,
-      validate: isDocsConfig,
-    });
-    const target = findStaticDoc(tree, categoryId, itemId, chapterId);
-    if (!target) throw new Error('[docs] document not found in static fallback');
-    return cachedResource<string>(
-      target.path,
-      async () => {
-        const res = await fetch(target.path);
-        if (!res.ok) throw new Error(`[docs] markdown request failed: ${res.status}`);
-        return stripFrontmatter(await res.text());
-      },
-      {
-        ttl: CACHE_TTL.staticData,
-        persist: true,
-        validate: (value): value is string => typeof value === 'string',
-      }
-    );
-  }
+      validate: (value): value is string => typeof value === 'string',
+    }
+  );
 }

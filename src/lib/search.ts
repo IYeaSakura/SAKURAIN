@@ -1,12 +1,9 @@
 /**
- * Client-side full-text search engine for the unified site index.
+ * 搜索结果分组与类型定义。
  *
- * Loads public/data/search-index.json and performs lightweight tokenization,
- * field-weighted scoring and result grouping. No external search library is
- * required, keeping the bundle small.
+ * 真正的检索由 sakurain-api 完成（全文索引在服务端），这里只保留前端
+ * 渲染需要的类型、分词结果分组，不再持有本地索引缓存。
  */
-
-import { CACHE_TTL, cachedJson } from '@/lib/client-cache';
 
 export type SearchDocumentType =
   | 'post'
@@ -53,9 +50,6 @@ const FIELD_WEIGHTS: Record<string, number> = {
 const EXCERPT_MAX_LENGTH = 120;
 const MAX_RESULTS = 20;
 
-let cachedIndex: SearchIndex | null = null;
-let cachedPromise: Promise<SearchIndex> | null = null;
-
 /**
  * Normalize a query or document field for case-insensitive matching.
  */
@@ -92,28 +86,6 @@ export function tokenize(text: string): string[] {
 /**
  * Fetch the search index, caching it for the session.
  */
-export async function loadSearchIndex(): Promise<SearchIndex> {
-  if (cachedIndex) return cachedIndex;
-  if (cachedPromise) return cachedPromise;
-
-  cachedPromise = cachedJson<SearchIndex>('/data/search-index.json', {
-    ttl: CACHE_TTL.staticData,
-  }).then((index) => {
-    cachedIndex = index;
-    return index;
-  });
-
-  return cachedPromise;
-}
-
-/**
- * Clear the in-memory search index cache.
- */
-export function clearSearchIndexCache(): void {
-  cachedIndex = null;
-  cachedPromise = null;
-}
-
 function scoreField(text: string, queryTokens: string[]): number {
   if (!text || queryTokens.length === 0) return 0;
   const normalized = normalize(text);

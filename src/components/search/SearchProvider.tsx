@@ -1,10 +1,9 @@
 'use client';
 
 /**
- * SearchProvider — global search state and keyboard shortcut.
+ * SearchProvider — 命令面板的开合状态与全局快捷键。
  *
- * Wraps the app so any component can open the Command Palette via a shared
- * hook. Cmd/Ctrl+K toggles the palette; the index is fetched on first open.
+ * 搜索结果由 sakurain-api 提供，面板本身不再预加载本地索引。
  */
 
 import {
@@ -14,14 +13,8 @@ import {
   useEffect,
   useState,
 } from 'react';
-import type { SearchIndex } from '@/lib/search';
-import { loadSearchIndex } from '@/lib/search';
-
 interface SearchContextValue {
   isOpen: boolean;
-  index: SearchIndex | null;
-  indexLoading: boolean;
-  indexError: string | null;
   open: () => void;
   close: () => void;
   toggle: () => void;
@@ -43,20 +36,10 @@ interface SearchProviderProps {
 
 export function SearchProvider({ children }: SearchProviderProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [index, setIndex] = useState<SearchIndex | null>(null);
-  const [indexLoading, setIndexLoading] = useState(false);
-  const [indexError, setIndexError] = useState<string | null>(null);
 
   const open = useCallback(() => {
     setIsOpen(true);
-    if (!index && !indexLoading && !indexError) {
-      setIndexLoading(true);
-      loadSearchIndex()
-        .then(setIndex)
-        .catch((err) => setIndexError(err instanceof Error ? err.message : String(err)))
-        .finally(() => setIndexLoading(false));
-    }
-  }, [index, indexLoading, indexError]);
+  }, []);
 
   const close = useCallback(() => setIsOpen(false), []);
   const toggle = useCallback(() => {
@@ -81,9 +64,6 @@ export function SearchProvider({ children }: SearchProviderProps) {
 
   const value: SearchContextValue = {
     isOpen,
-    index,
-    indexLoading,
-    indexError,
     open,
     close,
     toggle,

@@ -15,7 +15,7 @@ import { ArrowUpRight, Search } from 'lucide-react';
 
 import { useTranslation } from '@/hooks';
 import { fetchSearch } from '@/lib/api/search';
-import { groupResultsByType, loadSearchIndex, searchIndex } from '@/lib/search';
+import { groupResultsByType } from '@/lib/search';
 import type { SearchDocumentType, SearchResult } from '@/lib/search';
 
 const GROUP_ORDER: SearchDocumentType[] = ['post', 'note', 'doc', 'recipe', 'page'];
@@ -108,19 +108,11 @@ export default function SearchPage() {
         setLoading(false);
       })
       .catch(() => {
-        // 接口不可用时退回静态索引，至少保证离线也能搜
-        loadSearchIndex()
-          .then((index) => {
-            if (!alive) return;
-            setResults(searchIndex(index, keyword, { limit: 40 }));
-            setLoading(false);
-          })
-          .catch(() => {
-            if (!alive) return;
-            setResults([]);
-            setLoading(false);
-            setFailed(true);
-          });
+        // 站点内容已全部由后端提供，接口失败直接如实报错
+        if (!alive) return;
+        setResults([]);
+        setLoading(false);
+        setFailed(true);
       });
 
     return () => {

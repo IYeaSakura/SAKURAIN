@@ -23,7 +23,7 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { useAnimationEnabled, useNavigation, useTranslation } from '@/hooks';
-import { searchIndex, type SearchDocumentType, type SearchResult } from '@/lib/search';
+import type { SearchDocumentType, SearchResult } from '@/lib/search';
 import { fetchSearch } from '@/lib/api/search';
 import { useGlobalSearch } from './SearchProvider';
 
@@ -97,7 +97,7 @@ function renderExcerpt(excerpt: string) {
 }
 
 export function GlobalSearch() {
-  const { isOpen, index, indexLoading, indexError, close } = useGlobalSearch();
+  const { isOpen, close } = useGlobalSearch();
   const { navigateTo } = useNavigation();
   const { t, locale } = useTranslation();
   const animationEnabled = useAnimationEnabled();
@@ -127,17 +127,10 @@ export function GlobalSearch() {
       fetchSearch(keyword)
         .then((found) => {
           if (cancelled) return;
-          if (found.length > 0 || !index) {
-            setRemoteResults(found);
-            return;
-          }
-          // 后端有响应但没命中，可能是刚发的新内容还没进索引；本地索引有时效性，这里不覆盖
-          setRemoteResults([]);
+          setRemoteResults(found);
         })
         .catch(() => {
-          if (!cancelled && index) {
-            setRemoteResults(searchIndex(index, keyword, { limit: 20, matchMode }));
-          }
+          if (!cancelled) setRemoteResults([]);
         })
         .finally(() => {
           if (!cancelled) setSearching(false);
@@ -148,13 +141,12 @@ export function GlobalSearch() {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [query, matchMode, index]);
+  }, [query, matchMode]);
 
-  const results = useMemo<SearchResult[]>(() => {
-    if (query.trim()) return remoteResults;
-    if (!index || !query.trim()) return [];
-    return searchIndex(index, query, { limit: 20, matchMode });
-  }, [index, query, matchMode, remoteResults]);
+  const results = useMemo<SearchResult[]>(
+    () => (query.trim() ? remoteResults : []),
+    [query, remoteResults]
+  );
 
   const groupedResults = useMemo(() => {
     const groups: Partial<Record<SearchDocumentType, SearchResult[]>> = {};
@@ -306,7 +298,7 @@ export function GlobalSearch() {
           >
             {matchMode === 'fuzzy' ? t.widgets.searchFuzzy : t.widgets.searchExact}
           </button>
-          {indexLoading ? (
+          {searching ? (
             <Loader2 className="w-4 h-4 animate-spin shrink-0" style={{ color: 'var(--text-muted)' }} />
           ) : query ? (
             <button
@@ -336,19 +328,10 @@ export function GlobalSearch() {
 
         {/* Results */}
         <div ref={listRef} className="max-h-[60vh] overflow-y-auto">
-          {indexError ? (
-            <div className="px-4 py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
-              {indexError}
-            </div>
-          ) : searching && !remoteResults.length ? (
+          {searching && !remoteResults.length ? (
             <div className="px-4 py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
               <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
               {locale === 'zh' ? '正在搜索…' : 'Searching…'}
-            </div>
-          ) : indexLoading && !index ? (
-            <div className="px-4 py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
-              <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
-              {t.common.loading}
             </div>
           ) : !query.trim() ? (
             <div className="px-4 py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
