@@ -53,6 +53,7 @@ export const Footer = memo(function Footer({ data: _data }: FooterProps) {
         <div className="ff-footer-right">
           <nav className="ff-footer-nav" aria-label={locale === 'zh' ? '页脚导航' : 'Footer navigation'}>
             <button type="button" onClick={() => navigateTo('/docs')}>{t.footer.docs}</button>
+            <button type="button" onClick={() => navigateTo('/search')}>{t.searchPage.title}</button>
             <button type="button" onClick={() => navigateTo('/dev-log')}>{t.footer.devLog}</button>
             <button type="button" onClick={() => navigateTo('/algo-viz')}>{t.footer.algoViz}</button>
             <button type="button" onClick={() => navigateTo('/friends')}>{t.nav.friends}</button>

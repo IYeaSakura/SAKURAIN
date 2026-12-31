@@ -61,10 +61,24 @@ function useTypeLabels(locale: string) {
   return useMemo(() => (locale === 'zh' ? TYPE_LABELS_ZH : TYPE_LABELS_EN), [locale]);
 }
 
+const HTML_ENTITIES: Record<string, string> = {
+  '&quot;': '"',
+  '&#39;': "'",
+  '&#x27;': "'",
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+};
+
+/** 后端片段先做过 HTML 转义，渲染成文本前要把实体还原，否则界面上会冒出 &quot;。 */
+function decodeExcerpt(text: string): string {
+  return text.replace(/&(quot|#39|#x27|amp|lt|gt);/g, (match) => HTML_ENTITIES[match] ?? match);
+}
+
 function renderExcerpt(excerpt: string) {
   // 后端返回的是已经过 HTML 转义的片段，里面的 <mark> 是命中标记，
   // 这里先归一成 ** 再交给下面统一渲染，避免两处高亮逻辑分叉。
-  const normalized = excerpt.replace(/<mark>/g, '**').replace(/<\/mark>/g, '**');
+  const normalized = decodeExcerpt(excerpt.replace(/<mark>/g, '**').replace(/<\/mark>/g, '**'));
   const parts = normalized.split(/(\*\*[^*]+\*\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) {

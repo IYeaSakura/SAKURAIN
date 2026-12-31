@@ -882,6 +882,20 @@ export interface Dictionary {
     stepsLabel: string;
     dateLabel: string;
   };
+  searchPage: {
+    title: string;
+    description: string;
+    placeholder: string;
+    submit: string;
+    loading: string;
+    empty: string;
+    emptyHint: string;
+    noResults: string;
+    noResultsHint: string;
+    resultsFor: string;
+    count: string;
+    retry: string;
+  };
   status: {
     title: string;
     subtitle: string;
