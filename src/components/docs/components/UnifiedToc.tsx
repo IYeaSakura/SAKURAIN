@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { ChevronDown, ChevronRight, FileText, Hash, Search, X } from 'lucide-react';
 import type { Chapter, DocSeries, TocItem, HeadingItem } from '../types';
 
@@ -82,6 +82,16 @@ export function UnifiedToc({ chapters, currentChapterId, headings, flatHeadings,
   }, []);
 
   // 过滤章节
+  const activeChapterRef = useRef<HTMLButtonElement | null>(null);
+
+  // 当前章节可能被滚出可视区，切章节时把它滚回可见范围
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      activeChapterRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [currentChapterId, searchQuery]);
+
   const filteredChapters = useMemo(() => {
     if (!searchQuery.trim()) return chapters;
     const query = searchQuery.toLowerCase();
@@ -191,6 +201,7 @@ export function UnifiedToc({ chapters, currentChapterId, headings, flatHeadings,
               return (
                 <button
                   key={chapter.id}
+                  ref={isActive ? activeChapterRef : undefined}
                   onClick={() => {
                     if (!isActive) {
                       onSelectChapter(chapter);

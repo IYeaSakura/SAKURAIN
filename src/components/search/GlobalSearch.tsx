@@ -136,7 +136,7 @@ export function GlobalSearch() {
         .finally(() => {
           if (!cancelled) setSearching(false);
         });
-    }, 250);
+    }, 180);
 
     return () => {
       cancelled = true;

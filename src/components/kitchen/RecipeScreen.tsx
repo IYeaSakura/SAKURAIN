@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import RecipePage from '@/components/kitchen/RecipePage';
 import { fetchRecipe, fetchRecipes, type Recipe } from '@/lib/api/kitchen';
-import { InlineLoader } from '@/components/ui/page-loader';
+import { PageLoader } from '@/components/ui/page-loader';
 
 function resolveSlug(pathname: string | null, querySlug: string | null): string {
   if (querySlug) return querySlug;
@@ -68,11 +68,7 @@ export function RecipeScreen() {
   }, [slug]);
 
   if (loading) {
-    return (
-      <div className="flex min-h-[60vh] items-center justify-center">
-        <InlineLoader label="加载菜谱…" />
-      </div>
-    );
+    return <PageLoader variant="article" label="加载菜谱…" />;
   }
 
   if (error || !recipe) {

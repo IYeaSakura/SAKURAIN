@@ -60,12 +60,23 @@ function toSearchResult(item: ApiSearchItem): SearchResult {
   };
 }
 
+/** 内存缓存：命令面板里反复改关键词时不必每次重新过一遍存储层。 */
+const MEMORY_TTL = 60_000;
+const MEMORY_LIMIT = 60;
+const memory = new Map<string, { at: number; items: SearchResult[] }>();
+
 /**
  * 查后端搜索接口。失败时抛出，由调用方决定要不要回退到本地索引。
  */
 export async function fetchSearch(query: string, limit = 20): Promise<SearchResult[]> {
   const trimmed = query.trim();
   if (!trimmed) return [];
+
+  const cacheKey = `${trimmed}#${limit}`;
+  const hit = memory.get(cacheKey);
+  if (hit && Date.now() - hit.at < MEMORY_TTL) {
+    return hit.items;
+  }
 
   const url = `${API_BASE}/api/search?q=${encodeURIComponent(trimmed)}&limit=${limit}`;
   const payload = await cachedJson<ApiSearchResponse>(url, {
@@ -74,5 +85,12 @@ export async function fetchSearch(query: string, limit = 20): Promise<SearchResu
   });
 
   if (!payload || !Array.isArray(payload.items)) return [];
-  return payload.items.map(toSearchResult);
+  const results = payload.items.map(toSearchResult);
+
+  if (memory.size >= MEMORY_LIMIT) {
+    const oldest = memory.keys().next().value;
+    if (oldest) memory.delete(oldest);
+  }
+  memory.set(cacheKey, { at: Date.now(), items: results });
+  return results;
 }
