@@ -8,7 +8,8 @@
  * site.
  */
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Heart, MessageCircle, Smile, Meh, Frown, Calendar, BarChart3, Clock, Sparkles } from 'lucide-react';
 import type { NoteDifficulty } from '@/lib/content/notes';
@@ -51,6 +52,10 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const [selectedDifficulty, setSelectedDifficulty] = useState<NoteDifficulty | null>(null);
   const [loadedCount, setLoadedCount] = useState(NOTES_PER_LOAD);
+  const searchParams = useSearchParams();
+  const focusNote = searchParams?.get('note') ?? null;
+  const [focusedNote, setFocusedNote] = useState<string | null>(null);
+
   const [footerData, setFooterData] = useState<SiteData['footer'] | null>(initialFooter ?? null);
 
   useEffect(() => {
@@ -86,6 +91,32 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
     const unique = new Set(notes.map((note) => note.yearMonth));
     return Array.from(unique).sort((a, b) => (a < b ? 1 : -1));
   }, [notes]);
+
+  // 搜索结果会带 ?note=<slug>：先把能盛下它的那批加载出来，再滚过去并短暂高亮。
+  const focusTargetNote = useCallback(() => {
+    if (!focusNote || notes.length === 0) return false;
+    const index = notes.findIndex((note) => note.slug === focusNote || note.id === focusNote);
+    if (index < 0) return false;
+    const needed = Math.max(NOTES_PER_LOAD, Math.ceil((index + 1) / NOTES_PER_LOAD) * NOTES_PER_LOAD);
+    setLoadedCount((prev) => Math.max(prev, needed));
+    setFocusedNote(focusNote);
+    window.setTimeout(() => {
+      const node = document.getElementById(`note-${focusNote}`);
+      node?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      window.setTimeout(() => setFocusedNote(null), 2600);
+    }, 80);
+    return true;
+  }, [focusNote, notes]);
+
+  useEffect(() => {
+    if (!focusNote || notes.length === 0) return;
+    if (selectedMonth || selectedDifficulty) {
+      setSelectedMonth(null);
+      setSelectedDifficulty(null);
+      return;
+    }
+    focusTargetNote();
+  }, [focusNote, notes.length, selectedMonth, selectedDifficulty, focusTargetNote]);
 
   const filteredNotes = useMemo(() => {
     let result = notes;
@@ -385,14 +416,17 @@ export default function NotesPage({ initialNotes, initialFooter }: NotesPageProp
                       return (
                         <motion.div
                           key={note.id}
+                          id={`note-${note.slug}`}
                           initial={animationEnabled ? { opacity: 0, y: 12 } : undefined}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.3, delay: index * 0.05 }}
-                          className="border-2 p-4"
+                          className="border-2 p-4 transition-shadow duration-500"
                           style={{
-                            background: 'var(--bg-secondary)',
-                            borderColor: 'var(--border-subtle)',
-                            boxShadow: '3px 3px 0 var(--border-subtle)',
+                            background: focusedNote === note.slug ? 'var(--bg-tertiary)' : 'var(--bg-secondary)',
+                            borderColor: focusedNote === note.slug ? 'var(--accent-primary)' : 'var(--border-subtle)',
+                            boxShadow: focusedNote === note.slug
+                              ? '4px 4px 0 var(--accent-primary)'
+                              : '3px 3px 0 var(--border-subtle)',
                           }}
                         >
                           <div className="flex items-center justify-between mb-2">

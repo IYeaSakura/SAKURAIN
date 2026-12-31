@@ -18,7 +18,8 @@ const DIST = path.join(PROJECT_ROOT, 'dist');
 
 /** 构建产物里应当消失的路径（相对 dist/）。 */
 const TARGETS = [
-  'docs',
+  // 注意：'config'、'docs' 这种路径现在是路由产物（docs.html + docs/read.html），
+  // 不是内容副本，删了会让 /docs 与旧读页地址直接 404，所以不在清单里。
   'data/docs.json',
   'data/notes.json',
   'data/moments.json',

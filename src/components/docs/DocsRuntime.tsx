@@ -22,6 +22,13 @@ function parseSelection(pathname: string, search: URLSearchParams): Selection {
     .split('/')
     .filter(Boolean)
     .map((segment) => decodeURIComponent(segment));
+  if (segments[0] === 'doc') {
+    return {
+      categoryId: search.get('category') ?? undefined,
+      itemId: search.get('item') ?? undefined,
+      chapterId: search.get('chapter') ?? undefined,
+    };
+  }
   if (segments[0] !== 'docs') return {};
   if (segments[1] === 'read') {
     return {

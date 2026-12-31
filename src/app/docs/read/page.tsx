@@ -1,16 +1,13 @@
-import type { Metadata } from "next";
-import { Suspense } from "react";
-import DocsRuntime from "@/components/docs/DocsRuntime";
+'use client';
 
-export const metadata: Metadata = {
-  title: "Documentation — SAKURAIN",
-  description: "Technical documentation and learning notes.",
-};
+import { useEffect } from 'react';
 
-export default function Page() {
-  return (
-    <Suspense fallback={null}>
-      <DocsRuntime />
-    </Suspense>
-  );
+/**
+ * 旧读页地址的兼容壳：把 /docs/read?category=&item=&chapter= 转到 /doc。
+ */
+export default function LegacyDocRead() {
+  useEffect(() => {
+    window.location.replace(`/doc${window.location.search}`);
+  }, []);
+  return null;
 }
