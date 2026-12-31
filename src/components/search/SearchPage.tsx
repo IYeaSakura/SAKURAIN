@@ -228,9 +228,9 @@ export default function SearchPage() {
         {!loading && results.length > 0 && (
           <>
             <p className="mb-4 text-xs" style={{ color: 'var(--text-muted)' }}>
-              {tReplace('searchPage.resultsFor', { q: submitted })}
+              {tReplace(t.searchPage.resultsFor, { q: submitted })}
               <span aria-hidden="true"> · </span>
-              {tReplace('searchPage.count', { n: String(results.length) })}
+              {tReplace(t.searchPage.count, { n: String(results.length) })}
             </p>
             {GROUP_ORDER.filter((type) => groups[type].length > 0).map((type) => (
               <section key={type} className="mb-7">
