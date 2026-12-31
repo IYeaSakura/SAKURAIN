@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Search, X, Loader2 } from 'lucide-react';
 import type { SearchResult } from '../hooks';
+import { Spinner } from '@/components/ui/spinner';
 
 interface DocSearchProps {
   onSearch: (query: string) => SearchResult[];
@@ -145,7 +146,7 @@ export function DocSearch({ onSearch, onSelectResult, placeholder = '搜索本�
               autoFocus
             />
             {isSearching ? (
-              <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--text-muted)' }} />
+              <Spinner size={4} />
             ) : query ? (
               <button 
                 onClick={() => { setQuery(''); inputRef.current?.focus(); }}

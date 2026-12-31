@@ -13,6 +13,7 @@ const CodeBlock = dynamic(() => import('./CodeBlock').then((m) => m.CodeBlock));
 const PlantUML = dynamic(() => import('./PlantUML').then((m) => m.PlantUML));
 import { extractTextFromChildren, generateHeadingId, splitContentByHeadings } from '@/components/docs/utils';
 import '@/styles/code-block.css';
+import { Spinner } from '@/components/ui/spinner';
 
 // 注意：不要再通过 components 映射 `math` 标签——rehype-katex 输出的 KaTeX HTML 中，
 // 视觉隐藏的 .katex-mathml 子树以原生 <math> 元素为根；用自定义组件覆盖 `math` 会
@@ -136,7 +137,7 @@ const contentOnlyComponents = {
 // Chunk-level suspense fallback. 只占正文里的一小块，绝不整页接管。
 const ChunkFallback = () => (
   <div className="py-4" style={{ color: 'var(--text-muted)' }}>
-    <div className="w-4 h-4 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--accent-primary)' }} />
+    <Spinner size={5} />
   </div>
 );
 

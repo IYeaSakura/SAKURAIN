@@ -2,6 +2,7 @@
 
 import { memo, useEffect, useState } from 'react';
 import { useNavigation, useTranslation } from '@/hooks';
+import { useGlobalSearch } from '@/components/search';
 import { SITE_META } from '@/config/site-meta';
 import { API_BASE, APP_VERSION } from '@/config/version';
 import type { SiteData } from '@/types';
@@ -14,6 +15,7 @@ export const Footer = memo(function Footer({ data: _data }: FooterProps) {
   const currentYear = new Date().getFullYear();
   const { navigateTo } = useNavigation();
   const { t, locale } = useTranslation();
+  const { open: openSearch } = useGlobalSearch();
 
   // 后端版本号从 /api/health 拿：拉不到就只显示前端版本，不占位、不报错。
   const [apiVersion, setApiVersion] = useState<string | null>(null);
@@ -53,7 +55,7 @@ export const Footer = memo(function Footer({ data: _data }: FooterProps) {
         <div className="ff-footer-right">
           <nav className="ff-footer-nav" aria-label={locale === 'zh' ? '页脚导航' : 'Footer navigation'}>
             <button type="button" onClick={() => navigateTo('/docs')}>{t.footer.docs}</button>
-            <button type="button" onClick={() => navigateTo('/search')}>{t.searchPage.title}</button>
+            <button type="button" onClick={openSearch}>{t.searchPage.title}</button>
             <button type="button" onClick={() => navigateTo('/algo-viz')}>{t.footer.algoViz}</button>
             <button type="button" onClick={() => navigateTo('/friends')}>{t.nav.friends}</button>
           </nav>

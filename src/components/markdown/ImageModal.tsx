@@ -14,6 +14,7 @@ import {
 
 import { useImagePreview } from '@/contexts/ImagePreviewContext';
 import { optimizedImageUrl, originalImageUrl } from '@/lib/image';
+import { Spinner } from '@/components/ui/spinner';
 
 interface ImageModalProps {
   /** 原图地址。 */
@@ -287,7 +288,7 @@ export function ImageModal({ imageUrl, previewUrl, alt = '', onClose }: ImageMod
           }`}
         >
           {showOriginal && !originalLoaded ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <Spinner size={4} />
           ) : (
             <ImageIcon className="h-4 w-4" />
           )}

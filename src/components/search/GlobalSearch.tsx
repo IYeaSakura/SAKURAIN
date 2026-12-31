@@ -26,6 +26,7 @@ import { useAnimationEnabled, useNavigation, useTranslation } from '@/hooks';
 import type { SearchDocumentType, SearchResult } from '@/lib/search';
 import { fetchSearch } from '@/lib/api/search';
 import { useGlobalSearch } from './SearchProvider';
+import { Spinner } from '@/components/ui/spinner';
 
 const TYPE_ICONS: Record<SearchDocumentType, typeof FileText> = {
   post: FileText,
@@ -299,7 +300,7 @@ export function GlobalSearch() {
             {matchMode === 'fuzzy' ? t.widgets.searchFuzzy : t.widgets.searchExact}
           </button>
           {searching ? (
-            <Loader2 className="w-4 h-4 animate-spin shrink-0" style={{ color: 'var(--text-muted)' }} />
+            <Spinner size={4} />
           ) : query ? (
             <button
               onClick={() => {
@@ -330,8 +331,9 @@ export function GlobalSearch() {
         <div ref={listRef} className="max-h-[60vh] overflow-y-auto">
           {searching && !remoteResults.length ? (
             <div className="px-4 py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
-              <Loader2 className="w-5 h-5 animate-spin mx-auto mb-2" />
-              {locale === 'zh' ? '正在搜索…' : 'Searching…'}
+              <span className="flex justify-center">
+                <Spinner size={5} label={locale === 'zh' ? '正在搜索…' : 'Searching…'} />
+              </span>
             </div>
           ) : !query.trim() ? (
             <div className="px-4 py-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>

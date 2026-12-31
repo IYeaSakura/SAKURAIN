@@ -31,6 +31,7 @@ import {
   type StylePresetId,
 } from '@/config/style-presets';
 import { Footer } from '@/components/sections/Footer';
+import { SkeletonBlock } from '@/components/ui/skeleton';
 
 function IntensitySlider({
   label,
@@ -266,11 +267,9 @@ export default function SettingsPage() {
     return (
       <div className="min-h-screen">
         <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-32 pb-12">
-          <div className="h-8 w-32 bg-[var(--bg-tertiary)] border-2 border-[var(--border-subtle)] animate-pulse mb-8" />
-          <div className="space-y-4">
-            <div className="h-32 bg-[var(--bg-secondary)] border-2 border-[var(--border-subtle)] animate-pulse" />
-            <div className="h-32 bg-[var(--bg-secondary)] border-2 border-[var(--border-subtle)] animate-pulse" />
-          </div>
+          <SkeletonBlock className="mb-8 h-8 w-32" />
+          <SkeletonBlock className="mb-6 h-32" style={{ animationDelay: '90ms' }} />
+          <SkeletonBlock className="h-32" style={{ animationDelay: '180ms' }} />
         </main>
       </div>
     );

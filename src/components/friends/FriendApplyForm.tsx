@@ -16,6 +16,7 @@ import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, CheckCircle2, AlertCircle, Send, Loader2, Info } from 'lucide-react';
 import { useTranslation } from '@/hooks';
+import { Spinner } from '@/components/ui/spinner';
 
 const DEFAULT_API = 'https://api.sakurain.net';
 
@@ -531,7 +532,7 @@ export default function FriendApplyForm({
             }}
           >
             {state.status === 'submitting' ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <Spinner size={4} />
             ) : (
               <Send className="h-4 w-4" />
             )}

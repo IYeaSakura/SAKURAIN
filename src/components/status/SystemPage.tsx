@@ -18,6 +18,7 @@ import { useTranslation } from '@/hooks';
 import { AreaChart, Heatmap, Meter, Sparkline, StatusBars } from '@/components/status/charts';
 
 import '@/components/status/status.css';
+import { PageLoader } from '@/components/ui/page-loader';
 
 function formatNumber(value: number): string {
   if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
@@ -99,14 +100,7 @@ export default function SystemPage() {
   const healthyServices = data?.services.filter((service) => service.ok).length ?? 0;
 
   if (loading && !data) {
-    return (
-      <main className="st-page">
-        <div className="st-loading">
-          <span className="st-loading-dot" />
-          {copy.loading}
-        </div>
-      </main>
-    );
+    return <PageLoader label={copy.loading} />;
   }
 
   if (error && !data) {

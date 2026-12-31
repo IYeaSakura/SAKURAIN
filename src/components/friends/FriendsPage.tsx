@@ -1979,16 +1979,16 @@ const FriendDetailModal = memo(function FriendDetailModal({
                 {[0, 1, 2, 3, 4].map((row) => (
                   <div key={row} className="flex items-start gap-3">
                     <span
-                      className="mt-1 h-3 w-4 animate-pulse"
+                      className="loader-line mt-1 h-3 w-4"
                       style={{ background: 'var(--bg-tertiary)' }}
                     />
                     <div className="flex-1 space-y-2">
                       <div
-                        className="h-3 w-full animate-pulse"
+                        className="loader-line h-3 w-full"
                         style={{ background: 'var(--bg-tertiary)', animationDelay: `${row * 80}ms` }}
                       />
                       <div
-                        className="h-2 w-16 animate-pulse"
+                        className="loader-line h-2 w-16"
                         style={{ background: 'var(--bg-tertiary)', animationDelay: `${row * 80}ms` }}
                       />
                     </div>

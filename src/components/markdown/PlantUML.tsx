@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { ImageModal } from './ImageModal';
+import { Spinner } from '@/components/ui/spinner';
 
 // PlantUML Renderer Component
 export const PlantUML = ({ code }: { code: string }) => {
@@ -33,7 +34,16 @@ export const PlantUML = ({ code }: { code: string }) => {
     render();
   }, [code, imageUrl]);
 
-  if (loading) return <div className="flex items-center justify-center p-8 rounded-lg" style={{ background: 'var(--bg-secondary)' }}><div className="w-6 h-6 border-2 border-t-transparent rounded-full animate-spin" style={{ borderColor: 'var(--accent-primary)' }} /><span className="ml-3" style={{ color: 'var(--text-secondary)' }}>渲染图表...</span></div>;
+  if (loading)
+    return (
+      <div
+        className="flex items-center justify-center gap-3 rounded-lg p-8"
+        style={{ background: 'var(--bg-secondary)' }}
+      >
+        <Spinner size={6} />
+        <span style={{ color: 'var(--text-secondary)' }}>渲染图表...</span>
+      </div>
+    );
   if (error || !imageUrl) return <div className="p-4 rounded-lg border text-center" style={{ background: 'rgba(239,68,68,0.1)', color: '#ef4444', borderColor: 'rgba(239,68,68,0.2)' }}><div className="font-medium mb-2">PlantUML 渲染失败</div></div>;
 
   return (

@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { Footer } from '@/components/sections/Footer';
 import { fetchFeedEntries } from '@/lib/api/feed';
+import { SkeletonGrid } from '@/components/ui/skeleton';
 import type { FeedEntriesPage, FeedEntry } from '@/lib/api/feed';
 import { fetchSiteData } from '@/lib/api/site';
 import { useTranslation } from '@/hooks';
@@ -119,17 +120,7 @@ function EntryCard({ entry, locale }: { entry: FeedEntry; locale: 'zh' | 'en' })
 }
 
 function Skeleton() {
-  return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {Array.from({ length: PAGE_SIZE }).map((_, index) => (
-        <div
-          key={index}
-          className="flex h-56 animate-pulse flex-col gap-3 p-5"
-          style={{ border: BORDER, background: 'var(--bg-secondary)' }}
-        />
-      ))}
-    </div>
-  );
+  return <SkeletonGrid count={PAGE_SIZE} />;
 }
 
 export default function FriendsCircle() {
