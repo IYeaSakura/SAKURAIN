@@ -5,6 +5,7 @@ import * as Cesium from 'cesium';
 import 'cesium/Build/Cesium/Widgets/widgets.css';
 import { usePrefersReducedMotion } from '@/lib/performance';
 import { useTranslation } from '@/hooks';
+import { API_BASE } from '@/config/version';
 import { DanmakuSatellite } from './DanmakuSatellite';
 
 // Major international trade cities used as data points on the globe
@@ -156,9 +157,9 @@ export function CesiumGlobe({ isDark }: CesiumGlobeProps) {
     if (!containerRef.current) return;
 
     try {
-      // Cesium static runtime assets live under public/cesium/ (ignored by git).
-      // Copy them from node_modules/cesium/Build/Cesium if the directory is missing.
-      (window as Window & { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL = '/cesium/';
+      // 运行时资源放在 API 服务的 /static/cesium 下，主站构建产物不再带这 7.8MB。
+      // Cesium 加载跨域 Worker 时会退化成 blob + importScripts，后端已放开 CORS。
+      (window as Window & { CESIUM_BASE_URL?: string }).CESIUM_BASE_URL = `${API_BASE}/static/cesium/`;
       // Ion token is injected via environment variables. Imagery actually uses
       // Amap tiles; the token only serves as a fallback for internal Cesium assets.
       const ionToken = process.env.NEXT_PUBLIC_CESIUM_ION_TOKEN;
