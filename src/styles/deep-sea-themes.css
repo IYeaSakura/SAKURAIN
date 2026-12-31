@@ -1079,3 +1079,26 @@ html[data-preset="default"] :is(.ff-notes, .ff-friends, .ff-kitchen) [style*="bo
 html[data-preset="default"] .ff-notes .p-4.border-2 {
   border-radius: 12px !important;
 }
+
+/* ============================================================
+   浅色修正 —— 上面那套渐变、网格和噪点是为深色调的，
+   直接套到浅色会把整页压成一片灰。这里只保留纸面底色。
+   ============================================================ */
+html[data-theme="light"][data-preset="default"] {
+  --ds-bg-1: color-mix(in srgb, var(--bg-primary) 90%, #fff);
+  --ds-bg-2: color-mix(in srgb, var(--bg-primary) 80%, #fff);
+  --ds-ring-dark: color-mix(in srgb, var(--bg-primary) 96%, #fff);
+}
+
+html[data-theme="light"][data-preset="default"] body {
+  background: var(--bg-primary) !important;
+}
+
+html[data-theme="light"][data-preset="default"] body::before {
+  background-image: none !important;
+  opacity: 0 !important;
+}
+
+html[data-theme="light"][data-preset="default"] body::after {
+  opacity: 0.015 !important;
+}
