@@ -4,6 +4,10 @@
   "nodeVersion": "20.18.0",
   "rewrites": [
     {
+      "source": "/doc",
+      "destination": "/docs"
+    },
+    {
       "source": "/blog/:slug",
       "destination": "/blog/read"
     },
