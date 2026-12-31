@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import ClientEffects from "@/components/ClientEffects";
-import { SearchProvider, GlobalSearch } from "@/components/search";
+import { SearchProvider, LazyGlobalSearch } from "@/components/search";
 import { ThemePresetSync } from "@/components/ThemePresetSync";
 import { StylePresetProvider } from "@/contexts/StylePresetContext";
 import { SettingsProvider } from "@/contexts/SettingsContext";
@@ -158,7 +158,7 @@ export default function RootLayout({
               <ThemePresetSync />
               <SearchProvider>
                 <ClientEffects>{children}</ClientEffects>
-                <GlobalSearch />
+                <LazyGlobalSearch />
               </SearchProvider>
             </StylePresetProvider>
           </SettingsProvider>
