@@ -914,6 +914,12 @@ export interface Dictionary {
     kpiServices: string;
     requestsTitle: string;
     requestsCaption: string;
+    rangeLabel: string;
+    range1h: string;
+    range24h: string;
+    range7d: string;
+    current: string;
+    windowStats: string;
     resourcesTitle: string;
     cpu: string;
     memory: string;

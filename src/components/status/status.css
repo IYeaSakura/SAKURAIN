@@ -816,3 +816,58 @@ html {
     gap: 0.4rem;
   }
 }
+
+/* 时间窗口切换：与刷新按钮同一视觉层级，选中态用强调色描边 */
+.st-range {
+  display: inline-flex;
+  border: 1px solid var(--ff-line);
+}
+
+.st-range button {
+  padding: 0.5rem 0.7rem;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.st-range button + button {
+  border-left: 1px solid var(--ff-line);
+}
+
+.st-range button:hover {
+  color: var(--text-primary);
+}
+
+.st-range button.is-active {
+  background: color-mix(in srgb, var(--accent-primary) 12%, transparent);
+  color: var(--accent-primary);
+}
+
+.st-spark-stats {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.04em;
+}
+
+.st-spark-stats small {
+  margin-left: 0.2rem;
+  opacity: 0.7;
+}
+
+@media (max-width: 640px) {
+  .st-header-side {
+    flex-wrap: wrap;
+  }
+  .st-range button {
+    padding: 0.42rem 0.55rem;
+    font-size: 0.625rem;
+  }
+}

@@ -6,6 +6,13 @@ export interface StatusPoint {
   v: number;
 }
 
+export interface StatusStats {
+  avg: number;
+  max: number;
+  min: number;
+  last: number;
+}
+
 export interface StatusContainer {
   id: string;
   name: string;
@@ -50,6 +57,8 @@ export interface StatusPayload {
   errorPaths: Record<string, number>;
   topPaths: { path: string; count: number; avgMs: number; maxMs: number }[];
   totals: { requests: number; errors: number; errorRate: number };
+  stats?: Record<keyof StatusPayload['series'], StatusStats>;
+  stepMinutes?: number;
   services: StatusService[];
   containers: { available: boolean; items: StatusContainer[] };
   git: {
@@ -80,8 +89,8 @@ function isStatusPayload(value: unknown): value is StatusPayload {
  * 后端每 30 秒重算一次快照，前端只管读；本地缓存压到 10 秒，
  * 这样点「刷新」时基本能拿到新快照，又不会在连续交互里反复打接口。
  */
-export async function fetchStatus(): Promise<StatusPayload> {
-  return cachedJson<StatusPayload>(`${API_BASE}/api/system`, {
+export async function fetchStatus(hours = 24): Promise<StatusPayload> {
+  return cachedJson<StatusPayload>(`${API_BASE}/api/system?hours=${hours}`, {
     ttl: 10_000,
     validate: isStatusPayload,
   });

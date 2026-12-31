@@ -56,16 +56,24 @@ function averageLatency(points: StatusPoint[]): number {
   return points.reduce((sum, point) => sum + point.v, 0) / points.length;
 }
 
+/** 三个固定窗口。后端只接受 1 / 24 / 168。 */
+const RANGE_OPTIONS = [
+  { value: 1, key: 'range1h' },
+  { value: 24, key: 'range24h' },
+  { value: 168, key: 'range7d' },
+] as const;
+
 export default function SystemPage() {
   const { t } = useTranslation();
   const copy = t.status;
   const [data, setData] = useState<StatusPayload | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [range, setRange] = useState<24 | 1 | 168>(24);
 
   const load = useCallback(async () => {
     try {
-      const payload = await fetchStatus();
+      const payload = await fetchStatus(range);
       setData(payload);
       setError(false);
     } catch {
@@ -73,7 +81,7 @@ export default function SystemPage() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [range]);
 
   useEffect(() => {
     void load();
@@ -130,6 +138,18 @@ export default function SystemPage() {
           <p className="st-sub">{copy.subtitle}</p>
         </div>
         <div className="st-header-side">
+          <div className="st-range" role="group" aria-label={copy.rangeLabel}>
+            {RANGE_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={range === option.value ? 'is-active' : undefined}
+                onClick={() => setRange(option.value)}
+              >
+                {copy[option.key]}
+              </button>
+            ))}
+          </div>
           <button type="button" className="st-refresh" onClick={() => void load()}>
             {copy.refresh}
           </button>
@@ -251,6 +271,7 @@ export default function SystemPage() {
           value={`${(data.system.cpu_busy_percent ?? 0).toFixed(1)}`}
           unit="%"
           data={data.series.cpu}
+          stats={data.stats?.cpu}
           accent="var(--accent-primary)"
         />
         <Sparkline
@@ -258,6 +279,7 @@ export default function SystemPage() {
           value={memTotal ? `${((memUsed / memTotal) * 100).toFixed(0)}` : '—'}
           unit="%"
           data={data.series.memory}
+          stats={data.stats?.memory}
           accent="var(--accent-secondary)"
         />
         <Sparkline
@@ -265,12 +287,14 @@ export default function SystemPage() {
           value={`${(data.system.net_rx_mb ?? 0).toFixed(0)}`}
           unit="MB"
           data={data.series.rx}
+          stats={data.stats?.rx}
         />
         <Sparkline
           label={`${copy.network} ↑`}
           value={`${(data.system.net_tx_mb ?? 0).toFixed(0)}`}
           unit="MB"
           data={data.series.tx}
+          stats={data.stats?.tx}
           accent="var(--accent-secondary)"
         />
       </section>

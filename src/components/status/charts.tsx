@@ -150,6 +150,7 @@ export function Sparkline({
   label,
   value,
   unit = '',
+  stats,
 }: {
   data: SeriesPoint[];
   accent?: string;
@@ -157,6 +158,7 @@ export function Sparkline({
   label: string;
   value: string;
   unit?: string;
+  stats?: { avg: number; max: number };
 }) {
   const path = toPath(data, false);
   return (
@@ -185,6 +187,12 @@ export function Sparkline({
           <div className="st-chart-empty">采样中</div>
         )}
       </div>
+      {stats ? (
+        <p className="st-spark-stats">
+          {stats.avg.toFixed(1)} / {stats.max.toFixed(1)}
+          <small>{unit}</small>
+        </p>
+      ) : null}
     </div>
   );
 }
