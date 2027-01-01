@@ -18,7 +18,6 @@ import type {
   TerminalDanmaku,
   TerminalComment,
 } from './types';
-import { generateAuthHeaders } from '@/lib/api-auth';
 
 let commandId = 0;
 let previousCwd = '/';
@@ -1607,7 +1606,6 @@ const commands: TerminalCommand[] = [
             headers: {
               'Content-Type': 'application/json',
               Accept: 'application/json',
-              ...(await generateAuthHeaders()),
             },
             body: JSON.stringify(payload),
           });

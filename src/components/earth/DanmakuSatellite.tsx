@@ -4,7 +4,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Send, X, AlertCircle, Orbit, Eye, EyeOff, Satellite, Type, Globe, FileText, Maximize2, Clock } from 'lucide-react';
 import * as Cesium from 'cesium';
 import ReactMarkdown from 'react-markdown';
-import { generateAuthHeaders } from '@/lib/api-auth';
 import { useTranslation } from '@/hooks';
 import { API_BASE } from '@/config/version';
 
@@ -326,7 +325,6 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          ...await generateAuthHeaders(),
         },
         body: JSON.stringify({
           ...newDanmaku,
@@ -358,28 +356,6 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
       setIsLoading(false);
     }
   }, [selectedOrbit, generateOrbitParams, markdownText, t, tReplace]);
-
-  const deleteDanmaku = useCallback(async (id: string) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/delete`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          ...await generateAuthHeaders(),
-        },
-        body: JSON.stringify({ id }),
-      });
-
-      if (response.ok) {
-        setDanmakus(prev => prev.filter(d => d.id !== id));
-      }
-    } catch (error) {
-      if (process.env.NODE_ENV === 'development') {
-        console.warn('[Danmaku] Failed to delete danmaku:', error);
-      }
-    }
-  }, []);
 
   const handleSend = useCallback(() => {
     if (inputText.trim() && !isLoading) {
@@ -656,7 +632,6 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
     };
   }, [viewer, danmakus, beidouSatellites, showBeidou, showText, showSatellite, showOrbitLine, showAll]);
 
-  const myDanmakus = danmakus.filter(d => d.userId === userId.current);
 
   return (
     // Move to top-left to avoid covering bottom-left data
@@ -849,7 +824,6 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
                 return filteredDanmakus
                   .sort((a, b) => b.timestamp - a.timestamp)
                   .map((danmaku) => {
-                    const isOwnDanmaku = danmaku.userId === userId.current;
                     return (
                       <div
                         key={danmaku.id}
@@ -879,18 +853,6 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
                             {formatDanmakuTime(danmaku.timestamp, locale)}
                           </span>
                         </button>
-                        {isOwnDanmaku && (
-                          <button
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              deleteDanmaku(danmaku.id);
-                            }}
-                            className="p-1 rounded hover:bg-red-500/20 transition-colors flex-shrink-0"
-                            title={t.earth.deleteDanmaku}
-                          >
-                            <X className="w-3 h-3 text-red-400" />
-                          </button>
-                        )}
                       </div>
                     );
                   });
@@ -1199,35 +1161,6 @@ export function DanmakuSatellite({ viewer, setIsRotationPaused }: DanmakuSatelli
               <span>{tReplace(t.earth.quotaPerHour, { count: remainingQuota.perHour })}</span>
             </div>
 
-            {myDanmakus.length > 0 && (
-              <div className="mt-2 pt-2 border-t" style={{ borderColor: 'rgba(96, 165, 250, 0.2)' }}>
-                <div className="text-xs text-gray-400 mb-2">我的弹幕 (可删除)</div>
-                <div className="flex flex-col gap-1 max-h-32 overflow-y-auto">
-                  {myDanmakus.map(danmaku => (
-                    <div
-                      key={danmaku.id}
-                      className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-md text-sm"
-                      style={{
-                        background: 'rgba(96, 165, 250, 0.1)',
-                        border: '1px solid rgba(96, 165, 250, 0.2)',
-                      }}
-                    >
-                      <span className="flex-1 truncate" style={{ color: danmaku.color }}>
-                        [{t.earth.orbitParams.orbitTypes[danmaku.orbitType || 'medium']}] {danmaku.text}
-                      </span>
-                      <button
-                        onClick={() => deleteDanmaku(danmaku.id)}
-                        className="p-1 rounded hover:bg-red-500/20 transition-colors"
-                        style={{ color: '#ef4444' }}
-                        title={t.earth.delete}
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
           </div>
         )}
       </div>

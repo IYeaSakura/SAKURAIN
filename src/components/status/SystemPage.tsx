@@ -192,7 +192,7 @@ export default function SystemPage() {
         />
         <Kpi
           label={copy.kpiContainers}
-          value={`${runningCount}/${containers.length || '—'}`}
+          value={data.restricted ? '—' : `${runningCount}/${containers.length || '—'}`}
           hint={copy.state}
         />
         <Kpi
@@ -223,7 +223,7 @@ export default function SystemPage() {
         <div className="st-panel">
           <div className="st-panel-head">
             <h3>{copy.resourcesTitle}</h3>
-            <span className="st-panel-meta">{copy.host} {data.host.hostname}</span>
+            <span className="st-panel-meta">{copy.host} {data.host.hostname || '—'}</span>
           </div>
           <div className="st-meters">
             <Meter
@@ -337,7 +337,7 @@ export default function SystemPage() {
                 <span className="st-dot" />
                 <div className="st-service-body">
                   <strong>{service.name}</strong>
-                  <small>{service.url.replace(/^https?:\/\//, '')}</small>
+                  {service.url ? <small>{service.url.replace(/^https?:\/\//, '')}</small> : null}
                 </div>
                 <div className="st-service-meta">
                   <b>{service.ok ? `${service.latencyMs.toFixed(0)}ms` : '—'}</b>
@@ -349,6 +349,7 @@ export default function SystemPage() {
         </div>
       </section>
 
+      {!data.restricted && (
       <section className="st-panel">
         <div className="st-panel-head">
           <h3>{copy.containers}</h3>
@@ -389,6 +390,7 @@ export default function SystemPage() {
           </div>
         )}
       </section>
+      )}
 
       <section className="st-grid-two">
         <div className="st-panel">
@@ -398,10 +400,10 @@ export default function SystemPage() {
               {data.git.total} {copy.commits} · {data.git.activeDays} {copy.activeDays}
             </span>
           </div>
-          <Heatmap days={data.git.heatmap} />
+          {!data.restricted && <Heatmap days={data.git.heatmap} />}
         </div>
 
-        <div className="st-panel">
+        {!data.restricted && <div className="st-panel">
           <div className="st-panel-head">
             <h3>{copy.recentCommits}</h3>
           </div>
@@ -415,12 +417,12 @@ export default function SystemPage() {
             ))}
             {data.git.recent.length === 0 && <li className="st-empty-cell">{copy.noData}</li>}
           </ul>
-        </div>
+        </div>}
       </section>
 
       <footer className="st-foot">
         <span>
-          {data.host.hostname} · {data.host.timezone} · Python {data.host.python}
+          {data.host.hostname || '—'} · {data.host.timezone} · Python {data.host.python}
         </span>
         <span>
           {copy.retention} {data.retentionDays} {copy.days}

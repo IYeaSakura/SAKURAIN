@@ -29,7 +29,7 @@ export interface StatusContainer {
 
 export interface StatusService {
   name: string;
-  url: string;
+  url?: string;
   status: number;
   latencyMs: number;
   ok: boolean;
@@ -37,6 +37,8 @@ export interface StatusService {
 }
 
 export interface StatusPayload {
+  /** 公开快照：主机名、容器明细、提交标题被后端隐去。 */
+  restricted?: boolean;
   generatedAt: string;
   version: string;
   uptimeSeconds: number;
