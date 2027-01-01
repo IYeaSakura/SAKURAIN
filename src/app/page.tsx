@@ -4,7 +4,6 @@ import HomePageLoader from '@/components/HomePageLoader';
 import type { BlogPost } from '@/components/blog/types';
 import type { SiteData } from '@/types';
 import { fetchApiJson, readPublicJson } from '@/lib/build-data';
-import type { Note } from '@/lib/content/notes';
 
 /**
  * 首页 —— 服务端外壳。
@@ -19,8 +18,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const [notesPayload, siteData, articles] = await Promise.all([
-    readPublicJson<{ notes: Note[] }>('notes.json'),
+  const [siteData, articles] = await Promise.all([
     readPublicJson<SiteData>('site-data.json'),
     fetchApiJson<{ articles: BlogPost[] }>('/api/articles'),
   ]);

@@ -14,7 +14,7 @@ interface CachedImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, 'sr
   eager?: boolean;
 }
 
-export function CachedImage({ src, eager = false, onError, ...rest }: CachedImageProps) {
+export function CachedImage({ src, alt = '', eager = false, onError, ...rest }: CachedImageProps) {
   const [visible, setVisible] = useState(eager);
   const [resolved, setResolved] = useState<string | null>(() => getCachedImageUrl(src) ?? null);
   const [failed, setFailed] = useState(false);
@@ -65,6 +65,7 @@ export function CachedImage({ src, eager = false, onError, ...rest }: CachedImag
   return (
     <img
       ref={imgRef}
+      alt={alt}
       src={finalSrc}
       onError={(event) => {
         if (!failed && src) {

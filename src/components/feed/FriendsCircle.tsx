@@ -80,7 +80,6 @@ function EntryCard({ entry, locale }: { entry: FeedEntry; locale: 'zh' | 'en' })
     >
       <div className="flex items-center gap-2 text-[12px]" style={{ color: 'var(--text-muted)' }}>
         {entry.sourceIcon ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img src={entry.sourceIcon} alt="" className="h-4 w-4 rounded-sm object-cover" />
         ) : (
           <span

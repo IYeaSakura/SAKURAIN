@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, AlertCircle, Send, Loader2, Info } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, AlertCircle, Send, Info } from 'lucide-react';
 import { useTranslation } from '@/hooks';
 import { Spinner } from '@/components/ui/spinner';
 

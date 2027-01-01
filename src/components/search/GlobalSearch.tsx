@@ -18,7 +18,6 @@ import {
   Heart,
   Briefcase,
   Layout,
-  Loader2,
   CornerDownLeft,
   UtensilsCrossed,
 } from 'lucide-react';

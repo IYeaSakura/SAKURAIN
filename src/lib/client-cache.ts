@@ -94,15 +94,6 @@ function writePersisted<T>(key: string, record: CacheRecord<T>): void {
   }
 }
 
-function removePersisted(key: string): void {
-  if (!canUseStorage()) return;
-  try {
-    window.localStorage.removeItem(storageKey(key));
-  } catch {
-    /* ignore */
-  }
-}
-
 function getRecord<T>(key: string, persist: boolean): CacheRecord<T> | null {
   const fromMemory = memory.get(key) as CacheRecord<T> | undefined;
   if (fromMemory) return fromMemory;

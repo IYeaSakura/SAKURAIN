@@ -1,14 +1,14 @@
 'use client';
 
-import { useMemo, memo } from 'react';
+import { useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BookOpen, Briefcase, Code, Search, Rocket, GraduationCap, Folder, ChevronRight, BookMarked, FileText, Layers } from 'lucide-react';
+import { BookOpen, Briefcase, Code, Search, Rocket, GraduationCap, Folder, ChevronRight } from 'lucide-react';
 import type { LucideProps } from 'lucide-react';
 import { Footer } from '@/components/sections/Footer';
 import { ReadoutStrip } from '@/components/ui/ReadoutStrip';
-import { useAnimationEnabled, useTranslation } from '@/hooks';
+import { useTranslation } from '@/hooks';
 import { deploymentConfig } from '@/config/deployment-config';
 import { DocListView } from './components/DocListView';
 import { SeriesDetailView } from './components/SeriesDetailView';

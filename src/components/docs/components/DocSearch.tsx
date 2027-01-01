@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Search, X, Loader2 } from 'lucide-react';
+import { Search, X } from 'lucide-react';
 import type { SearchResult } from '../hooks';
 import { Spinner } from '@/components/ui/spinner';
 

@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import {
   Download,
   Image as ImageIcon,
-  Loader2,
   RotateCcw,
   X,
   ZoomIn,

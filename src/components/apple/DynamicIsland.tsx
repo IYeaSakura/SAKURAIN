@@ -25,7 +25,6 @@ import {
   Moon,
   Home,
   BookOpen,
-  MessageSquare,
   Activity,
   Users,
   User,
