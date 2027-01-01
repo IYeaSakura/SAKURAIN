@@ -72,7 +72,7 @@ export interface StatusPayload {
   host: { hostname: string; timezone: string; python: string };
 }
 
-function isStatusPayload(value: unknown): value is StatusPayload {
+export function isStatusPayload(value: unknown): value is StatusPayload {
   if (!value || typeof value !== 'object') return false;
   const data = value as Partial<StatusPayload>;
   return (

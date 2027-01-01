@@ -19,10 +19,16 @@ const DIST = process.argv.includes('--dist')
   : 'dist';
 const BASELINE = '.bundle-baseline.json';
 const AS_JSON = process.argv.includes('--json');
+const CHECK = process.argv.includes('--check');
 /** 单个异步 chunk 超过这个体积就在报告里标红 */
 const ASYNC_WARN_KB = 250;
 /** 首屏 gzip 总量超过这个数就标红 */
 const ENTRY_WARN_KB = 300;
+/** 首屏硬预算：超了 CI 直接失败 */
+const ENTRY_MAX_KB = 300;
+/** Cesium 是 /globe 的按需 chunk，单独放行；其余异步 chunk 硬预算 300KB */
+const ASYNC_MAX_KB = 300;
+const CESIUM_MAX_KB = 1100;
 
 /** 关键字 → 归属，用来把匿名 chunk 认回具体库 */
 const SIGNATURES = [
@@ -116,6 +122,23 @@ const baseline = loadBaseline();
 const prev = baseline && baseline.date ? baseline : null;
 
 const kb = (n) => `${Math.round(n / 1024)}KB`;
+const violations = [];
+if (entryGzip > ENTRY_MAX_KB * 1024) {
+  violations.push(`entry JS ${kb(entryGzip)} 超过 ${ENTRY_MAX_KB}KB`);
+}
+for (const chunk of bigChunks) {
+  const limit = chunk.guess.startsWith('Cesium') ? CESIUM_MAX_KB : ASYNC_MAX_KB;
+  if (chunk.gzip > limit * 1024) {
+    violations.push(`${chunk.path} ${kb(chunk.gzip)} 超过 ${limit}KB（${chunk.guess}）`);
+  }
+}
+if (prev?.entryJsGzip) {
+  const growth = entryGzip - prev.entryJsGzip;
+  if (growth > Math.max(16 * 1024, prev.entryJsGzip * 0.05)) {
+    violations.push(`entry JS 比基线增长 ${kb(growth)}，超过 5% / 16KB`);
+  }
+}
+
 const delta = (now, before) => {
   if (!before) return '';
   const diff = now - before;
@@ -127,6 +150,7 @@ if (AS_JSON) {
   console.log(
     JSON.stringify(
       {
+        check: CHECK ? { ok: violations.length === 0, violations } : undefined,
         entry: { js: entryJs, css: entryCss, gzipTotal: entryGzip + entryCssGzip },
         asyncChunks: bigChunks,
         baseline: prev,
@@ -161,7 +185,21 @@ if (AS_JSON) {
       }
     }
   }
+  if (CHECK) {
+    if (violations.length) {
+      console.log('体积预算未通过：');
+      for (const message of violations) console.log(`  ✗ ${message}`);
+    } else {
+      console.log(`体积预算通过（entry ≤ ${ENTRY_MAX_KB}KB，异步 ≤ ${ASYNC_MAX_KB}KB，Cesium ≤ ${CESIUM_MAX_KB}KB）`);
+    }
+  }
   console.log('');
 }
 
-writeFileSync(BASELINE, JSON.stringify(current, null, 2) + '\n', 'utf-8');
+if (!CHECK) {
+  writeFileSync(BASELINE, JSON.stringify(current, null, 2) + '\n', 'utf-8');
+}
+
+if (CHECK && violations.length) {
+  process.exitCode = 1;
+}
