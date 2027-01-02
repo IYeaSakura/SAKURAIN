@@ -109,9 +109,6 @@ export const zh: Dictionary = {
     pwaUnavailable: '当前浏览器不支持一键安装，可从地址栏或浏览器菜单添加。',
     pwaOfflineReady: '离线缓存已就绪',
     pwaOfflineNotReady: '离线缓存准备中',
-    pwaPromptTitle: '装到桌面，随时打开',
-    pwaPromptBody: '独立窗口，离线也能看已访问的内容。',
-    pwaNotNow: '以后再说',
   },
   music: {
     nowPlaying: '正在播放',

@@ -35,7 +35,11 @@ self.addEventListener('install', (event) => {
           }
         })
       );
-      await self.skipWaiting();
+      // 首次安装没有旧版本，立即接管；更新时留在 waiting，
+      // 避免旧页面还在加载时新 SW 激活并删掉它的旧 chunk 缓存。
+      if (!self.registration.active) {
+        await self.skipWaiting();
+      }
     })()
   );
 });
@@ -81,9 +85,15 @@ async function staleWhileRevalidate(request) {
       }
       return response;
     })
-    .catch(() => cached);
+    .catch(() => null);
 
-  return cached || network;
+  if (cached) return cached;
+
+  const response = await network;
+  return (
+    response ||
+    new Response('', { status: 504, statusText: 'Offline' })
+  );
 }
 
 async function networkFirst(request) {
@@ -108,6 +118,26 @@ async function networkFirst(request) {
   }
 }
 
+// Next 静态导出用 /route.txt 承载客户端路由的 RSC 数据。
+// 不缓存它的话，断网后点站内链接会直接失败；这里网络优先，
+// 断网时至少能回到访问过的页面。
+async function networkFirstText(request) {
+  try {
+    const response = await fetch(request);
+    if (response && response.ok) {
+      const cache = await caches.open(RUNTIME_CACHE);
+      await cache.put(request, response.clone()).catch(() => {});
+    }
+    return response;
+  } catch {
+    const cached = await caches.match(request, { ignoreSearch: true });
+    return (
+      cached ||
+      new Response('', { status: 503, statusText: 'Offline' })
+    );
+  }
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   if (request.method !== 'GET') return;
@@ -120,6 +150,11 @@ self.addEventListener('fetch', (event) => {
 
   if (request.mode === 'navigate') {
     event.respondWith(networkFirst(request));
+    return;
+  }
+
+  if (url.pathname.endsWith('.txt')) {
+    event.respondWith(networkFirstText(request));
     return;
   }
 

@@ -110,9 +110,6 @@ export const en: Dictionary = {
     pwaUnavailable: 'One-tap install is unavailable here. Use the address bar or browser menu.',
     pwaOfflineReady: 'Offline cache ready',
     pwaOfflineNotReady: 'Preparing offline cache',
-    pwaPromptTitle: 'Put it on your desktop',
-    pwaPromptBody: 'A standalone window that keeps visited pages available offline.',
-    pwaNotNow: 'Not now',
   },
   music: {
     nowPlaying: 'Now Playing',

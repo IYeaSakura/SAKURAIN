@@ -18,7 +18,6 @@ import { DebugProtection } from '@/components/DebugProtection';
 import { SiteCursor } from '@/components/effects/SiteCursor';
 import { DynamicIsland } from '@/components/apple/DynamicIsland';
 import { PwaProvider } from '@/components/pwa/PwaProvider';
-import { InstallPrompt } from '@/components/pwa/InstallPrompt';
 
 // 音乐播放器体积大且纯客户端，ssr:false 动态加载
 const MusicPlayer = dynamic(
@@ -69,7 +68,6 @@ export default function ClientEffects({
         <MusicPlayerProvider>
           <PwaProvider>
             <GlobalShell>{children}</GlobalShell>
-            <InstallPrompt />
           </PwaProvider>
         </MusicPlayerProvider>
       </PerformanceProvider>

@@ -118,9 +118,6 @@ export interface Dictionary {
     pwaUnavailable: string;
     pwaOfflineReady: string;
     pwaOfflineNotReady: string;
-    pwaPromptTitle: string;
-    pwaPromptBody: string;
-    pwaNotNow: string;
   };
   music: {
     nowPlaying: string;
