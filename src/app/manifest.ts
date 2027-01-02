@@ -15,8 +15,12 @@ export default function manifest(): MetadataRoute.Manifest {
     description:
       'SAKURAIN personal site — algorithmic game theory, quant systems, web engineering and a few delightful things.',
     start_url: '/',
+    id: '/',
     scope: '/',
     display: 'standalone',
+    display_override: ['standalone', 'minimal-ui'],
+    orientation: 'natural',
+    categories: ['news', 'blogs', 'education'],
     background_color: '#050a17',
     theme_color: '#050a17',
     lang: 'en',
@@ -34,7 +38,13 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: 'any',
       },
       {
-        src: '/icon-512.png',
+        src: '/icon-maskable-192.png',
+        sizes: '192x192',
+        type: 'image/png',
+        purpose: 'maskable',
+      },
+      {
+        src: '/icon-maskable-512.png',
         sizes: '512x512',
         type: 'image/png',
         purpose: 'maskable',

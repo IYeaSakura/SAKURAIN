@@ -1,11 +1,11 @@
 {
   "name": "sakurain",
   "private": true,
-  "version": "26.1230.2",
+  "version": "27.102.1",
   "type": "module",
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "node scripts/sync-content-to-public.js && node scripts/generate-color-themes.js && node scripts/build-next.js && node scripts/apply-maintenance.js && node scripts/trim-static-content.js",
+    "build": "node scripts/sync-content-to-public.js && node scripts/generate-color-themes.js && node scripts/build-next.js && node scripts/apply-maintenance.js && node scripts/trim-static-content.js && node scripts/finalize-pwa.js",
     "build:fast": "next build --turbopack",
     "generate-playlist": "node scripts/generate-playlist.js",
     "generate-language-stats": "node scripts/calculate-language-stats.js",

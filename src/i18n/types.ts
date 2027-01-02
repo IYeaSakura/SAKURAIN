@@ -109,6 +109,18 @@ export interface Dictionary {
     secondary: string;
     tertiary: string;
     language: string;
+    pwaTitle: string;
+    pwaHint: string;
+    pwaInstall: string;
+    pwaInstalled: string;
+    pwaInstalledHint: string;
+    pwaIosHint: string;
+    pwaUnavailable: string;
+    pwaOfflineReady: string;
+    pwaOfflineNotReady: string;
+    pwaPromptTitle: string;
+    pwaPromptBody: string;
+    pwaNotNow: string;
   };
   music: {
     nowPlaying: string;

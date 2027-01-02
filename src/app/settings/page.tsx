@@ -22,6 +22,8 @@ import {
   Compass,
   LayoutDashboard,
   Terminal,
+  Download,
+  WifiOff,
 } from 'lucide-react';
 import { useDocumentTitle, useSettings, useStylePreset, useTranslation } from '@/hooks';
 import { useNavigation, useAnimationEnabled } from '@/hooks';
@@ -32,6 +34,7 @@ import {
 } from '@/config/style-presets';
 import { Footer } from '@/components/sections/Footer';
 import { SkeletonBlock } from '@/components/ui/skeleton';
+import { usePwa } from '@/components/pwa/PwaProvider';
 
 function IntensitySlider({
   label,
@@ -228,9 +231,11 @@ export default function SettingsPage() {
   const { preset, setPreset } = useStylePreset();
   const { navigateTo } = useNavigation();
   const { t, locale, toggleLocale } = useTranslation();
+  const { canInstall, installed, swReady, isIos, install } = usePwa();
   useDocumentTitle(`${t.settings.title} — SAKURAIN`);
   const animationEnabled = useAnimationEnabled();
   const [mounted, setMounted] = useState(false);
+  const [installing, setInstalling] = useState(false);
   const presetCopy: Record<StylePresetId, { name: string; description: string }> = {
     default: {
       name: t.settings.styleDefaultName,
@@ -257,6 +262,12 @@ export default function SettingsPage() {
   const handleReset = () => {
     setPreset('default');
     resetSettings();
+  };
+
+  const handleInstall = async () => {
+    setInstalling(true);
+    await install();
+    setInstalling(false);
   };
 
   useEffect(() => {
@@ -447,11 +458,89 @@ export default function SettingsPage() {
           </div>
         </motion.section>
 
-        {/* Motion & reset */}
+        {/* PWA install */}
         <motion.section
           initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.3 }}
+          className="mb-8"
+        >
+          <div
+            className="p-5"
+            style={{
+              background: 'var(--bg-secondary)',
+              border: '2px solid var(--border-subtle)',
+              boxShadow: '4px 4px 0 var(--border-subtle)',
+            }}
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <Download className="w-4 h-4" style={{ color: 'var(--accent-primary)' }} />
+              <h2
+                className="text-sm font-bold uppercase tracking-wider"
+                style={{ color: 'var(--text-primary)', fontFamily: 'var(--font-mono)' }}
+              >
+                {t.settings.pwaTitle}
+              </h2>
+            </div>
+            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+              {t.settings.pwaHint}
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {installed ? (
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold uppercase tracking-wider border-2"
+                  style={{
+                    background: 'var(--bg-tertiary)',
+                    color: 'var(--text-primary)',
+                    borderColor: 'var(--border-subtle)',
+                    fontFamily: 'var(--font-mono)',
+                  }}
+                >
+                  <Check className="w-3.5 h-3.5" style={{ color: 'var(--accent-primary)' }} />
+                  {t.settings.pwaInstalled}
+                </span>
+              ) : canInstall ? (
+                <button
+                  onClick={handleInstall}
+                  disabled={installing}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase tracking-wider border-2 transition-all disabled:opacity-60"
+                  style={{
+                    background: 'var(--accent-primary)',
+                    color: 'var(--bg-primary)',
+                    borderColor: 'var(--border-subtle)',
+                    boxShadow: '3px 3px 0 var(--border-subtle)',
+                    fontFamily: 'var(--font-mono)',
+                  }}
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  {t.settings.pwaInstall}
+                </button>
+              ) : (
+                <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  {isIos ? t.settings.pwaIosHint : t.settings.pwaUnavailable}
+                </p>
+              )}
+              {installed ? (
+                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  {t.settings.pwaInstalledHint}
+                </span>
+              ) : null}
+            </div>
+            <div
+              className="mt-3 flex items-center gap-1.5 text-[10px] uppercase tracking-wider"
+              style={{ color: 'var(--text-muted)', fontFamily: 'var(--font-mono)' }}
+            >
+              <WifiOff className="w-3 h-3" />
+              {swReady ? t.settings.pwaOfflineReady : t.settings.pwaOfflineNotReady}
+            </div>
+          </div>
+        </motion.section>
+
+        {/* Motion & reset */}
+        <motion.section
+          initial={animationEnabled ? { opacity: 0, y: 20 } : undefined}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.35 }}
           className="mb-12"
         >
           <div

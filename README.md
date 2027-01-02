@@ -45,6 +45,7 @@ A personal brand portal built with Next.js 15 App Router, deployed on Tencent Cl
 - **Static Export**: `next.config.ts` uses `output: "export"` with `distDir: "dist"`; EdgeOne Pages deploys the `dist/` directory directly, eliminating the SSR Node function package entirely.
 - **Turbopack Build & Dev**: Fast cold-start dev server and a production build that completes in about half the time of Webpack on EdgeOne.
 - **Mounted Gate Pattern**: Unified hydration-mismatch prevention via `MobileContext` and `useMobileMounted`.
+- **Installable PWA**: A web app manifest, service worker and offline fallback make the site installable on desktop and mobile. Visited pages stay readable without a connection; the settings page shows install state and offline-cache readiness.
 
 ---
 
@@ -259,12 +260,14 @@ To test against a local backend, run `sakurain-api` separately and point `API_BA
 npm run build
 ```
 
-The build workflow is deliberately small so EdgeOne Pages builds stay fast. It runs four steps in order; each must succeed before the next one starts:
+The build workflow is deliberately small so EdgeOne Pages builds stay fast. It runs six steps in order; each must succeed before the next one starts:
 
 1. **`sync-content-to-public.js`**: Copies managed content (`content/data/*`, `content/docs/*`, `content/config/*`, `content/resume/*`) into `public/`, and generates `public/data/docs.json` from `content/docs-index.json`.
 2. **`generate-color-themes.js`**: Regenerates the color-theme CSS and configuration files.
 3. **`build-next.js`**: Wraps `next build` with extra heap memory, exports static pages and feeds to `dist/`, and copies required metadata files for EdgeOne Pages.
 4. **`apply-maintenance.js`**: Applies the maintenance gate when `maintenance.json` is enabled.
+5. **`trim-static-content.js`**: Drops static content copies that the API now serves.
+6. **`finalize-pwa.js`**: Injects the Next.js `BUILD_ID` into `dist/sw.js` as the cache version, so a new deployment invalidates old caches automatically.
 
 `build-next.js` runs `next build --turbopack` rather than the Webpack build. On this project the Turbopack build takes roughly 60–70 seconds instead of 105 seconds, and the actual compressed script payload per page is only about 5% larger.
 
@@ -293,6 +296,8 @@ npm run build:fast
 | 2. Color Themes | Regenerate theme CSS and config |
 | 3. Compile & Export | `next build` compiles and exports ~57 static pages to `dist/` |
 | 4. Maintenance Gate | If `maintenance.json` is enabled, overwrite every HTML page with the maintenance notice |
+| 5. Content Trim | Remove API-backed JSON copies from `dist/` |
+| 6. PWA Finalize | Stamp the build ID into the service worker cache version |
 
 ### EdgeOne Pages Deployment
 
@@ -304,6 +309,8 @@ The project is deployed to Tencent Cloud EdgeOne Pages. Key configuration in `ed
 - Rewrites: legacy `/feed`, `/feed/atom`, `/feed/json` aliases
 - Caches: long-term caching for `/_next/static/*`, `/image/*`, `/music/*`; short TTL for `/data/*`, `/blog/*`, `/notes/*`, feeds
 - Headers: security and content-type headers for static assets and feeds
+
+The service worker is served from `/sw.js` at the origin root, so it can control every route. PWA installation requires HTTPS (or `localhost` during development); `npm run dev` deliberately skips worker registration so local changes are never hidden by a stale cache.
 
 **KV Namespaces**: None. This repository no longer contains EdgeOne Functions or uses EdgeOne KV bindings; all dynamic data lives in `sakurain-api`.
 
