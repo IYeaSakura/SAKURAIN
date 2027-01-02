@@ -75,8 +75,11 @@ export function PwaProvider({ children }: { children: ReactNode }) {
       register = () => {
         navigator.serviceWorker
           .register('/sw.js', { scope: '/' })
-          .then(() => {
+          .then((registration) => {
             if (!cancelled) setSwReady(true);
+            registration.update().catch(() => {
+              // 更新检查失败不影响当前缓存。
+            });
           })
           .catch(() => {
             // 注册失败不影响正常浏览；设置页会显示缓存未就绪。
